@@ -3,17 +3,19 @@ import {Text, TextInput, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import { couleurs, styles } from './ConnexionView.styles';
 import BoutonPrincipal from '@/components/BoutonPrincipal';
+import { useConnexionController } from '@/controller/useConnexionController';
 
 export default function ConnexionView() {
-    const [email, setEmail] = useState('');
-    const [motDePasse, setMotDePasse] = useState('');
-    const [message, setMessage] = useState('');
+    const {
+        email,
+        setEmail,
+        motDePasse,
+        setMotDePasse,
+        message,
+        formulaireComplet,
+        gererConnexion,
+    } = useConnexionController();
 
-    const formulaireComplet = email.trim() !== '' && motDePasse !== '';
-
-    function gererConnexion() {
-        setMessage('Sois pas impatient ça arrive...');
-    }
     return (
         <SafeAreaView style={styles.ecran}>
             <Text style={styles.marque}>LE CLAVIER D’OR</Text>
