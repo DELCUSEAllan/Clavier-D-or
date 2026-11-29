@@ -1,4 +1,3 @@
-import {useState} from 'react';
 import {Text, TextInput, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import { couleurs, styles } from './ConnexionView.styles';
