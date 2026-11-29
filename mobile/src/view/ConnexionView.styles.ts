@@ -20,6 +20,12 @@ export const styles = StyleSheet.create({
         paddingHorizontal: 24,
         paddingTop: 32,
     },
+    logo: {
+        width: 144,
+        height: 36,
+        alignSelf: 'flex-start',
+        marginLeft: -16,
+    },
     marque: {
         color: '#E8B84A',
         fontSize: tailles.petit,
@@ -53,5 +59,9 @@ export const styles = StyleSheet.create({
     },
     actions: {
         marginTop: 24,
+    },
+
+    halo: {
+        ...StyleSheet.absoluteFill,
     },
 });
