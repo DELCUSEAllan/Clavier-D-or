@@ -12,6 +12,7 @@ export default function ConnexionView() {
         motDePasse,
         setMotDePasse,
         message,
+        enCours,
         formulaireComplet,
         gererConnexion,
     } = useConnexionController();
@@ -47,8 +48,8 @@ export default function ConnexionView() {
             />
             <View style={styles.actions}>
                 <BoutonPrincipal
-                    libelle="Se connecter"
-                    desactive={!formulaireComplet}
+                    libelle={enCours ? 'Connexion en cours…' : 'Se connecter'}
+                    desactive={!formulaireComplet || enCours}
                     onPress={gererConnexion}
                 />
                 {message !== '' && (
