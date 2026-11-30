@@ -1,9 +1,10 @@
-import { StyleSheet } from 'react-native';
+import {StyleSheet} from 'react-native';
 
 export const couleurs = {
     fond: '#0B0B0D',
     texte: '#F4F2ED',
     secondaire: '#A8ADB7',
+    or: '#E8B84A'
 };
 
 const tailles = {
@@ -27,7 +28,7 @@ export const styles = StyleSheet.create({
         marginLeft: -16,
     },
     marque: {
-        color: '#E8B84A',
+        color: couleurs.or,
         fontSize: tailles.petit,
         fontWeight: '700',
         letterSpacing: 2,
@@ -66,10 +67,23 @@ export const styles = StyleSheet.create({
     },
     lienOublie: {
         alignSelf: 'flex-end',
-        color: '#E8B84A',
-        fontSize: 14,
+        color: couleurs.or,
+        fontSize: tailles.petit,
         fontWeight: '600',
         marginTop: 8,
         paddingVertical: 8,
+    },
+    boutonRetour: {
+        alignSelf: 'stretch',
+        marginTop: 12,
+        paddingVertical: 14,
+        paddingHorizontal: 16,
+        borderRadius: 12,
+        backgroundColor: couleurs.or,
+        color: couleurs.fond,
+        fontSize: tailles.texte,
+        lineHeight: 20,
+        fontWeight: '600',
+        textAlign: 'center',
     },
 });

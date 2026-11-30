@@ -1,11 +1,11 @@
-import { useState } from 'react';
-import { Text, TextInput, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Link } from 'expo-router';
+import {useState} from 'react';
+import {Text, TextInput, View} from 'react-native';
+import {SafeAreaView} from 'react-native-safe-area-context';
+import {Link} from 'expo-router';
 
 import BoutonPrincipal from '@/components/BoutonPrincipal';
-import { demanderReinitialisation } from '@/services/authentificationService';
-import { couleurs, styles } from './ConnexionView.styles';
+import {demanderReinitialisation} from '@/services/authentificationService';
+import {couleurs, styles} from './ConnexionView.styles';
 
 export default function MotDePasseOublieView() {
     const [email, setEmail] = useState('');
@@ -64,7 +64,7 @@ export default function MotDePasseOublieView() {
                     </Text>
                 )}
 
-                <Link href="/connexion" replace style={styles.lienOublie}>
+                <Link href="/connexion" replace style={styles.boutonRetour}>
                     Retour à la connexion
                 </Link>
             </View>
