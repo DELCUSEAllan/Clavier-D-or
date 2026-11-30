@@ -5,6 +5,7 @@ import BoutonPrincipal from '@/components/BoutonPrincipal';
 import { useConnexionController } from '@/controller/useConnexionController';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
+import { Link } from 'expo-router';
 
 export default function ConnexionView() {
     const {
@@ -70,6 +71,9 @@ export default function ConnexionView() {
                 value={motDePasse}
                 onChangeText={setMotDePasse}
             />
+            <Link href="/mot-de-passe-oublie" style={styles.lienOublie}>
+                Mot de passe oublié ?
+            </Link>
             <View style={styles.actions}>
                 <BoutonPrincipal
                     libelle={enCours ? 'Connexion en cours…' : 'Se connecter'}

@@ -64,4 +64,12 @@ export const styles = StyleSheet.create({
     halo: {
         ...StyleSheet.absoluteFill,
     },
+    lienOublie: {
+        alignSelf: 'flex-end',
+        color: '#E8B84A',
+        fontSize: 14,
+        fontWeight: '600',
+        marginTop: 8,
+        paddingVertical: 8,
+    },
 });
