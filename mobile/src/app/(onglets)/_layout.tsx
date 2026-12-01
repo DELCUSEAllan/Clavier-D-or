@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs } from 'expo-router';
+import IconeOnglet from '@/components/IconeOnglet';
 
 export default function OngletsLayout() {
     return (
@@ -19,11 +20,12 @@ export default function OngletsLayout() {
                 name="index"
                 options={{
                     title: 'Accueil',
-                    tabBarIcon: ({ color, size, focused }) => (
-                        <Ionicons
-                            name={focused ? 'home' : 'home-outline'}
-                            size={size}
-                            color={focused ? '#E8B84A' : '#A1A1AA'}
+                    tabBarIcon: ({ size, focused }) => (
+                        <IconeOnglet
+                            nom="accueil"
+                            taille={size}
+                            couleur={focused ? '#E8B84A' : '#A1A1AA'}
+                            actif={focused}
                         />
                     ),
                 }}
@@ -32,11 +34,12 @@ export default function OngletsLayout() {
                 name="progression"
                 options={{
                     title: 'Progression',
-                    tabBarIcon: ({ color, size, focused }) => (
-                        <Ionicons
-                            name={focused ? 'stats-chart' : 'stats-chart-outline'}
-                            size={size}
-                            color={focused ? '#E8B84A' : '#A1A1AA'}
+                    tabBarIcon: ({ size, focused }) => (
+                        <IconeOnglet
+                            nom="progression"
+                            taille={size}
+                            couleur={focused ? '#E8B84A' : '#A1A1AA'}
+                            actif={focused}
                         />
                     ),
                 }}
@@ -45,11 +48,12 @@ export default function OngletsLayout() {
                 name="profil"
                 options={{
                     title: 'Profil',
-                    tabBarIcon: ({ color, size, focused }) => (
-                        <Ionicons
-                            name={focused ? 'person' : 'person-outline'}
-                            size={size}
-                            color={focused ? '#E8B84A' : '#A1A1AA'}
+                    tabBarIcon: ({ size, focused }) => (
+                        <IconeOnglet
+                            nom="profil"
+                            taille={size}
+                            couleur={focused ? '#E8B84A' : '#A1A1AA'}
+                            actif={focused}
                         />
                     ),
                 }}
