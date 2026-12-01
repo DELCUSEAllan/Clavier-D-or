@@ -79,3 +79,49 @@ export async function demanderReinitialisation(email: string): Promise<string> {
     const resultat: { message: string } = await reponse.json();
     return resultat.message;
 }
+
+export type DemandeInscription = {
+    pseudo: string;
+    email: string;
+    mot_de_passe: string;
+    mot_de_passe_confirmation: string;
+};
+
+export async function inscrire(demande: DemandeInscription): Promise<void> {
+    const apiUrl = process.env.EXPO_PUBLIC_API_URL;
+
+    if (!apiUrl) {
+        throw new Error("L’adresse de l’API n’est pas configurée.");
+    }
+
+    let reponse: Response;
+
+    try {
+        reponse = await fetch(`${apiUrl.replace(/\/+$/, '')}/inscription`, {
+            method: 'POST',
+            headers: {
+                Accept: 'application/json',
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(demande),
+        });
+    } catch {
+        throw new Error('Impossible de joindre le serveur.');
+    }
+
+    if (reponse.status === 422) {
+        const resultat: { errors?: Record<string, string[]> } =
+            await reponse.json().catch(() => ({}));
+
+        const premierMessage = Object.values(resultat.errors ?? {}).flat()[0];
+        throw new Error(premierMessage ?? 'Vérifie les champs du formulaire.');
+    }
+
+    if (reponse.status === 429) {
+        throw new Error('Trop de tentatives. Réessaie dans un instant.');
+    }
+
+    if (!reponse.ok) {
+        throw new Error('Impossible de créer le compte pour le moment.');
+    }
+}

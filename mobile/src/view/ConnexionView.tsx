@@ -84,6 +84,13 @@ export default function ConnexionView() {
                     <Text style={styles.sousTitre}>{message}</Text>
                 )}
             </View>
+            <View style={styles.piedInscription}>
+                <Text style={styles.textePiedInscription}>Pas encore de compte ?</Text>
+
+                <Link href="/inscription" style={styles.lienInscription}>
+                    Créer un compte
+                </Link>
+            </View>
         </SafeAreaView>
     );
 }

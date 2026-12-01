@@ -68,7 +68,7 @@ export const styles = StyleSheet.create({
     lienOublie: {
         alignSelf: 'flex-end',
         color: couleurs.or,
-        fontSize: tailles.petit,
+        fontSize: tailles.texte,
         fontWeight: '600',
         marginTop: 8,
         paddingVertical: 8,
@@ -85,5 +85,33 @@ export const styles = StyleSheet.create({
         lineHeight: 20,
         fontWeight: '600',
         textAlign: 'center',
+    },
+    piedInscription: {
+        alignItems: 'center',
+        marginTop: 16,
+    },
+    textePiedInscription: {
+        color: couleurs.secondaire,
+        fontSize: tailles.texte,
+    },
+    lienInscription: {
+        color: couleurs.or,
+        fontSize: tailles.texte,
+        fontWeight: '600',
+        paddingVertical: 8,
+    },
+    cadreChamp: {
+        alignSelf: 'stretch',
+        borderWidth: 2,
+        borderColor: 'transparent',
+        borderRadius: 14,
+        overflow: 'hidden',
+    },
+    champActif: {
+        borderColor: couleurs.or,
+    },
+    saisieSansCadre: {
+        borderWidth: 0,
+        borderRadius: 0,
     },
 });
