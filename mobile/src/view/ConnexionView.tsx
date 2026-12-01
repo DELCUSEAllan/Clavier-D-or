@@ -2,10 +2,12 @@ import {Text, TextInput, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import { couleurs, styles } from './ConnexionView.styles';
 import BoutonPrincipal from '@/components/BoutonPrincipal';
+import ChampMotDePasse from '@/components/ChampMotDePasse';
 import { useConnexionController } from '@/controller/useConnexionController';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Link } from 'expo-router';
+
 
 export default function ConnexionView() {
     const {
@@ -67,6 +69,8 @@ export default function ConnexionView() {
                 placeholder="Ton mot de passe"
                 placeholderTextColor={couleurs.secondaire}
                 autoCapitalize="none"
+                autoCorrect={false}
+                autoComplete="current-password"
                 secureTextEntry
                 value={motDePasse}
                 onChangeText={setMotDePasse}

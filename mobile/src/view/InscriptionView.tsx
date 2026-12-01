@@ -8,6 +8,7 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import BoutonPrincipal from '@/components/BoutonPrincipal';
 import {inscrire} from '@/services/authentificationService';
 import {couleurs, styles} from './ConnexionView.styles';
+import ChampMotDePasse from "@/components/ChampMotDePasse";
 
 const champs = [
     {cle: 'pseudo', libelle: 'Pseudo'},
@@ -88,41 +89,46 @@ export default function InscriptionView() {
                 />
                 <Text style={styles.titre}>Créer un compte</Text>
 
-                {champs.map(({cle, libelle}) => (
-                    <View key={cle}>
-                        <Text style={styles.libelle}>{libelle}</Text>
+                {champs.map(({ cle, libelle }) => {
+                    const estMotDePasse =
+                        cle === 'mot_de_passe' || cle === 'mot_de_passe_confirmation';
 
-                        <View
-                            style={[
-                                styles.cadreChamp,
-                                champActif === cle && styles.champActif,
-                            ]}
-                        >
-                            <TextInput
+                    const Champ = estMotDePasse ? ChampMotDePasse : TextInput;
+
+                    return (
+                        <View key={cle}>
+                            <Text style={styles.libelle}>{libelle}</Text>
+
+                            <View
                                 style={[
-                                    styles.champ,
-                                    styles.saisieSansCadre,
-                                    Platform.OS === 'web' && {outlineWidth: 0},
+                                    styles.cadreChamp,
+                                    champActif === cle && styles.champActif,
                                 ]}
-                                accessibilityLabel={libelle}
-                                placeholder={libelle}
-                                placeholderTextColor={couleurs.secondaire}
-                                autoCapitalize="none"
-                                autoCorrect={false}
-                                keyboardType={cle === 'email' ? 'email-address' : 'default'}
-                                secureTextEntry={
-                                    cle === 'mot_de_passe' || cle === 'mot_de_passe_confirmation'
-                                }
-                                value={formulaire[cle]}
-                                onChangeText={(valeur) =>
-                                    setFormulaire((actuel) => ({...actuel, [cle]: valeur}))
-                                }
-                                onFocus={() => setChampActif(cle)}
-                                onBlur={() => setChampActif(null)}
-                            />
+                            >
+                                <Champ
+                                    style={[
+                                        styles.champ,
+                                        styles.saisieSansCadre,
+                                        Platform.OS === 'web' && { outlineWidth: 0 },
+                                    ]}
+                                    accessibilityLabel={libelle}
+                                    placeholder={libelle}
+                                    placeholderTextColor={couleurs.secondaire}
+                                    autoCapitalize="none"
+                                    autoCorrect={false}
+                                    keyboardType={cle === 'email' ? 'email-address' : 'default'}
+                                    autoComplete={estMotDePasse ? 'new-password' : undefined}
+                                    value={formulaire[cle]}
+                                    onChangeText={(valeur: string) =>
+                                        setFormulaire((actuel) => ({ ...actuel, [cle]: valeur }))
+                                    }
+                                    onFocus={() => setChampActif(cle)}
+                                    onBlur={() => setChampActif(null)}
+                                />
+                            </View>
                         </View>
-                    </View>
-                ))}
+                    );
+                })}
 
                 <View style={styles.actions}>
                     <BoutonPrincipal
