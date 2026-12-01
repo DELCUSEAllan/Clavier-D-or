@@ -1,6 +1,6 @@
-export { default } from '@/view/AccueilView';
 import type { Metadata } from 'expo-router/server';
 
+export { default } from '@/view/AccueilView';
 export function generateMetadata(): Metadata {
     return {
         title: "Clavier d'OR",
