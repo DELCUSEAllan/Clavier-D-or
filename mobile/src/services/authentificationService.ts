@@ -125,3 +125,30 @@ export async function inscrire(demande: DemandeInscription): Promise<void> {
         throw new Error('Impossible de créer le compte pour le moment.');
     }
 }
+
+export async function deconnecter(jetonAcces: string): Promise<void> {
+    const apiUrl = process.env.EXPO_PUBLIC_API_URL;
+
+    if (!apiUrl) {
+        throw new Error("L’adresse de l’API n’est pas configurée.");
+    }
+
+    let reponse: Response;
+
+    try {
+        reponse = await fetch(`${apiUrl.replace(/\/+$/, '')}/deconnexion`, {
+            method: 'POST',
+            headers: {
+                Accept: 'application/json',
+                Authorization: `Bearer ${jetonAcces}`,
+            },
+        });
+    } catch {
+        throw new Error('Impossible de joindre le serveur. Réessaie.');
+    }
+
+    // Si le jeton plus accepté, ferme la session locale.
+    if (!reponse.ok && reponse.status !== 401) {
+        throw new Error('La déconnexion a échoué. Réessaie.');
+    }
+}

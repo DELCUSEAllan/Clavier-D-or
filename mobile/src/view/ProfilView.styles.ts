@@ -5,7 +5,8 @@ export const couleurs = {
     texte: '#F4F2ED',
     secondaire: '#A8ADB7',
     or: '#E8B84A',
-    noir: '#FFFFFF'
+    noir: '#FFFFFF',
+    rouge: '#F87171'
 };
 
 const tailles = {
@@ -46,5 +47,18 @@ export const styles = StyleSheet.create({
         color: couleurs.or,
         fontWeight: '600',
         marginTop: 12,
+    },
+    boutonDeconnexion: {
+        marginTop: 16,
+        minHeight: 44,
+        alignItems: 'center',
+        justifyContent: 'center',
+        borderWidth: 1,
+        borderColor: couleurs.rouge,
+        borderRadius: 12,
+    },
+    texteDeconnexion: {
+        color: couleurs.rouge,
+        fontWeight: '600',
     },
 });

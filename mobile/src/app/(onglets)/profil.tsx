@@ -1,12 +1,37 @@
-import { Link } from 'expo-router';
-import { Text, View } from 'react-native';
+import { Link, router } from 'expo-router';
+import { useState } from 'react';
+import { Text, View, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useSession } from '@/context/SessionContext';
 import { styles } from '@/view/ProfilView.styles';
 
+import { deconnecter } from '@/services/authentificationService';
+
+
 export default function Profil() {
-    const { session } = useSession();
+    const { session, fermerSession } = useSession();
+    const [enCours, setEnCours] = useState(false);
+    const [message, setMessage] = useState('');
+
+    async function gererDeconnexion() {
+        if (!session || enCours) return;
+
+        setEnCours(true);
+        setMessage('');
+
+        try {
+            await deconnecter(session.authentification.jeton_acces);
+            fermerSession();
+            router.replace('/connexion');
+        } catch (erreur) {
+            setMessage(
+                erreur instanceof Error ? erreur.message : 'La déconnexion a échoué.',
+            );
+        } finally {
+            setEnCours(false);
+        }
+    }
 
     return (
         <SafeAreaView style={styles.ecran} edges={['top', 'left', 'right']}>
@@ -18,6 +43,25 @@ export default function Profil() {
                     <Text style={styles.pseudo}>
                         {session.utilisateur.pseudo}
                     </Text>
+                    <Pressable
+                        accessibilityRole="button"
+                        disabled={enCours}
+                        onPress={gererDeconnexion}
+                        style={({ pressed }) => [
+                            styles.boutonDeconnexion,
+                            (pressed || enCours) && { opacity: 0.6 },
+                        ]}
+                    >
+                        <Text style={styles.texteDeconnexion}>
+                            {enCours ? 'Déconnexion…' : 'Se déconnecter'}
+                        </Text>
+                    </Pressable>
+
+                    {message !== '' && (
+                        <Text accessibilityRole="alert" style={styles.libelle}>
+                            {message}
+                        </Text>
+                    )}
                 </View>
             ) : (
                 <View style={styles.carte}>
