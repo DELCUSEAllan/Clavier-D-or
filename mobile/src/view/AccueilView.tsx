@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { router } from 'expo-router';
 
 import BoutonPrincipal from '@/components/BoutonPrincipal';
 import { useSession } from '@/context/SessionContext';
@@ -108,6 +109,17 @@ export default function AccueilView() {
                         {partieActuelle.partie.jokers_restants}{' '}
                         {partieActuelle.partie.jokers_restants === 1 ? 'joker' : 'jokers'}
                     </Text>
+                    {partieActuelle.action_attendue === 'reprendre' ? (
+                        <BoutonPrincipal
+                            libelle="Reprendre la partie"
+                            onPress={() => router.push({
+                                pathname: '/partie/[id]',
+                                params: { id: String(partieActuelle.partie.id) },
+                            })}
+                        />
+                    ) : (
+                        <Text style={styles.infoPartie}>Niveau réussi !</Text>
+                    )}
                 </View>
             )}
 

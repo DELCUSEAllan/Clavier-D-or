@@ -99,3 +99,55 @@ export async function recupererPartieActuelle(
     const donnees: PartieActuelle | { partie: null } = await reponse.json();
     return donnees.partie === null ? null : donnees;
 }
+
+export type ReponseQuestionSuivante =
+    | { terminee: true; message: string }
+    | {
+    terminee: false;
+    question: {
+        question_posee_id: number;
+        ordre: number;
+        intitule: string;
+        propositions: string[];
+    };
+};
+
+export async function recupererQuestionSuivante(
+    jeton: string,
+    partieId: number,
+): Promise<ReponseQuestionSuivante> {
+    const apiUrl = process.env.EXPO_PUBLIC_API_URL;
+
+    if (!apiUrl) {
+        throw new Error('L’adresse de l’API n’est pas configurée.');
+    }
+
+    const reponse = await fetch(
+        `${apiUrl.replace(/\/+$/, '')}/parties/${partieId}/question-suivante`,
+        {
+            headers: {
+                Accept: 'application/json',
+                Authorization: `Bearer ${jeton}`,
+            },
+        },
+    ).catch(() => {
+        throw new Error('Impossible de joindre le serveur.');
+    });
+
+    if (reponse.status === 401) {
+        throw new Error('Ta session a expiré. Reconnecte-toi pour jouer.');
+    }
+
+    if (!reponse.ok) {
+        if (reponse.status === 403 || reponse.status === 422) {
+            const donnees = await reponse.json().catch(() => null);
+            if (typeof donnees?.message === 'string') {
+                throw new Error(donnees.message);
+            }
+        }
+
+        throw new Error('Impossible de charger la question.');
+    }
+
+    return reponse.json();
+}
