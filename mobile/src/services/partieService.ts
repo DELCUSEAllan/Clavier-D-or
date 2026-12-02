@@ -108,6 +108,7 @@ export type ReponseQuestionSuivante =
         question_posee_id: number;
         ordre: number;
         intitule: string;
+        type_question: string;
         propositions: string[];
     };
 };

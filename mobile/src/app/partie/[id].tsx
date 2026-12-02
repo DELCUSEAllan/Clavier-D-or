@@ -6,14 +6,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSession } from '@/context/SessionContext';
 import { recupererQuestionSuivante } from '@/services/partieService';
 import type { ReponseQuestionSuivante } from '@/services/partieService';
-import { styles } from '@/view/AccueilView.styles';
+import { styles } from '@/view/PartieView.styles';
 
 export default function EcranPartie() {
-    const { id } = useLocalSearchParams<{ id: string }>();
+    const {id} = useLocalSearchParams<{ id: string }>();
     const partieId = Number(id);
     const idValide = /^\d+$/.test(id ?? '') &&
         Number.isSafeInteger(partieId) && partieId > 0;
-    const { session } = useSession();
+    const {session} = useSession();
     const jeton = session?.authentification.jeton_acces;
 
     const [lecture, setLecture] = useState<{
@@ -33,7 +33,7 @@ export default function EcranPartie() {
 
         recupererQuestionSuivante(jeton, partieId)
             .then((resultat) => {
-                if (actif) setLecture({ partieId, jeton, resultat });
+                if (actif) setLecture({partieId, jeton, resultat});
             })
             .catch((erreur: unknown) => {
                 if (!actif) return;
@@ -56,8 +56,29 @@ export default function EcranPartie() {
 
     return (
         <SafeAreaView style={styles.ecran}>
-            <Link href="/" style={styles.marque}>Retour à l’accueil</Link>
-            <Text accessibilityRole="header" style={styles.titre}>Partie</Text>
+            <View style={styles.entete}>
+                <View style={styles.enteteTexte}>
+                    <Text accessibilityRole="header" style={styles.titre}>Partie</Text>
+                    {resultat && !('erreur' in resultat) && !resultat.terminee && (
+                        <Text style={styles.infoPartie}>
+                            Question {resultat.question.ordre}
+                        </Text>
+                    )}
+                </View>
+
+                <Link
+                    href="/"
+                    style={styles.retour}
+                    accessibilityLabel="Retour à l’accueil"
+                    onPress={(event) => {
+                        if (typeof HTMLElement !== 'undefined' && event.currentTarget instanceof HTMLElement) {
+                            event.currentTarget.blur();
+                        }
+                    }}
+                >
+                    ‹
+                </Link>
+            </View>
 
             {!idValide ? (
                 <Text style={styles.infoPartie}>Partie invalide.</Text>
@@ -70,32 +91,24 @@ export default function EcranPartie() {
             ) : resultat.terminee ? (
                 <Text style={styles.infoPartie}>{resultat.message}</Text>
             ) : (
-                <View style={{ marginTop: 24, gap: 12 }}>
-                    <Text style={styles.marque}>QUESTION {resultat.question.ordre}</Text>
-
-                    <View style={[styles.cartePartie, { marginTop: 0 }]}>
-                        <Text style={[styles.infoPartie, {
-                            color: '#F4F2ED',
-                            fontSize: 20,
-                            fontWeight: '700',
-                        }]}>
+                <View style={styles.contenu}>
+                    <View style={styles.carteQuestion}>
+                        <Text style={styles.badge}>
+                            {resultat.question.type_question === 'VF'
+                                ? 'Vrai / Faux'
+                                : resultat.question.type_question || 'Question'}
+                        </Text>
+                        <Text style={styles.enonce}>
                             {resultat.question.intitule?.trim() || 'Énoncé indisponible.'}
                         </Text>
                     </View>
 
                     {resultat.question.propositions.map((proposition, index) => (
-                        <View
-                            key={index}
-                            style={[styles.cartePartie, {
-                                marginTop: 0,
-                                flexDirection: 'row',
-                                alignItems: 'center',
-                            }]}
-                        >
-                            <Text style={styles.marque}>{String.fromCharCode(65 + index)}</Text>
-                            <Text style={[styles.infoPartie, { flex: 1, color: '#F4F2ED' }]}>
-                                {proposition}
+                        <View key={index} style={styles.proposition}>
+                            <Text style={styles.lettre}>
+                                {String.fromCharCode(65 + index)}
                             </Text>
+                            <Text style={styles.texteProposition}>{proposition}</Text>
                         </View>
                     ))}
                 </View>
