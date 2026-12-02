@@ -1,9 +1,18 @@
 import { StyleSheet } from 'react-native';
 
-const couleurs = {
+export const couleurs = {
     fond: '#0B0B0D',
-    or: '#E8B84A',
     texte: '#F4F2ED',
+    secondaire: '#A8ADB7',
+    or: '#E8B84A',
+    gris: '#1C1D22'
+};
+
+const tailles = {
+    petit: 14,
+    texte: 15,
+    saisie: 16,
+    titre: 28,
 };
 
 export const styles = StyleSheet.create({
@@ -11,11 +20,11 @@ export const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: couleurs.fond,
         paddingHorizontal: 24,
-        paddingTop: 32,
+        paddingTop: 24,
     },
     marque: {
         color: couleurs.or,
-        fontSize: 14,
+        fontSize: 13,
         fontWeight: '700',
         letterSpacing: 2,
     },
@@ -24,5 +33,23 @@ export const styles = StyleSheet.create({
         fontSize: 28,
         fontWeight: '700',
         marginTop: 24,
+    },
+    cartePartie: {
+        marginTop: 24,
+        padding: 18,
+        gap: 10,
+        backgroundColor: couleurs.gris,
+        borderColor: '#303038',
+        borderWidth: 1,
+        borderRadius: 18,
+    },
+    titrePartie: {
+        color: couleurs.gris,
+        fontSize: 18,
+        fontWeight: '700',
+    },
+    infoPartie: {
+        color: couleurs.secondaire,
+        fontSize: tailles.petit,
     },
 });

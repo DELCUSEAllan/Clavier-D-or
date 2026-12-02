@@ -1,0 +1,4 @@
+:8082 {
+    encode gzip
+    reverse_proxy host.docker.internal:8081
+}

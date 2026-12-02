@@ -4,7 +4,8 @@ export const couleurs = {
     fond: '#0B0B0D',
     texte: '#F4F2ED',
     secondaire: '#A8ADB7',
-    or: '#E8B84A'
+    or: '#E8B84A',
+    gris: '#1C1D22'
 };
 
 const tailles = {
@@ -52,7 +53,7 @@ export const styles = StyleSheet.create({
     },
     champ: {
         minHeight: 54,
-        backgroundColor: '#1C1D22',
+        backgroundColor: couleurs.gris,
         borderRadius: 14,
         paddingHorizontal: 16,
         color: couleurs.texte,

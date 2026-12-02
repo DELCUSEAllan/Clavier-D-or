@@ -59,3 +59,43 @@ export async function demarrerPartie(jeton: string): Promise<ResultatDemarrage> 
 
     throw new Error('Impossible de démarrer la partie.');
 }
+
+export type PartieActuelle = {
+    partie: {
+        id: number;
+        niveau_actuel: number;
+        jokers_restants: number;
+    };
+    theme: string | null;
+    action_attendue: 'reprendre' | 'continuer';
+};
+
+export async function recupererPartieActuelle(
+    jeton: string,
+): Promise<PartieActuelle | null> {
+    const apiUrl = process.env.EXPO_PUBLIC_API_URL;
+
+    if (!apiUrl) {
+        throw new Error('L’adresse de l’API n’est pas configurée.');
+    }
+
+    const reponse = await fetch(`${apiUrl.replace(/\/+$/, '')}/parties/actuelle`, {
+        headers: {
+            Accept: 'application/json',
+            Authorization: `Bearer ${jeton}`,
+        },
+    }).catch(() => {
+        throw new Error('Impossible de joindre le serveur.');
+    });
+
+    if (reponse.status === 401) {
+        throw new Error('Ta session a expiré. Reconnecte-toi pour jouer.');
+    }
+
+    if (!reponse.ok) {
+        throw new Error('Impossible de récupérer ta partie en cours.');
+    }
+
+    const donnees: PartieActuelle | { partie: null } = await reponse.json();
+    return donnees.partie === null ? null : donnees;
+}
