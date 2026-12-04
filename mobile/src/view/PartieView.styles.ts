@@ -5,7 +5,7 @@ export const couleurs = {
     texte: '#F4F2ED',
     secondaire: '#A8ADB7',
     or: '#E8B84A',
-    gris: '#1C1D22'
+    gris: '#1C1D22',
 };
 
 const tailles = {
@@ -94,5 +94,23 @@ export const styles = StyleSheet.create({
         color: couleurs.texte,
         fontWeight: '700',
     },
-    texteProposition: { flex: 1, color: couleurs.texte, fontSize: tailles.texte },
+    texteProposition: {
+        flex: 1,
+        color: couleurs.texte,
+        fontSize: tailles.texte
+    },
+    propositionSelectionnee: {
+        borderColor: couleurs.or,
+    },
+    encadreCorrection: {
+        borderColor: couleurs.or,
+    },
+    propositionCorrecte: {
+        borderColor: '#3BCB94',
+        backgroundColor: '#122D24',
+    },
+    propositionIncorrecte: {
+        borderColor: '#F05270',
+        backgroundColor: '#361922',
+    },
 });

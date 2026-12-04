@@ -1,18 +1,18 @@
-import { Link, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import {Link, useLocalSearchParams} from 'expo-router';
+import {useEffect, useState} from 'react';
+import {Pressable, Text, View} from 'react-native';
+import {SafeAreaView} from 'react-native-safe-area-context';
 
-import { useSession } from '@/context/SessionContext';
-import { recupererQuestionSuivante } from '@/services/partieService';
-import type { ReponseQuestionSuivante } from '@/services/partieService';
-import { styles } from '@/view/PartieView.styles';
+import BoutonPrincipal from '@/components/BoutonPrincipal';
+import {useSession} from '@/context/SessionContext';
+import {type CorrectionReponse, recupererQuestionSuivante,repondreQuestion,type ReponseQuestionSuivante,} from '@/services/partieService';
+import {styles} from '@/view/PartieView.styles';
 
 export default function EcranPartie() {
     const {id} = useLocalSearchParams<{ id: string }>();
     const partieId = Number(id);
-    const idValide = /^\d+$/.test(id ?? '') &&
-        Number.isSafeInteger(partieId) && partieId > 0;
+    const idValide = /^\d+$/.test(id ?? '') && Number.isSafeInteger(partieId) && partieId > 0;
+
     const {session} = useSession();
     const jeton = session?.authentification.jeton_acces;
 
@@ -21,18 +21,22 @@ export default function EcranPartie() {
         jeton: string;
         resultat: ReponseQuestionSuivante | { erreur: string };
     } | null>(null);
+    const [choix, setChoix] = useState<string | null>(null);
+    const [correction, setCorrection] = useState<CorrectionReponse | null>(null);
+    const [envoi, setEnvoi] = useState(false);
+    const [erreurEnvoi, setErreurEnvoi] = useState('');
 
-    const resultat = lecture?.partieId === partieId && lecture.jeton === jeton
-        ? lecture.resultat
-        : null;
+    const resultat =
+        lecture?.partieId === partieId && lecture.jeton === jeton
+            ? lecture.resultat
+            : null;
 
     useEffect(() => {
         if (!jeton || !idValide) return;
 
         let actif = true;
 
-        recupererQuestionSuivante(jeton, partieId)
-            .then((resultat) => {
+        recupererQuestionSuivante(jeton, partieId).then((resultat) => {
                 if (actif) setLecture({partieId, jeton, resultat});
             })
             .catch((erreur: unknown) => {
@@ -42,9 +46,10 @@ export default function EcranPartie() {
                     partieId,
                     jeton,
                     resultat: {
-                        erreur: erreur instanceof Error
-                            ? erreur.message
-                            : 'Impossible de charger la question.',
+                        erreur:
+                            erreur instanceof Error
+                                ? erreur.message
+                                : 'Impossible de charger la question.',
                     },
                 });
             });
@@ -54,11 +59,39 @@ export default function EcranPartie() {
         };
     }, [idValide, jeton, partieId]);
 
+    async function validerReponse() {
+        if (!jeton || !idValide || choix === null ||envoi ||correction || !resultat || 'erreur' in resultat || resultat.terminee) {
+            return;
+        }
+
+        setEnvoi(true);
+        setErreurEnvoi('');
+
+        try {
+            const correctionRecue = await repondreQuestion(
+                jeton,
+                partieId,
+                resultat.question.question_posee_id,
+                choix,
+            );
+            setCorrection(correctionRecue);
+        } catch (erreur) {
+            setErreurEnvoi(
+                erreur instanceof Error ? erreur.message : 'La validation a échoué.',
+            );
+        } finally {
+            setEnvoi(false);
+        }
+    }
+
     return (
         <SafeAreaView style={styles.ecran}>
             <View style={styles.entete}>
                 <View style={styles.enteteTexte}>
-                    <Text accessibilityRole="header" style={styles.titre}>Partie</Text>
+                    <Text accessibilityRole="header" style={styles.titre}>
+                        Partie
+                    </Text>
+
                     {resultat && !('erreur' in resultat) && !resultat.terminee && (
                         <Text style={styles.infoPartie}>
                             Question {resultat.question.ordre}
@@ -71,7 +104,10 @@ export default function EcranPartie() {
                     style={styles.retour}
                     accessibilityLabel="Retour à l’accueil"
                     onPress={(event) => {
-                        if (typeof HTMLElement !== 'undefined' && event.currentTarget instanceof HTMLElement) {
+                        if (
+                            typeof HTMLElement !== 'undefined' &&
+                            event.currentTarget instanceof HTMLElement
+                        ) {
                             event.currentTarget.blur();
                         }
                     }}
@@ -103,14 +139,84 @@ export default function EcranPartie() {
                         </Text>
                     </View>
 
-                    {resultat.question.propositions.map((proposition, index) => (
-                        <View key={index} style={styles.proposition}>
-                            <Text style={styles.lettre}>
-                                {String.fromCharCode(65 + index)}
+                    {resultat.question.propositions.map((proposition, index) => {
+                        const selectionnee = choix === proposition;
+                        const bonne =
+                            correction !== null &&
+                            proposition === correction.reponse_correcte;
+                        const mauvaise =
+                            correction !== null &&
+                            selectionnee &&
+                            !correction.est_correcte;
+                        const verrouillee = envoi || correction !== null;
+
+                        return (
+                            <Pressable
+                                key={index}
+                                accessibilityRole="button"
+                                accessibilityState={{
+                                    selected: selectionnee,
+                                    disabled: verrouillee,
+                                }}
+                                disabled={verrouillee}
+                                onPress={() => setChoix(proposition)}
+                                style={[
+                                    styles.proposition,
+                                    selectionnee && !correction && styles.propositionSelectionnee,
+                                    bonne && styles.propositionCorrecte,
+                                    mauvaise && styles.propositionIncorrecte,
+                                ]}
+                            >
+                                <Text style={styles.lettre}>
+                                    {String.fromCharCode(65 + index)}
+                                </Text>
+                                <Text style={styles.texteProposition}>{proposition}</Text>
+
+                                {mauvaise ? (
+                                    <Text
+                                        accessibilityLabel="Réponse incorrecte"
+                                        style={styles.texteProposition}
+                                    >
+                                        ✕
+                                    </Text>
+                                ) : bonne ? (
+                                    <Text
+                                        accessibilityLabel="Bonne réponse"
+                                        style={styles.texteProposition}
+                                    >
+                                        ✓
+                                    </Text>
+                                ) : null}
+                            </Pressable>
+                        );
+                    })}
+
+                    {!correction && (
+                        <BoutonPrincipal
+                            libelle={envoi ? 'Validation…' : 'Valider la réponse'}
+                            desactive={choix === null || envoi}
+                            onPress={validerReponse}
+                        />
+                    )}
+
+                    {erreurEnvoi !== '' && (
+                        <Text accessibilityLiveRegion="polite" style={styles.infoPartie}>
+                            {erreurEnvoi}
+                        </Text>
+                    )}
+
+                    {correction && (
+                        <View style={[styles.proposition, styles.encadreCorrection]}>
+                            <Text
+                                accessibilityLiveRegion="polite"
+                                style={styles.texteProposition}
+                            >
+                                {correction.est_correcte
+                                    ? `Bonne réponse ! +${correction.points_gagnes} points`
+                                    : `Bonne réponse : ${correction.reponse_correcte}`}
                             </Text>
-                            <Text style={styles.texteProposition}>{proposition}</Text>
                         </View>
-                    ))}
+                    )}
                 </View>
             )}
         </SafeAreaView>

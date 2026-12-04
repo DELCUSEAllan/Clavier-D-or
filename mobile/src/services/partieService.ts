@@ -152,3 +152,50 @@ export async function recupererQuestionSuivante(
 
     return reponse.json();
 }
+
+export type CorrectionReponse = {
+    est_correcte: boolean;
+    reponse_correcte: string;
+    points_gagnes: number;
+};
+
+export async function repondreQuestion(
+    jeton: string,
+    partieId: number,
+    questionId: number,
+    choix: string,
+): Promise<CorrectionReponse> {
+    const apiUrl = process.env.EXPO_PUBLIC_API_URL;
+
+    if (!apiUrl) {
+        throw new Error('L’adresse de l’API n’est pas configurée.');
+    }
+
+    const reponse = await fetch(
+        `${apiUrl.replace(/\/+$/, '')}/parties/${partieId}/repondre`,
+        {
+            method: 'POST',
+            headers: {
+                Accept: 'application/json',
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${jeton}`,
+            },
+            body: JSON.stringify({
+                question_posee_id: questionId,
+                reponse: choix,
+            }),
+        },
+    ).catch(() => {
+        throw new Error('Impossible de joindre le serveur.');
+    });
+
+    if (reponse.status === 401) {
+        throw new Error('Ta session a expiré. Reconnecte-toi pour jouer.');
+    }
+
+    if (!reponse.ok) {
+        throw new Error('Impossible de valider la réponse. Reviens à la partie pour vérifier son état.');
+    }
+
+    return reponse.json();
+}
