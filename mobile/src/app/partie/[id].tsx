@@ -5,7 +5,12 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 
 import BoutonPrincipal from '@/components/BoutonPrincipal';
 import {useSession} from '@/context/SessionContext';
-import {type CorrectionReponse, recupererQuestionSuivante,repondreQuestion,type ReponseQuestionSuivante,} from '@/services/partieService';
+import {
+    type CorrectionReponse,
+    recupererQuestionSuivante,
+    repondreQuestion,
+    type ReponseQuestionSuivante,
+} from '@/services/partieService';
 import {styles} from '@/view/PartieView.styles';
 
 export default function EcranPartie() {
@@ -113,6 +118,11 @@ export default function EcranPartie() {
         }
     }
 
+    const viesRestantes =
+        resultat && !('erreur' in resultat) && !resultat.terminee
+            ? (correction?.vies_restantes ?? resultat.vies_restantes)
+            : null;
+
     return (
         <SafeAreaView style={styles.ecran}>
             <View style={styles.entete}>
@@ -144,6 +154,41 @@ export default function EcranPartie() {
                     ‹
                 </Link>
             </View>
+
+            {resultat && !('erreur' in resultat) && !resultat.terminee && (
+                <View style={styles.barreProgression}>
+                    <View
+                        style={[
+                            styles.barreProgressionRemplie,
+                            {
+                                width: `${Math.min(
+                                    100,
+                                    (resultat.question.ordre /
+                                        (resultat.niveau_actuel === 6 ? 20 : 7)) * 100,
+                                )}%` as const,
+                            },
+                        ]}
+                    />
+                </View>
+            )}
+
+            {resultat && !('erreur' in resultat) && !resultat.terminee && (
+                <View style={styles.statistiques}>
+                    {viesRestantes !== null && (
+                        <Text style={[styles.infoPartie, styles.viePerdue]}>
+                            {`♥ ${viesRestantes} ${viesRestantes === 1 ? 'vie' : 'vies'}`}
+                        </Text>
+                    )}
+                    <Text style={[styles.infoPartie, { color: '#E8B84A' }]}>
+                        {`Score : ${(correction?.score_total ?? resultat.score_total).toLocaleString('fr-FR')}`}
+                    </Text>
+
+                    <Text style={[styles.infoPartie, {color: '#E8B84A'}]}>
+                        {`◆ ${resultat.jokers_restants} ${resultat.jokers_restants === 1 ? 'joker' : 'jokers'}`}
+                    </Text>
+                </View>
+            )}
+
 
             {!idValide ? (
                 <Text style={styles.infoPartie}>Partie invalide.</Text>

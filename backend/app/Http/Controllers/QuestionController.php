@@ -4,10 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Partie;
 use App\Models\Theme;
+use App\Services\ScoreService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use App\Services\ScoreService;
 
 class QuestionController extends Controller
 {
@@ -56,6 +56,10 @@ class QuestionController extends Controller
 
         return response()->json([
             'terminee' => false,
+            'niveau_actuel' => (int)$partie->niveau_actuel,
+            'score_total' => (int)$partie->score_total,
+            'jokers_restants' => (int)$partie->jokers_restants,
+            'vies_restantes' => max(0, $this->limiteErreurs((int)$partie->niveau_actuel) - (int)$partie->erreurs_niveau),
             'question' => [
                 'question_posee_id' => $questionPosee->id,
                 'ordre' => $questionPosee->ordre,
@@ -167,7 +171,7 @@ class QuestionController extends Controller
             $partieVerrouillee->save();
 
             $estBoss = $partieVerrouillee->niveau_actuel === 6;
-            $limiteErreurs = $estBoss ? 6 : 3;
+            $limiteErreurs = $this->limiteErreurs((int)$partieVerrouillee->niveau_actuel);
             $seuilReussite = $estBoss ? 15 : 5;
 
             $defaiteImmediate =
@@ -290,6 +294,7 @@ class QuestionController extends Controller
                 'points_gagnes' => $estCorrecte ? 1000 : 0,
                 'bonnes_reponses_niveau' => $partieVerrouillee->bonnes_reponses_niveau,
                 'erreurs_niveau' => $partieVerrouillee->erreurs_niveau,
+                'vies_restantes' => max(0, $limiteErreurs - (int)$partieVerrouillee->erreurs_niveau),
                 'score_total' => $partieVerrouillee->score_total,
                 'score_global' => $scoreGlobal,
                 'niveau_termine' => $niveauTermine,
@@ -300,5 +305,10 @@ class QuestionController extends Controller
                 'statut_partie' => $partieVerrouillee->statut,
             ]);
         }, 5);
+    }
+
+    private function limiteErreurs(int $niveauActuel): int
+    {
+        return $niveauActuel === 6 ? 6 : 3;
     }
 }

@@ -105,6 +105,10 @@ export type ReponseQuestionSuivante =
     | {
     terminee: false;
     niveau_actuel: number;
+    score_total: number;
+    vies_restantes: number;
+    jokers_restants:number;
+
     question: {
         question_posee_id: number;
         ordre: number;
@@ -160,6 +164,8 @@ export type CorrectionReponse = {
     points_gagnes: number;
     niveau_termine: boolean;
     statut_partie: string;
+    score_total: number;
+    vies_restantes: number;
 };
 
 export async function repondreQuestion(

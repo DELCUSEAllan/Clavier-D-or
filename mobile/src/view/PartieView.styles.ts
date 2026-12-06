@@ -133,4 +133,21 @@ export const styles = StyleSheet.create({
     titreCorrectionReussie: {
         color: couleurs.vertcorrecte,
     },
+    barreProgression: {
+        height: 7,
+        borderRadius: 3,
+        backgroundColor: couleurs.grisfond,
+        overflow: 'hidden',
+        marginBottom: 16,
+    },
+    barreProgressionRemplie: {
+        height: '100%',
+        backgroundColor: '#1F6FFF',
+        borderRadius: 3,
+    },
+    statistiques: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        marginBottom: 16,
+    },
 });
