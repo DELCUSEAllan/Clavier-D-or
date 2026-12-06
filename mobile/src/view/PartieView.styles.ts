@@ -6,6 +6,9 @@ export const couleurs = {
     secondaire: '#A8ADB7',
     or: '#E8B84A',
     gris: '#1C1D22',
+    grisfond: '#303038',
+    vertcorrecte: '#3BCB94',
+    rougeincorrecte: '#F05270'
 };
 
 const tailles = {
@@ -58,7 +61,7 @@ export const styles = StyleSheet.create({
         padding: 18,
         marginBottom: 4,
         backgroundColor: couleurs.gris,
-        borderColor: '#303038',
+        borderColor: couleurs.grisfond,
         borderWidth: 1,
         borderRadius: 16,
     },
@@ -80,7 +83,7 @@ export const styles = StyleSheet.create({
         minHeight: 54,
         padding: 12,
         backgroundColor: couleurs.gris,
-        borderColor: '#303038',
+        borderColor: couleurs.grisfond,
         borderWidth: 1,
         borderRadius: 12,
     },
@@ -90,7 +93,7 @@ export const styles = StyleSheet.create({
         lineHeight: 28,
         textAlign: 'center',
         borderRadius: 14,
-        backgroundColor: '#303038',
+        backgroundColor: couleurs.grisfond,
         color: couleurs.texte,
         fontWeight: '700',
     },
@@ -106,11 +109,28 @@ export const styles = StyleSheet.create({
         borderColor: couleurs.or,
     },
     propositionCorrecte: {
-        borderColor: '#3BCB94',
+        borderColor: couleurs.vertcorrecte,
         backgroundColor: '#122D24',
     },
     propositionIncorrecte: {
-        borderColor: '#F05270',
+        borderColor: couleurs.rougeincorrecte,
         backgroundColor: '#361922',
+    },
+    viePerdue: {
+        color: couleurs.rougeincorrecte,
+        fontWeight: '700',
+    },
+    resumeCorrection: {
+        flexDirection: 'column',
+        alignItems: 'stretch',
+        gap: 6,
+    },
+    titreCorrection: {
+        color: couleurs.rougeincorrecte,
+        fontSize: tailles.petit,
+        fontWeight: '700',
+    },
+    titreCorrectionReussie: {
+        color: couleurs.vertcorrecte,
     },
 });

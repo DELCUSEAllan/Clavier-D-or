@@ -25,6 +25,7 @@ export default function EcranPartie() {
     const [correction, setCorrection] = useState<CorrectionReponse | null>(null);
     const [envoi, setEnvoi] = useState(false);
     const [erreurEnvoi, setErreurEnvoi] = useState('');
+    const [chargeQuestion, setChargeQuestion] = useState(false);
 
     const resultat =
         lecture?.partieId === partieId && lecture.jeton === jeton
@@ -84,6 +85,34 @@ export default function EcranPartie() {
         }
     }
 
+    const peutAvancer =
+        correction !== null &&
+        !correction.niveau_termine &&
+        correction.statut_partie === 'en_cours';
+
+    async function passerQuestionSuivante() {
+        if (!jeton || !idValide || !peutAvancer || chargeQuestion) return;
+
+        setChargeQuestion(true);
+        setErreurEnvoi('');
+
+        try {
+            const suivante = await recupererQuestionSuivante(jeton, partieId);
+
+            setLecture({ partieId, jeton, resultat: suivante });
+            setChoix(null);
+            setCorrection(null);
+        } catch (erreur) {
+            setErreurEnvoi(
+                erreur instanceof Error
+                    ? erreur.message
+                    : 'Impossible de charger la question suivante.',
+            );
+        } finally {
+            setChargeQuestion(false);
+        }
+    }
+
     return (
         <SafeAreaView style={styles.ecran}>
             <View style={styles.entete}>
@@ -94,7 +123,7 @@ export default function EcranPartie() {
 
                     {resultat && !('erreur' in resultat) && !resultat.terminee && (
                         <Text style={styles.infoPartie}>
-                            Question {resultat.question.ordre}
+                            {`Question ${resultat.question.ordre} / ${resultat.niveau_actuel === 6 ? 20 : 7}`}
                         </Text>
                     )}
                 </View>
@@ -206,19 +235,57 @@ export default function EcranPartie() {
                     )}
 
                     {correction && (
-                        <View style={[styles.proposition, styles.encadreCorrection]}>
+                        <View
+                            style={[
+                                styles.proposition,
+                                styles.resumeCorrection,
+                                correction.est_correcte
+                                    ? styles.propositionCorrecte
+                                    : styles.encadreCorrection,
+                            ]}
+                        >
                             <Text
                                 accessibilityLiveRegion="polite"
-                                style={styles.texteProposition}
+                                style={[
+                                    styles.titreCorrection,
+                                    correction.est_correcte && styles.titreCorrectionReussie,
+                                ]}
                             >
-                                {correction.est_correcte
-                                    ? `Bonne réponse ! +${correction.points_gagnes} points`
-                                    : `Bonne réponse : ${correction.reponse_correcte}`}
+                                {`La bonne réponse était : ${correction.reponse_correcte}`}
                             </Text>
+
+                            {correction.est_correcte ? (
+                                <Text style={styles.infoPartie}>
+                                    {`+ ${correction.points_gagnes.toLocaleString('fr-FR')} points`}
+                                </Text>
+                            ) : (
+                                <Text
+                                    style={[styles.infoPartie, styles.viePerdue]}
+                                    accessibilityLabel="Une vie perdue"
+                                >
+                                    −1 vie ♥
+                                </Text>
+                            )}
                         </View>
+                    )}
+
+                    {peutAvancer && (
+                        <BoutonPrincipal
+                            libelle={chargeQuestion ? 'Chargement…' : 'Question suivante'}
+                            desactive={chargeQuestion}
+                            onPress={passerQuestionSuivante}
+                        />
+                    )}
+
+                    {correction && !peutAvancer && (
+                        <Text style={styles.infoPartie}>
+                            {correction.niveau_termine
+                                ? 'Niveau terminé. Retourne à l’accueil pour la suite.'
+                                : 'Cette partie n’est plus en cours.'}
+                        </Text>
                     )}
                 </View>
             )}
         </SafeAreaView>
     );
-}
+};
