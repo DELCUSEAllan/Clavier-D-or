@@ -18,7 +18,7 @@ const tailles = {
 export const styles = StyleSheet.create({
     ecran: {
         flex: 1,
-        backgroundColor: couleurs.fond,
+        backgroundColor: 'transparent',
         paddingHorizontal: 24,
         paddingTop: 24,
     },
