@@ -4,7 +4,6 @@ import { couleurs, styles } from './ConnexionView.styles';
 import BoutonPrincipal from '@/components/BoutonPrincipal';
 import { useConnexionController } from '@/controller/useConnexionController';
 import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Link } from 'expo-router';
 
 
@@ -22,24 +21,6 @@ export default function ConnexionView() {
 
     return (
         <SafeAreaView style={styles.ecran}>
-            {/* Halos de couleurs */}
-            <LinearGradient
-                pointerEvents="none"
-                colors={['rgba(31, 105, 255, 0.16)', 'rgba(31, 105, 255, 0)']}
-                locations={[0, 0.44]}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={styles.halo}
-            />
-
-            <LinearGradient
-                pointerEvents="none"
-                colors={['rgba(232, 184, 74, 0.12)', 'rgba(232, 184, 74, 0)']}
-                locations={[0, 0.36]}
-                start={{ x: 1, y: 1 }}
-                end={{ x: 0, y: 0 }}
-                style={styles.halo}
-            />
             <Image
                 source={require('../../assets/images/logo-clavier-or.webp')}
                 style={styles.logo}

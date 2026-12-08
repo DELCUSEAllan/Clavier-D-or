@@ -1,7 +1,6 @@
 import {useState} from 'react';
 import {Link, router} from 'expo-router';
 import {Image} from 'expo-image';
-import {LinearGradient} from 'expo-linear-gradient';
 import {Platform, ScrollView, Text, TextInput, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 
@@ -63,23 +62,6 @@ export default function InscriptionView() {
 
     return (
         <SafeAreaView style={styles.ecran}>
-            <LinearGradient
-                pointerEvents="none"
-                colors={['rgba(31, 105, 255, 0.16)', 'rgba(31, 105, 255, 0)']}
-                locations={[0, 0.44]}
-                start={{x: 0, y: 0}}
-                end={{x: 1, y: 1}}
-                style={styles.halo}
-            />
-            <LinearGradient
-                pointerEvents="none"
-                colors={['rgba(232, 184, 74, 0.12)', 'rgba(232, 184, 74, 0)']}
-                locations={[0, 0.36]}
-                start={{x: 1, y: 1}}
-                end={{x: 0, y: 0}}
-                style={styles.halo}
-            />
-
             <ScrollView keyboardShouldPersistTaps="handled">
                 <Image
                     source={require('../../assets/images/logo-clavier-or.webp')}
