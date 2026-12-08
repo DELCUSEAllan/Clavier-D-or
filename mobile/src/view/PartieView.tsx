@@ -4,6 +4,7 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import BoutonPrincipal from '@/components/BoutonPrincipal';
 import EntetePartie from '@/components/EntetePartie';
 import {usePartie} from '@/hooks/usePartie';
+import JokerPartie from '@/components/JokerPartie';
 
 import BilanNiveauView from './BilanNiveauView';
 import ReponsesQuestionView from './ReponsesQuestionView';
@@ -37,6 +38,8 @@ export default function PartieView({partieId, jeton}: Props) {
         validerReponse,
         passerQuestionSuivante,
         lancerNiveauSuivant,
+        activationJoker,
+        activerJoker,
     } = usePartie(partieId, jeton);
 
     const idValide = Number.isSafeInteger(partieId) && partieId > 0;
@@ -122,18 +125,37 @@ export default function PartieView({partieId, jeton}: Props) {
                         erreur={erreurEnvoi}
                         onChoisir={setChoix}
                         onValider={validerReponse}
-                    />
+                        activationJoker={activationJoker}
+                    >
+                        <JokerPartie
+                            role={resultat.role}
+                            joker={resultat.joker}
+                            jokersRestants={jokersRestants}
+                            chargement={activationJoker}
+                            desactive={envoi}
+                            onUtiliser={activerJoker}
+                        />
+                    </ReponsesQuestionView>
 
                     {peutAvancer && (
                         <BoutonPrincipal
-                            libelle={
-                                chargeQuestion
-                                    ? 'Chargement…'
-                                    : 'Question suivante'
-                            }
+                            libelle={chargeQuestion ? 'Chargement…' : 'Question suivante'}
                             desactive={chargeQuestion}
                             onPress={passerQuestionSuivante}
                         />
+                    )}
+
+                    {correction && !peutAvancer && (
+                        correction.statut_partie === 'niveau_reussi' ? (
+                            <BoutonPrincipal
+                                libelle="Voir le résultat"
+                                onPress={() => setVoirBilan(true)}
+                            />
+                        ) : (
+                            <Text style={styles.infoPartie}>
+                                Partie terminée.
+                            </Text>
+                        )
                     )}
 
                     {correction && !peutAvancer && (

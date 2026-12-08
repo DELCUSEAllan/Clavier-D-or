@@ -1,9 +1,10 @@
-import { Pressable, Text, View } from 'react-native';
+import {Pressable, Text, View} from 'react-native';
 
 import BoutonPrincipal from '@/components/BoutonPrincipal';
-import type { CorrectionReponse } from '@/services/partieService';
+import type {CorrectionReponse} from '@/services/partieService';
+import type {ReactNode} from 'react';
 
-import { styles } from './PartieView.styles';
+import {styles} from './PartieView.styles';
 
 type ReponsesQuestionViewProps = {
     propositions: readonly string[];
@@ -13,6 +14,8 @@ type ReponsesQuestionViewProps = {
     erreur: string;
     onChoisir: (proposition: string) => void;
     onValider: () => void;
+    children?: ReactNode;
+    activationJoker: boolean;
 };
 
 export default function ReponsesQuestionView({
@@ -23,8 +26,11 @@ export default function ReponsesQuestionView({
                                                  erreur,
                                                  onChoisir,
                                                  onValider,
+                                                 children,
+                                                 activationJoker,
                                              }: ReponsesQuestionViewProps) {
-    const verrouillee = envoi || correction !== null;
+
+    const verrouillee = envoi || activationJoker || correction !== null;
 
     return (
         <>
@@ -71,10 +77,12 @@ export default function ReponsesQuestionView({
                 );
             })}
 
+            {!correction && children}
+
             {!correction && (
                 <BoutonPrincipal
                     libelle={envoi ? 'Validation…' : 'Valider la réponse'}
-                    desactive={choix === null || envoi}
+                    desactive={choix === null || envoi || activationJoker}
                     onPress={onValider}
                 />
             )}

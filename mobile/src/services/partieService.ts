@@ -180,14 +180,27 @@ export type CorrectionReponse = {
     statut_partie: string;
     score_total: number;
     vies_restantes: number;
+    rattrapage_autorise?: false;
 };
+
+export type RattrapageReponse = {
+    message: string;
+    est_correcte: false;
+    rattrapage_autorise: true;
+    question_posee_id: number;
+    points_gagnes: number;
+    erreurs_niveau: number;
+    score_total: number;
+    statut_partie: string;
+};
+
 
 export async function repondreQuestion(
     jeton: string,
     partieId: number,
     questionId: number,
     choix: string,
-): Promise<CorrectionReponse> {
+): Promise<CorrectionReponse | RattrapageReponse> {
     const apiUrl = process.env.EXPO_PUBLIC_API_URL;
 
     if (!apiUrl) {
@@ -258,4 +271,59 @@ export async function continuerPartie(
                 : 'Impossible de démarrer le niveau suivant.',
         );
     }
+}
+export type ResultatJoker = {
+    message: string;
+    jokers_restants: number;
+    premiere_lettre?: string;
+    protection_active?: boolean;
+    question?: {
+        question_posee_id: number;
+        ordre: number;
+        intitule: string;
+        type_question: string;
+        propositions: string[];
+    };
+};
+
+export async function utiliserJoker(
+    jeton: string,
+    partieId: number,
+): Promise<ResultatJoker> {
+    const apiUrl = process.env.EXPO_PUBLIC_API_URL;
+
+    if (!apiUrl) {
+        throw new Error('L’adresse de l’API n’est pas configurée.');
+    }
+
+    const reponse = await fetch(
+        `${apiUrl.replace(/\/+$/, '')}/parties/${partieId}/joker`,
+        {
+            method: 'POST',
+            headers: {
+                Accept: 'application/json',
+                Authorization: `Bearer ${jeton}`,
+            },
+        },
+    ).catch(() => {
+        throw new Error('Impossible de joindre le serveur.');
+    });
+
+    const donnees = await reponse.json().catch(() => null);
+
+    if (reponse.status === 401) {
+        throw new Error('Ta session a expiré. Reconnecte-toi pour jouer.');
+    }
+
+    if (!reponse.ok) {
+        throw new Error(
+            donnees?.message ?? 'Impossible d’utiliser le joker.',
+        );
+    }
+
+    if (!donnees || typeof donnees.jokers_restants !== 'number') {
+        throw new Error('Réponse du serveur invalide.');
+    }
+
+    return donnees;
 }

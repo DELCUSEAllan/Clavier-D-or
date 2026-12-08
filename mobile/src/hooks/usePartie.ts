@@ -1,7 +1,7 @@
 import {useEffect, useState} from 'react';
 
 import type {CorrectionReponse, ReponseQuestionSuivante,} from '@/services/partieService';
-import {continuerPartie, recupererQuestionSuivante, repondreQuestion,} from '@/services/partieService';
+import {continuerPartie, recupererQuestionSuivante, repondreQuestion, utiliserJoker} from '@/services/partieService';
 
 type LectureQuestion = ReponseQuestionSuivante | { erreur: string };
 
@@ -14,6 +14,7 @@ export function usePartie(partieId: number, jeton?: string) {
     const [chargeQuestion, setChargeQuestion] = useState(false);
     const [voirBilan, setVoirBilan] = useState(false);
     const [niveauSuivantDemarre, setNiveauSuivantDemarre] = useState(false);
+    const [activationJoker, setActivationJoker] = useState(false);
 
     const idValide = Number.isSafeInteger(partieId) && partieId > 0;
 
@@ -78,6 +79,7 @@ export function usePartie(partieId: number, jeton?: string) {
             !questionEnCours ||
             choix === null ||
             envoi ||
+            activationJoker ||
             correction
         ) {
             return;
@@ -94,6 +96,20 @@ export function usePartie(partieId: number, jeton?: string) {
                 choix,
             );
 
+            if (correctionRecue.rattrapage_autorise) {
+                setResultat({
+                    ...questionEnCours,
+                    joker: {
+                        ...questionEnCours.joker,
+                        protection_active: false,
+                        rattrapage_utilise: true,
+                    },
+                });
+
+                setChoix(null);
+                return;
+            }
+
             setCorrection(correctionRecue);
         } catch (erreur) {
             setErreurEnvoi(
@@ -103,6 +119,63 @@ export function usePartie(partieId: number, jeton?: string) {
             );
         } finally {
             setEnvoi(false);
+        }
+    }
+    async function activerJoker() {
+        if (
+            !jeton ||
+            !idValide ||
+            !questionEnCours ||
+            questionEnCours.joker.utilise ||
+            jokersRestants <= 0 ||
+            activationJoker ||
+            envoi ||
+            correction
+        ) {
+            return;
+        }
+
+        setActivationJoker(true);
+        setErreurEnvoi('');
+
+        try {
+            const resultatJoker = await utiliserJoker(jeton, partieId);
+
+            if (resultatJoker.question) {
+                setResultat({
+                    ...questionEnCours,
+                    jokers_restants: resultatJoker.jokers_restants,
+                    question: resultatJoker.question,
+                    joker: {
+                        utilise: false,
+                        premiere_lettre: null,
+                        protection_active: false,
+                        rattrapage_utilise: false,
+                    },
+                });
+
+                setChoix(null);
+                return;
+            }
+
+            setResultat({
+                ...questionEnCours,
+                jokers_restants: resultatJoker.jokers_restants,
+                joker: {
+                    utilise: true,
+                    premiere_lettre: resultatJoker.premiere_lettre ?? null,
+                    protection_active: resultatJoker.protection_active ?? false,
+                    rattrapage_utilise: false,
+                },
+            });
+        } catch (erreur) {
+            setErreurEnvoi(
+                erreur instanceof Error
+                    ? erreur.message
+                    : 'Impossible d’utiliser le joker.',
+            );
+        } finally {
+            setActivationJoker(false);
         }
     }
 
@@ -193,5 +266,7 @@ export function usePartie(partieId: number, jeton?: string) {
         validerReponse,
         passerQuestionSuivante,
         lancerNiveauSuivant,
+        activationJoker,
+        activerJoker,
     };
 }

@@ -222,4 +222,33 @@ export const styles = StyleSheet.create({
         includeFontPadding: false,
         marginBottom: 8,
     },
+    boutonJoker: {
+        minHeight: 52,
+        borderWidth: 1,
+        borderColor: couleurs.or,
+        borderRadius: 12,
+        backgroundColor: couleurs.gris,
+        justifyContent: 'center',
+        alignItems: 'center',
+        paddingHorizontal: 16,
+        paddingVertical: 12,
+        marginTop: 16,
+    },
+    texteJoker: {
+        color: couleurs.or,
+        fontSize: 14,
+        fontWeight: '600',
+        textAlign: 'center',
+    },
+    jokerDesactive: {
+        opacity: 0.4,
+    },
+    encadreJoker: {
+        borderWidth: 1,
+        borderColor: couleurs.or,
+        borderRadius: 12,
+        backgroundColor: '#E8B84A14',
+        padding: 16,
+        marginTop: 16,
+    },
 });
