@@ -100,15 +100,28 @@ export async function recupererPartieActuelle(
     return donnees.partie === null ? null : donnees;
 }
 
+export type RoleJoueur = 'front' | 'back' | 'mobile';
+
+export type EtatJoker = {
+    utilise: boolean;
+    premiere_lettre: string | null;
+    protection_active: boolean;
+    rattrapage_utilise: boolean;
+};
+
 export type ReponseQuestionSuivante =
-    | { terminee: true; message: string }
+    | {
+    terminee: true;
+    message: string;
+}
     | {
     terminee: false;
+    role: RoleJoueur;
     niveau_actuel: number;
     score_total: number;
     vies_restantes: number;
-    jokers_restants:number;
-
+    jokers_restants: number;
+    joker: EtatJoker;
     question: {
         question_posee_id: number;
         ordre: number;

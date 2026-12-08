@@ -54,12 +54,36 @@ class QuestionController extends Controller
             ->shuffle()
             ->values();
 
+        $jokerUtilise = (bool)$questionPosee->joker_utilise;
+        $rattrapageUtilise = (bool)$questionPosee->rattrapage_utilise;
+
+        $premiereLettre = null;
+
+        if ($partie->role === 'mobile' && $jokerUtilise) {
+            $premiereLettre = mb_strtoupper(
+                mb_substr(trim($question['reponse_correcte']), 0, 1)
+            );
+        }
+
         return response()->json([
             'terminee' => false,
+            'role' => $partie->role,
             'niveau_actuel' => (int)$partie->niveau_actuel,
             'score_total' => (int)$partie->score_total,
             'jokers_restants' => (int)$partie->jokers_restants,
-            'vies_restantes' => max(0, $this->limiteErreurs((int)$partie->niveau_actuel) - (int)$partie->erreurs_niveau),
+            'vies_restantes' => max(
+                0,
+                $this->limiteErreurs((int)$partie->niveau_actuel)
+                - (int)$partie->erreurs_niveau
+            ),
+            'joker' => [
+                'utilise' => $jokerUtilise,
+                'premiere_lettre' => $premiereLettre,
+                'protection_active' => $partie->role === 'back'
+                    && $jokerUtilise
+                    && !$rattrapageUtilise,
+                'rattrapage_utilise' => $rattrapageUtilise,
+            ],
             'question' => [
                 'question_posee_id' => $questionPosee->id,
                 'ordre' => $questionPosee->ordre,
