@@ -163,6 +163,7 @@ export type CorrectionReponse = {
     reponse_correcte: string;
     points_gagnes: number;
     niveau_termine: boolean;
+    bonnes_reponses_niveau: number;
     statut_partie: string;
     score_total: number;
     vies_restantes: number;
@@ -207,4 +208,41 @@ export async function repondreQuestion(
     }
 
     return reponse.json();
+}
+
+export async function continuerPartie(
+    jeton: string,
+    partieId: number,
+): Promise<void> {
+    const apiUrl = process.env.EXPO_PUBLIC_API_URL;
+
+    if (!apiUrl) {
+        throw new Error('L’adresse de l’API n’est pas configurée.');
+    }
+
+    const reponse = await fetch(
+        `${apiUrl.replace(/\/+$/, '')}/parties/${partieId}/continuer`,
+        {
+            method: 'POST',
+            headers: {
+                Accept: 'application/json',
+                Authorization: `Bearer ${jeton}`,
+            },
+        },
+    ).catch(() => {
+        throw new Error('Impossible de joindre le serveur.');
+    });
+
+    if (reponse.status === 401) {
+        throw new Error('Ta session a expiré. Reconnecte-toi pour jouer.');
+    }
+
+    if (!reponse.ok) {
+        const donnees = await reponse.json().catch(() => null);
+        throw new Error(
+            typeof donnees?.message === 'string'
+                ? donnees.message
+                : 'Impossible de démarrer le niveau suivant.',
+        );
+    }
 }

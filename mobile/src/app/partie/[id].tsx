@@ -1,11 +1,12 @@
 import {Link, useLocalSearchParams} from 'expo-router';
 import {useEffect, useState} from 'react';
-import {Pressable, Text, View} from 'react-native';
+import {Pressable, ScrollView, Text, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 
 import BoutonPrincipal from '@/components/BoutonPrincipal';
 import {useSession} from '@/context/SessionContext';
 import {
+    continuerPartie,
     type CorrectionReponse,
     recupererQuestionSuivante,
     repondreQuestion,
@@ -16,7 +17,8 @@ import {styles} from '@/view/PartieView.styles';
 export default function EcranPartie() {
     const {id} = useLocalSearchParams<{ id: string }>();
     const partieId = Number(id);
-    const idValide = /^\d+$/.test(id ?? '') && Number.isSafeInteger(partieId) && partieId > 0;
+    const idValide =
+        /^\d+$/.test(id ?? '') && Number.isSafeInteger(partieId) && partieId > 0;
 
     const {session} = useSession();
     const jeton = session?.authentification.jeton_acces;
@@ -31,18 +33,39 @@ export default function EcranPartie() {
     const [envoi, setEnvoi] = useState(false);
     const [erreurEnvoi, setErreurEnvoi] = useState('');
     const [chargeQuestion, setChargeQuestion] = useState(false);
+    const [voirBilan, setVoirBilan] = useState(false);
+    const [niveauSuivantDemarre, setNiveauSuivantDemarre] = useState(false);
 
     const resultat =
         lecture?.partieId === partieId && lecture.jeton === jeton
             ? lecture.resultat
             : null;
 
+    const questionEnCours =
+        resultat && !('erreur' in resultat) && !resultat.terminee ? resultat : null;
+
+    const niveauActuel = questionEnCours?.niveau_actuel ?? 1;
+    const totalQuestions = niveauActuel === 6 ? 20 : 7;
+    const numeroQuestion = questionEnCours
+        ? questionEnCours.question.ordre - (niveauActuel - 1) * 7
+        : 0;
+
+    const viesRestantes = questionEnCours
+        ? correction?.vies_restantes ?? questionEnCours.vies_restantes
+        : null;
+
+    const peutAvancer =
+        correction !== null &&
+        !correction.niveau_termine &&
+        correction.statut_partie === 'en_cours';
+
     useEffect(() => {
         if (!jeton || !idValide) return;
 
         let actif = true;
 
-        recupererQuestionSuivante(jeton, partieId).then((resultat) => {
+        recupererQuestionSuivante(jeton, partieId)
+            .then((resultat) => {
                 if (actif) setLecture({partieId, jeton, resultat});
             })
             .catch((erreur: unknown) => {
@@ -66,7 +89,7 @@ export default function EcranPartie() {
     }, [idValide, jeton, partieId]);
 
     async function validerReponse() {
-        if (!jeton || !idValide || choix === null ||envoi ||correction || !resultat || 'erreur' in resultat || resultat.terminee) {
+        if (!jeton || !idValide || choix === null || envoi || correction || !questionEnCours) {
             return;
         }
 
@@ -77,7 +100,7 @@ export default function EcranPartie() {
             const correctionRecue = await repondreQuestion(
                 jeton,
                 partieId,
-                resultat.question.question_posee_id,
+                questionEnCours.question.question_posee_id,
                 choix,
             );
             setCorrection(correctionRecue);
@@ -90,11 +113,6 @@ export default function EcranPartie() {
         }
     }
 
-    const peutAvancer =
-        correction !== null &&
-        !correction.niveau_termine &&
-        correction.statut_partie === 'en_cours';
-
     async function passerQuestionSuivante() {
         if (!jeton || !idValide || !peutAvancer || chargeQuestion) return;
 
@@ -103,7 +121,6 @@ export default function EcranPartie() {
 
         try {
             const suivante = await recupererQuestionSuivante(jeton, partieId);
-
             setLecture({ partieId, jeton, resultat: suivante });
             setChoix(null);
             setCorrection(null);
@@ -118,10 +135,130 @@ export default function EcranPartie() {
         }
     }
 
-    const viesRestantes =
-        resultat && !('erreur' in resultat) && !resultat.terminee
-            ? (correction?.vies_restantes ?? resultat.vies_restantes)
-            : null;
+    async function lancerNiveauSuivant() {
+        if (!jeton || !idValide || chargeQuestion || correction?.statut_partie !== 'niveau_reussi') {
+            return;
+        }
+
+        setChargeQuestion(true);
+        setErreurEnvoi('');
+
+        try {
+            if (!niveauSuivantDemarre) {
+                await continuerPartie(jeton, partieId);
+                setNiveauSuivantDemarre(true);
+            }
+
+            const suivante = await recupererQuestionSuivante(jeton, partieId);
+            setLecture({partieId, jeton, resultat: suivante});
+            setChoix(null);
+            setCorrection(null);
+            setVoirBilan(false);
+            setNiveauSuivantDemarre(false);
+        } catch (erreur) {
+            setErreurEnvoi(
+                erreur instanceof Error
+                    ? erreur.message
+                    : 'Impossible de charger le niveau suivant.',
+            );
+        } finally {
+            setChargeQuestion(false);
+        }
+    }
+
+    if (voirBilan && correction?.statut_partie === 'niveau_reussi' && questionEnCours) {
+        const niveauSuivant = niveauActuel + 1;
+        const statistiques = [
+            {
+                valeur: `${correction.bonnes_reponses_niveau} / ${totalQuestions}`,
+                libelle: 'Bonnes réponses',
+                couleur: '#4ADE80',
+            },
+            {
+                valeur: (correction.bonnes_reponses_niveau * 1000).toLocaleString('fr-FR'),
+                libelle: 'Points gagnés',
+                couleur: '#E8B84A',
+            },
+            {
+                valeur: String(correction.vies_restantes),
+                libelle: correction.vies_restantes === 1 ? 'Vie restante' : 'Vies restantes',
+                couleur: '#FB7185',
+            },
+        ];
+
+        return (
+            <SafeAreaView style={styles.ecran}>
+                <ScrollView contentContainerStyle={styles.bilanContenu}>
+                    <Link
+                        href="/"
+                        accessibilityLabel="Retour à l’accueil"
+                        style={[styles.retour, {alignSelf: 'flex-end'}]}
+                    >
+                        ‹
+                    </Link>
+
+                    <View style={styles.bilanEntete}>
+                        <View style={styles.bilanMedaillon}>
+                            <Text aria-hidden style={styles.bilanEtoile}>★</Text>
+                        </View>
+
+                        <Text accessibilityRole="header" style={styles.bilanTitre}>
+                            Niveau réussi !
+                        </Text>
+
+                        <Text style={[styles.infoPartie, {textAlign: 'center'}]}>
+                            {`Le niveau ${niveauSuivant} est maintenant déverrouillé.`}
+                        </Text>
+                    </View>
+
+                    <View style={{flexDirection: 'row', gap: 10}}>
+                        {statistiques.map(({valeur, libelle, couleur}) => (
+                            <View key={libelle} style={styles.bilanStat}>
+                                <Text style={[styles.bilanValeur, {color: couleur}]}>
+                                    {valeur}
+                                </Text>
+                                <Text style={styles.bilanLibelle}>{libelle}</Text>
+                            </View>
+                        ))}
+                    </View>
+
+                    <View style={styles.bilanTheme}>
+                        <Text style={styles.infoPartie}>Prochain thème</Text>
+                        <Text style={styles.bilanNomTheme}>
+                            {niveauSuivant === 6 ? 'Boss final' : `Niveau ${niveauSuivant}`}
+                        </Text>
+                        <Text style={styles.infoPartie}>
+                            {niveauSuivant === 6
+                                ? '20 nouvelles questions'
+                                : '7 nouvelles questions · difficulté progressive'}
+                        </Text>
+                    </View>
+
+                    {erreurEnvoi !== '' && (
+                        <Text accessibilityLiveRegion="polite" style={styles.infoPartie}>
+                            {erreurEnvoi}
+                        </Text>
+                    )}
+
+                    <BoutonPrincipal
+                        libelle={
+                            chargeQuestion
+                                ? 'Chargement…'
+                                : niveauSuivantDemarre
+                                    ? 'Réessayer de charger la question'
+                                    : `Continuer vers le niveau ${niveauSuivant}`
+                        }
+                        desactive={chargeQuestion}
+                        onPress={lancerNiveauSuivant}
+                    />
+
+                    <Link href="/" style={[styles.infoPartie, {textAlign: 'center'}]}>
+                        Retourner à l’accueil
+                    </Link>
+                </ScrollView>
+            </SafeAreaView>
+        );
+    }
 
     return (
         <SafeAreaView style={styles.ecran}>
@@ -131,9 +268,9 @@ export default function EcranPartie() {
                         Partie
                     </Text>
 
-                    {resultat && !('erreur' in resultat) && !resultat.terminee && (
+                    {questionEnCours && (
                         <Text style={styles.infoPartie}>
-                            {`Question ${resultat.question.ordre} / ${resultat.niveau_actuel === 6 ? 20 : 7}`}
+                            {`Question ${numeroQuestion} / ${totalQuestions}`}
                         </Text>
                     )}
                 </View>
@@ -155,40 +292,36 @@ export default function EcranPartie() {
                 </Link>
             </View>
 
-            {resultat && !('erreur' in resultat) && !resultat.terminee && (
-                <View style={styles.barreProgression}>
-                    <View
-                        style={[
-                            styles.barreProgressionRemplie,
-                            {
-                                width: `${Math.min(
-                                    100,
-                                    (resultat.question.ordre /
-                                        (resultat.niveau_actuel === 6 ? 20 : 7)) * 100,
-                                )}%` as const,
-                            },
-                        ]}
-                    />
-                </View>
-            )}
+            {questionEnCours && (
+                <>
+                    <View style={styles.barreProgression}>
+                        <View
+                            style={[
+                                styles.barreProgressionRemplie,
+                                {
+                                    width: `${Math.min(100, (numeroQuestion / totalQuestions) * 100)}%` as const,
+                                },
+                            ]}
+                        />
+                    </View>
 
-            {resultat && !('erreur' in resultat) && !resultat.terminee && (
-                <View style={styles.statistiques}>
-                    {viesRestantes !== null && (
-                        <Text style={[styles.infoPartie, styles.viePerdue]}>
-                            {`♥ ${viesRestantes} ${viesRestantes === 1 ? 'vie' : 'vies'}`}
+                    <View style={styles.statistiques}>
+                        {viesRestantes !== null && (
+                            <Text style={[styles.infoPartie, styles.viePerdue]}>
+                                {`♥ ${viesRestantes} ${viesRestantes === 1 ? 'vie' : 'vies'}`}
+                            </Text>
+                        )}
+
+                        <Text style={[styles.infoPartie, {color: '#E8B84A'}]}>
+                            {`Score : ${(correction?.score_total ?? questionEnCours.score_total).toLocaleString('fr-FR')}`}
                         </Text>
-                    )}
-                    <Text style={[styles.infoPartie, { color: '#E8B84A' }]}>
-                        {`Score : ${(correction?.score_total ?? resultat.score_total).toLocaleString('fr-FR')}`}
-                    </Text>
 
-                    <Text style={[styles.infoPartie, {color: '#E8B84A'}]}>
-                        {`◆ ${resultat.jokers_restants} ${resultat.jokers_restants === 1 ? 'joker' : 'jokers'}`}
-                    </Text>
-                </View>
+                        <Text style={[styles.infoPartie, {color: '#E8B84A'}]}>
+                            {`◆ ${questionEnCours.jokers_restants} ${questionEnCours.jokers_restants === 1 ? 'joker' : 'jokers'}`}
+                        </Text>
+                    </View>
+                </>
             )}
-
 
             {!idValide ? (
                 <Text style={styles.infoPartie}>Partie invalide.</Text>
@@ -216,12 +349,9 @@ export default function EcranPartie() {
                     {resultat.question.propositions.map((proposition, index) => {
                         const selectionnee = choix === proposition;
                         const bonne =
-                            correction !== null &&
-                            proposition === correction.reponse_correcte;
+                            correction !== null && proposition === correction.reponse_correcte;
                         const mauvaise =
-                            correction !== null &&
-                            selectionnee &&
-                            !correction.est_correcte;
+                            correction !== null && selectionnee && !correction.est_correcte;
                         const verrouillee = envoi || correction !== null;
 
                         return (
@@ -323,14 +453,17 @@ export default function EcranPartie() {
                     )}
 
                     {correction && !peutAvancer && (
-                        <Text style={styles.infoPartie}>
-                            {correction.niveau_termine
-                                ? 'Niveau terminé. Retourne à l’accueil pour la suite.'
-                                : 'Cette partie n’est plus en cours.'}
-                        </Text>
+                        correction.statut_partie === 'niveau_reussi' ? (
+                            <BoutonPrincipal
+                                libelle="Voir le résultat"
+                                onPress={() => setVoirBilan(true)}
+                            />
+                        ) : (
+                            <Text style={styles.infoPartie}>Partie terminée.</Text>
+                        )
                     )}
                 </View>
             )}
         </SafeAreaView>
     );
-};
+}

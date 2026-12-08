@@ -1,14 +1,13 @@
-import { useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { router } from 'expo-router';
+import {router, useFocusEffect} from 'expo-router';
+import {useCallback, useState} from 'react';
+import {Text, View} from 'react-native';
+import {SafeAreaView} from 'react-native-safe-area-context';
 
 import BoutonPrincipal from '@/components/BoutonPrincipal';
-import { useSession } from '@/context/SessionContext';
-import { demarrerPartie, recupererPartieActuelle } from '@/services/partieService';
-import type { PartieActuelle } from '@/services/partieService';
+import {useSession} from '@/context/SessionContext';
+import {continuerPartie, demarrerPartie, type PartieActuelle, recupererPartieActuelle,} from '@/services/partieService';
 
-import { styles } from './AccueilView.styles';
+import {styles} from './AccueilView.styles';
 
 type LecturePartie = { version: number; jeton: string } & (
     | { partie: PartieActuelle | null }
@@ -32,31 +31,37 @@ export default function AccueilView() {
     const partieActuelle =
         resultatLecture && 'partie' in resultatLecture ? resultatLecture.partie : null;
 
-    useEffect(() => {
-        if (!jeton) return;
+    useFocusEffect(
+        useCallback(() => {
+            if (!jeton) return;
 
-        let actif = true;
+            let actif = true;
 
-        recupererPartieActuelle(jeton)
-            .then((partie) => {
-                if (actif) setLecture({ version, jeton, partie });
-            })
-            .catch((erreur: unknown) => {
-                if (!actif) return;
+            recupererPartieActuelle(jeton)
+                .then((partie) => {
+                    if (actif) setLecture({version, jeton, partie});
+                })
+                .catch((erreur: unknown) => {
+                    if (!actif) return;
 
-                setLecture({
-                    version,
-                    jeton,
-                    erreur: erreur instanceof Error
-                        ? erreur.message
-                        : 'Impossible de charger ta partie.',
+                    setLecture({
+                        version,
+                        jeton,
+                        erreur: erreur instanceof Error
+                            ? erreur.message
+                            : 'Impossible de charger ta partie.',
+                    });
                 });
-            });
 
-        return () => {
-            actif = false;
-        };
-    }, [jeton, version]);
+            return () => {
+                actif = false;
+            };
+        }, [jeton, version]),
+    );
+
+    function actualiserPartie() {
+        setVersion((actuelle) => actuelle + 1);
+    }
 
     async function jouer() {
         if (!jeton || enCours) return;
@@ -66,7 +71,7 @@ export default function AccueilView() {
 
         try {
             await demarrerPartie(jeton);
-            setVersion((actuelle) => actuelle + 1);
+            actualiserPartie();
         } catch (erreur) {
             setMessage(
                 erreur instanceof Error ? erreur.message : 'Une erreur est survenue.',
@@ -76,9 +81,39 @@ export default function AccueilView() {
         }
     }
 
+    async function ouvrirPartieActuelle() {
+        if (!jeton || !partieActuelle || enCours) return;
+
+        const partieId = partieActuelle.partie.id;
+
+        setEnCours(true);
+        setMessage('');
+
+        try {
+            if (partieActuelle.action_attendue === 'continuer') {
+                await continuerPartie(jeton, partieId);
+                actualiserPartie();
+            }
+
+            router.push({
+                pathname: '/partie/[id]',
+                params: {id: String(partieId)},
+            });
+        } catch (erreur) {
+            setMessage(
+                erreur instanceof Error
+                    ? erreur.message
+                    : 'Impossible d’ouvrir ta partie.',
+            );
+        } finally {
+            setEnCours(false);
+        }
+    }
+
     return (
         <SafeAreaView style={styles.ecran}>
             <Text style={styles.marque}>LE CLAVIER D’OR</Text>
+
             <Text accessibilityRole="header" style={styles.titre}>
                 {session ? `Bienvenue, ${session.utilisateur.pseudo} !` : 'Bienvenue !'}
             </Text>
@@ -92,7 +127,7 @@ export default function AccueilView() {
                     <Text style={styles.infoPartie}>{resultatLecture.erreur}</Text>
                     <BoutonPrincipal
                         libelle="Réessayer"
-                        onPress={() => setVersion((actuelle) => actuelle + 1)}
+                        onPress={actualiserPartie}
                     />
                 </View>
             )}
@@ -100,26 +135,33 @@ export default function AccueilView() {
             {session && partieActuelle && (
                 <View style={styles.cartePartie}>
                     <Text style={styles.marque}>PARTIE EN COURS</Text>
+
                     <Text style={styles.infoPartie}>
-                        {`Niveau ${partieActuelle.partie.niveau_actuel ?? 'inconnu'}${
+                        {`Niveau ${partieActuelle.partie.niveau_actuel}${
                             partieActuelle.theme ? ` · ${partieActuelle.theme}` : ''
                         }`}
                     </Text>
+
                     <Text style={styles.infoPartie}>
                         {partieActuelle.partie.jokers_restants}{' '}
                         {partieActuelle.partie.jokers_restants === 1 ? 'joker' : 'jokers'}
                     </Text>
-                    {partieActuelle.action_attendue === 'reprendre' ? (
-                        <BoutonPrincipal
-                            libelle="Reprendre la partie"
-                            onPress={() => router.push({
-                                pathname: '/partie/[id]',
-                                params: { id: String(partieActuelle.partie.id) },
-                            })}
-                        />
-                    ) : (
+
+                    {partieActuelle.action_attendue === 'continuer' && (
                         <Text style={styles.infoPartie}>Niveau réussi !</Text>
                     )}
+
+                    <BoutonPrincipal
+                        libelle={
+                            enCours
+                                ? 'Chargement…'
+                                : partieActuelle.action_attendue === 'continuer'
+                                    ? `Continuer vers le niveau ${partieActuelle.partie.niveau_actuel + 1}`
+                                    : 'Reprendre la partie'
+                        }
+                        desactive={enCours}
+                        onPress={ouvrirPartieActuelle}
+                    />
                 </View>
             )}
 
