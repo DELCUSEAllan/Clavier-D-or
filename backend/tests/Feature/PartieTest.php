@@ -349,6 +349,87 @@ class PartieTest extends TestCase
             ->assertJsonPath('numero_question', 3);
     }
 
+    public function test_demarrage_automatique_niveau_un(): void
+    {
+        $this->creerJoueur();
+
+        $this->postJson('/api/parties/demarrer', [
+            'role' => 'mobile',
+        ])
+            ->assertCreated()
+            ->assertJsonPath('partie.niveau_actuel', 1)
+            ->assertJsonPath('nombre_questions', 7);
+    }
+
+    public function test_reprise_automatique_niveau_trois(): void
+    {
+        $joueur = $this->creerJoueur();
+
+        foreach ([1, 2] as $numero) {
+            $theme = Theme::query()
+                ->where('numero_niveau', $numero)
+                ->firstOrFail();
+
+            $joueur->progressionsNiveaux()
+                ->where('theme_id', $theme->id)
+                ->update([
+                    'est_deverrouille' => true,
+                    'meilleur_score' => 7000,
+                    'reussi_le' => now(),
+                ]);
+        }
+
+        $themeTrois = Theme::query()
+            ->where('numero_niveau', 3)
+            ->firstOrFail();
+
+        $joueur->progressionsNiveaux()
+            ->where('theme_id', $themeTrois->id)
+            ->update([
+                'est_deverrouille' => true,
+                'meilleur_score' => 3000,
+            ]);
+
+        $this->postJson('/api/parties/demarrer', [
+            'role' => 'mobile',
+        ])
+            ->assertCreated()
+            ->assertJsonPath('partie.niveau_actuel', 3)
+            ->assertJsonPath('partie.erreurs_niveau', 0)
+            ->assertJsonPath('partie.jokers_restants', 1)
+            ->assertJsonPath('partie.score_total', 0)
+            ->assertJsonPath('nombre_questions', 7);
+
+        $this->assertDatabaseHas('progression_niveaux', [
+            'utilisateur_id' => $joueur->id,
+            'theme_id' => $themeTrois->id,
+            'meilleur_score' => 3000,
+        ]);
+    }
+
+    public function test_rejouer_niveau_parfait_refuse(): void
+    {
+        $joueur = $this->creerJoueur();
+
+        $theme = Theme::query()
+            ->where('numero_niveau', 1)
+            ->firstOrFail();
+
+        $joueur->progressionsNiveaux()
+            ->where('theme_id', $theme->id)
+            ->update([
+                'meilleur_score' => 7000,
+                'reussi_le' => now(),
+            ]);
+
+        $this->postJson('/api/parties/demarrer', [
+            'role' => 'mobile',
+            'numero_niveau' => 1,
+        ])->assertForbidden();
+
+        $this->assertDatabaseCount('parties', 0);
+    }
+
     private function creerJoueur(): Utilisateur
     {
         $joueur = Utilisateur::factory()->create();

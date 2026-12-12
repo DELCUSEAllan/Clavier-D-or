@@ -28,7 +28,7 @@ class PartieController extends Controller
                 'in:front,back,mobile',
             ],
             'numero_niveau' => [
-                'required',
+                'sometimes',
                 'integer',
                 'between:1,6',
             ],
@@ -58,8 +58,17 @@ class PartieController extends Controller
                 ], 409);
             }
 
-            $numeroNiveau =
-                (int)$donnees['numero_niveau'];
+            if (isset($donnees['numero_niveau'])) {
+                $numeroNiveau = (int)$donnees['numero_niveau'];
+            } else {
+                $numeroNiveau = $this->determinerNiveauDepart($utilisateur);
+
+                if ($numeroNiveau === null) {
+                    return response()->json([
+                        'message' => 'Tous les niveaux disponibles ont été réussis. Consulte ta progression pour améliorer tes scores.',
+                    ], 422);
+                }
+            }
 
             $theme = Theme::where(
                 'numero_niveau',
@@ -337,5 +346,22 @@ class PartieController extends Controller
             'action_attendue' =>
                 $partie->statut === 'niveau_reussi' ? 'continuer' : 'reprendre',
         ]);
+    }
+
+    private function determinerNiveauDepart(
+        Utilisateur $utilisateur
+    ): ?int {
+        $niveau = Theme::query()
+            ->whereIn(
+                'id',
+                $utilisateur->progressionsNiveaux()
+                    ->select('theme_id')
+                    ->where('est_deverrouille', true)
+                    ->whereNull('reussi_le')
+            )
+            ->orderByDesc('numero_niveau')
+            ->value('numero_niveau');
+
+        return $niveau !== null ? (int)$niveau : null;
     }
 }

@@ -6,7 +6,11 @@ type ResultatDemarrage =
     action: 'reprendre' | 'continuer';
 };
 
-export async function demarrerPartie(jeton: string): Promise<ResultatDemarrage> {
+export async function demarrerPartie(
+    jeton: string,
+    role: RoleJoueur = 'mobile',
+    numeroNiveau?: number,
+): Promise<ResultatDemarrage> {
     const apiUrl = process.env.EXPO_PUBLIC_API_URL;
 
     if (!apiUrl) {
@@ -23,7 +27,10 @@ export async function demarrerPartie(jeton: string): Promise<ResultatDemarrage> 
                 'Content-Type': 'application/json',
                 Authorization: `Bearer ${jeton}`,
             },
-            body: JSON.stringify({ role: 'mobile', numero_niveau: 1 }),
+            body: JSON.stringify({
+                role,
+                numero_niveau: numeroNiveau,
+            }),
         });
     } catch {
         throw new Error('Impossible de joindre le serveur.');
