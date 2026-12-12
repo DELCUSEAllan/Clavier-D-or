@@ -8,8 +8,7 @@ import {type Niveau, type Progression, recupererProgression,} from '@/services/p
 import {demarrerPartie, recupererPartieActuelle,} from '@/services/partieService';
 
 export function useProgression() {
-    const {session} = useSession();
-    const jeton = session?.authentification.jeton_acces;
+    const { requeteAuthentifiee } = useSession();
 
     const [donnees, setDonnees] = useState<Progression | null>(null);
     const [niveauActif, setNiveauActif] = useState<number | null>(null);
@@ -21,7 +20,7 @@ export function useProgression() {
     const chargerProgression = useCallback(async () => {
         const requete = ++requeteActuelle.current;
 
-        if (!jeton) {
+        if (!requeteAuthentifiee) {
             setDonnees(null);
             setNiveauActif(null);
             setChargement(false);
@@ -36,8 +35,8 @@ export function useProgression() {
 
         try {
             const [progression, partie] = await Promise.all([
-                recupererProgression(jeton),
-                recupererPartieActuelle(jeton),
+                recupererProgression(requeteAuthentifiee),
+                recupererPartieActuelle(requeteAuthentifiee),
             ]);
 
             if (requete !== requeteActuelle.current) return;
@@ -62,7 +61,7 @@ export function useProgression() {
                 setChargement(false);
             }
         }
-    }, [jeton]);
+    }, [requeteAuthentifiee]);
 
     useFocusEffect(
         useCallback(() => {
@@ -75,7 +74,7 @@ export function useProgression() {
     );
 
     async function jouerNiveau(niveau: Niveau) {
-        if (!jeton || niveauEnCours !== null) return;
+        if (!requeteAuthentifiee || niveauEnCours !== null) return;
 
         const scoreMaximal = niveau.numero_niveau === 6
             ? 20000
@@ -93,7 +92,7 @@ export function useProgression() {
 
         try {
             const resultat = await demarrerPartie(
-                jeton,
+                requeteAuthentifiee,
                 'mobile',
                 niveau.numero_niveau,
             );

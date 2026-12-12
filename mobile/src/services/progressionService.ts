@@ -1,3 +1,5 @@
+import type { RequeteAuthentifiee } from '@/services/apiService';
+
 export type Niveau = {
     theme_id: number;
     nom: string;
@@ -16,29 +18,9 @@ export type Progression = {
 };
 
 export async function recupererProgression(
-    jeton: string,
+    requete: RequeteAuthentifiee,
 ): Promise<Progression> {
-    const apiUrl = process.env.EXPO_PUBLIC_API_URL;
-
-    if (!apiUrl) {
-        throw new Error('L’adresse de l’API n’est pas configurée.');
-    }
-
-    const reponse = await fetch(
-        `${apiUrl.replace(/\/+$/, '')}/progression`,
-        {
-            headers: {
-                Accept: 'application/json',
-                Authorization: `Bearer ${jeton}`,
-            },
-        },
-    ).catch(() => {
-        throw new Error('Impossible de joindre le serveur.');
-    });
-
-    if (reponse.status === 401) {
-        throw new Error('Ta session a expiré. Reconnecte-toi.');
-    }
+    const reponse = await requete('/progression');
 
     if (!reponse.ok) {
         throw new Error('Impossible de récupérer ta progression.');

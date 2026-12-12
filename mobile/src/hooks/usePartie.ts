@@ -1,11 +1,15 @@
 import {useEffect, useState} from 'react';
 
+import type {RequeteAuthentifiee} from '@/services/apiService';
 import type {CorrectionReponse, ReponseQuestionSuivante,} from '@/services/partieService';
-import {continuerPartie, recupererQuestionSuivante, repondreQuestion, utiliserJoker} from '@/services/partieService';
+import {continuerPartie, recupererQuestionSuivante, repondreQuestion, utiliserJoker,} from '@/services/partieService';
 
 type LectureQuestion = ReponseQuestionSuivante | { erreur: string };
 
-export function usePartie(partieId: number, jeton?: string) {
+export function usePartie(
+    partieId: number,
+    requete: RequeteAuthentifiee | null,
+) {
     const [resultat, setResultat] = useState<LectureQuestion | null>(null);
     const [choix, setChoix] = useState<string | null>(null);
     const [correction, setCorrection] = useState<CorrectionReponse | null>(null);
@@ -47,11 +51,11 @@ export function usePartie(partieId: number, jeton?: string) {
         correction.statut_partie === 'en_cours';
 
     useEffect(() => {
-        if (!jeton || !idValide) return;
+        if (!requete || !idValide) return;
 
         let actif = true;
 
-        recupererQuestionSuivante(jeton, partieId)
+        recupererQuestionSuivante(requete, partieId)
             .then((donnees) => {
                 if (actif) setResultat(donnees);
             })
@@ -68,11 +72,11 @@ export function usePartie(partieId: number, jeton?: string) {
         return () => {
             actif = false;
         };
-    }, [jeton, partieId, idValide]);
+    }, [requete, partieId, idValide]);
 
     async function validerReponse() {
         if (
-            !jeton ||
+            !requete ||
             !idValide ||
             !questionEnCours ||
             choix === null ||
@@ -88,7 +92,7 @@ export function usePartie(partieId: number, jeton?: string) {
 
         try {
             const correctionRecue = await repondreQuestion(
-                jeton,
+                requete,
                 partieId,
                 questionEnCours.question.question_posee_id,
                 choix,
@@ -119,9 +123,10 @@ export function usePartie(partieId: number, jeton?: string) {
             setEnvoi(false);
         }
     }
+
     async function activerJoker() {
         if (
-            !jeton ||
+            !requete ||
             !idValide ||
             !questionEnCours ||
             questionEnCours.joker.utilise ||
@@ -138,7 +143,7 @@ export function usePartie(partieId: number, jeton?: string) {
 
         try {
             const resultatJoker = await utiliserJoker(
-                jeton,
+                requete,
                 partieId,
                 questionEnCours.question.question_posee_id,
             );
@@ -181,9 +186,11 @@ export function usePartie(partieId: number, jeton?: string) {
         }
     }
 
-    async function chargerQuestionSuivante(jetonAcces: string) {
+    async function chargerQuestionSuivante(
+        requeteApi: RequeteAuthentifiee,
+    ) {
         const suivante = await recupererQuestionSuivante(
-            jetonAcces,
+            requeteApi,
             partieId,
         );
 
@@ -195,7 +202,7 @@ export function usePartie(partieId: number, jeton?: string) {
     }
 
     async function passerQuestionSuivante() {
-        if (!jeton || !idValide || !peutAvancer || chargeQuestion) {
+        if (!requete || !idValide || !peutAvancer || chargeQuestion) {
             return;
         }
 
@@ -203,7 +210,7 @@ export function usePartie(partieId: number, jeton?: string) {
         setErreurEnvoi('');
 
         try {
-            await chargerQuestionSuivante(jeton);
+            await chargerQuestionSuivante(requete);
         } catch (erreur) {
             setErreurEnvoi(
                 erreur instanceof Error
@@ -217,7 +224,7 @@ export function usePartie(partieId: number, jeton?: string) {
 
     async function lancerNiveauSuivant() {
         if (
-            !jeton ||
+            !requete ||
             !idValide ||
             chargeQuestion ||
             correction?.statut_partie !== 'niveau_reussi'
@@ -230,11 +237,11 @@ export function usePartie(partieId: number, jeton?: string) {
 
         try {
             if (!niveauSuivantDemarre) {
-                await continuerPartie(jeton, partieId);
+                await continuerPartie(requete, partieId);
                 setNiveauSuivantDemarre(true);
             }
 
-            await chargerQuestionSuivante(jeton);
+            await chargerQuestionSuivante(requete);
         } catch (erreur) {
             setErreurEnvoi(
                 erreur instanceof Error

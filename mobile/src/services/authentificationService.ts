@@ -1,4 +1,6 @@
 import type {DemandeConnexion, ReponseConnexion,} from '@/models/authentification';
+import type { RequeteAuthentifiee } from '@/services/apiService';
+
 
 export async function connecter(
     demande: DemandeConnexion,
@@ -126,28 +128,13 @@ export async function inscrire(demande: DemandeInscription): Promise<void> {
     }
 }
 
-export async function deconnecter(jetonAcces: string): Promise<void> {
-    const apiUrl = process.env.EXPO_PUBLIC_API_URL;
+export async function deconnecter(
+    requete: RequeteAuthentifiee,
+): Promise<void> {
+    const reponse = await requete('/deconnexion', {
+        method: 'POST',
+    });
 
-    if (!apiUrl) {
-        throw new Error("L’adresse de l’API n’est pas configurée.");
-    }
-
-    let reponse: Response;
-
-    try {
-        reponse = await fetch(`${apiUrl.replace(/\/+$/, '')}/deconnexion`, {
-            method: 'POST',
-            headers: {
-                Accept: 'application/json',
-                Authorization: `Bearer ${jetonAcces}`,
-            },
-        });
-    } catch {
-        throw new Error('Impossible de joindre le serveur. Réessaie.');
-    }
-
-    // Si le jeton plus accepté, ferme la session locale.
     if (!reponse.ok && reponse.status !== 401) {
         throw new Error('La déconnexion a échoué. Réessaie.');
     }

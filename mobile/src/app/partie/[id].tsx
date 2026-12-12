@@ -1,20 +1,19 @@
-import { useLocalSearchParams } from 'expo-router';
+import {useLocalSearchParams} from 'expo-router';
 
-import { useSession } from '@/context/SessionContext';
+import {useSession} from '@/context/SessionContext';
 import PartieView from '@/view/PartieView';
 
 export default function EcranPartie() {
     const { id } = useLocalSearchParams<{ id: string }>();
-    const { session } = useSession();
+    const {session, requeteAuthentifiee} = useSession();
 
     const partieId = /^\d+$/.test(id ?? '') ? Number(id) : NaN;
-    const jeton = session?.authentification.jeton_acces;
 
     return (
         <PartieView
-            key={`${partieId}-${session?.utilisateur.pseudo ?? ''}`}
+            key={`${partieId}-${session?.utilisateur.id ?? ''}`}
             partieId={partieId}
-            jeton={jeton}
+            requete={requeteAuthentifiee}
         />
     );
 }

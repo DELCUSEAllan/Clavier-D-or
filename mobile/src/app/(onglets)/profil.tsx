@@ -10,18 +10,18 @@ import { deconnecter } from '@/services/authentificationService';
 
 
 export default function Profil() {
-    const { session, fermerSession } = useSession();
+    const { session, fermerSession, requeteAuthentifiee } = useSession();
     const [enCours, setEnCours] = useState(false);
     const [message, setMessage] = useState('');
 
     async function gererDeconnexion() {
-        if (!session || enCours) return;
+        if (!session || !requeteAuthentifiee || enCours) return;
 
         setEnCours(true);
         setMessage('');
 
         try {
-            await deconnecter(session.authentification.jeton_acces);
+            await deconnecter(requeteAuthentifiee);
             fermerSession();
             router.replace('/connexion');
         } catch (erreur) {

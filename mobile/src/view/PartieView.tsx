@@ -10,12 +10,14 @@ import BilanNiveauView from './BilanNiveauView';
 import ReponsesQuestionView from './ReponsesQuestionView';
 import {styles} from './PartieView.styles';
 
+import type { RequeteAuthentifiee } from '@/services/apiService';
+
 type Props = {
     partieId: number;
-    jeton?: string;
+    requete: RequeteAuthentifiee | null;
 };
 
-export default function PartieView({partieId, jeton}: Props) {
+export default function PartieView({ partieId, requete }: Props) {
     const {
         resultat,
         questionEnCours,
@@ -40,7 +42,7 @@ export default function PartieView({partieId, jeton}: Props) {
         lancerNiveauSuivant,
         activationJoker,
         activerJoker,
-    } = usePartie(partieId, jeton);
+    } = usePartie(partieId, requete);
 
     const idValide = Number.isSafeInteger(partieId) && partieId > 0;
 
@@ -89,7 +91,7 @@ export default function PartieView({partieId, jeton}: Props) {
                 <Text style={styles.infoPartie}>
                     Partie invalide.
                 </Text>
-            ) : !jeton ? (
+            ) : !requete ? (
                 <Text style={styles.infoPartie}>
                     Connecte-toi pour jouer.
                 </Text>

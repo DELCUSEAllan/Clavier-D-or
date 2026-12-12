@@ -1,23 +1,32 @@
-import {router, useFocusEffect} from 'expo-router';
-import {useCallback, useState} from 'react';
-import {Text, View} from 'react-native';
-import {SafeAreaView} from 'react-native-safe-area-context';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
 import LogoClavierOr from '@/components/LogoClavierOr';
-
 import BoutonPrincipal from '@/components/BoutonPrincipal';
-import {useSession} from '@/context/SessionContext';
-import {continuerPartie, demarrerPartie, type PartieActuelle, recupererPartieActuelle,} from '@/services/partieService';
+import { useSession } from '@/context/SessionContext';
 
-import {styles} from './AccueilView.styles';
+import type { RequeteAuthentifiee } from '@/services/apiService';
+import {
+    continuerPartie,
+    demarrerPartie,
+    type PartieActuelle,
+    recupererPartieActuelle,
+} from '@/services/partieService';
 
-type LecturePartie = { version: number; jeton: string } & (
+import { styles } from './AccueilView.styles';
+
+type LecturePartie = {
+    version: number;
+    requete: RequeteAuthentifiee;
+} & (
     | { partie: PartieActuelle | null }
     | { erreur: string }
     );
 
 export default function AccueilView() {
-    const { session } = useSession();
-    const jeton = session?.authentification.jeton_acces;
+    const { session, requeteAuthentifiee } = useSession();
 
     const [enCours, setEnCours] = useState(false);
     const [message, setMessage] = useState('');
@@ -25,29 +34,39 @@ export default function AccueilView() {
     const [lecture, setLecture] = useState<LecturePartie | null>(null);
 
     const resultatLecture =
-        lecture && lecture.version === version && lecture.jeton === jeton
+        lecture &&
+        lecture.version === version &&
+        lecture.requete === requeteAuthentifiee
             ? lecture
             : null;
 
     const partieActuelle =
-        resultatLecture && 'partie' in resultatLecture ? resultatLecture.partie : null;
+        resultatLecture && 'partie' in resultatLecture
+            ? resultatLecture.partie
+            : null;
 
     useFocusEffect(
         useCallback(() => {
-            if (!jeton) return;
+            if (!requeteAuthentifiee) return;
 
             let actif = true;
 
-            recupererPartieActuelle(jeton)
+            recupererPartieActuelle(requeteAuthentifiee)
                 .then((partie) => {
-                    if (actif) setLecture({version, jeton, partie});
+                    if (actif) {
+                        setLecture({
+                            version,
+                            requete: requeteAuthentifiee,
+                            partie,
+                        });
+                    }
                 })
                 .catch((erreur: unknown) => {
                     if (!actif) return;
 
                     setLecture({
                         version,
-                        jeton,
+                        requete: requeteAuthentifiee,
                         erreur: erreur instanceof Error
                             ? erreur.message
                             : 'Impossible de charger ta partie.',
@@ -57,7 +76,7 @@ export default function AccueilView() {
             return () => {
                 actif = false;
             };
-        }, [jeton, version]),
+        }, [requeteAuthentifiee, version]),
     );
 
     function actualiserPartie() {
@@ -65,17 +84,19 @@ export default function AccueilView() {
     }
 
     async function jouer() {
-        if (!jeton || enCours) return;
+        if (!requeteAuthentifiee || enCours) return;
 
         setEnCours(true);
         setMessage('');
 
         try {
-            await demarrerPartie(jeton);
+            await demarrerPartie(requeteAuthentifiee);
             actualiserPartie();
         } catch (erreur) {
             setMessage(
-                erreur instanceof Error ? erreur.message : 'Une erreur est survenue.',
+                erreur instanceof Error
+                    ? erreur.message
+                    : 'Une erreur est survenue.',
             );
         } finally {
             setEnCours(false);
@@ -83,7 +104,7 @@ export default function AccueilView() {
     }
 
     async function ouvrirPartieActuelle() {
-        if (!jeton || !partieActuelle || enCours) return;
+        if (!requeteAuthentifiee || !partieActuelle || enCours) return;
 
         const partieId = partieActuelle.partie.id;
 
@@ -92,13 +113,13 @@ export default function AccueilView() {
 
         try {
             if (partieActuelle.action_attendue === 'continuer') {
-                await continuerPartie(jeton, partieId);
+                await continuerPartie(requeteAuthentifiee, partieId);
                 actualiserPartie();
             }
 
             router.push({
                 pathname: '/partie/[id]',
-                params: {id: String(partieId)},
+                params: { id: String(partieId) },
             });
         } catch (erreur) {
             setMessage(
