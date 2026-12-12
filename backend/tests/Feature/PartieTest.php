@@ -175,6 +175,133 @@ class PartieTest extends TestCase
         );
     }
 
+    public function test_double_utilisation_joker_refusee(): void
+    {
+        $joueur = $this->creerJoueur();
+        $partie = $this->demarrerPartie($joueur, 'back');
+
+        $partie->jokers_restants = 2;
+        $partie->save();
+
+        $questionPosee = $partie->questionsPosees()
+            ->orderBy('ordre')
+            ->firstOrFail();
+
+        $corps = [
+            'question_posee_id' => $questionPosee->id,
+        ];
+
+        $this->postJson(
+            "/api/parties/{$partie->id}/joker",
+            $corps
+        )
+            ->assertOk()
+            ->assertJsonPath('protection_active', true)
+            ->assertJsonPath('jokers_restants', 1);
+
+        $this->postJson(
+            "/api/parties/{$partie->id}/joker",
+            $corps
+        )
+            ->assertStatus(422)
+            ->assertJsonPath(
+                'message',
+                'Un joker a déjà été utilisé sur cette question.'
+            );
+
+        $partie->refresh();
+
+        $this->assertSame(1, $partie->jokers_restants);
+    }
+
+    public function test_utilisation_joker_mobile(): void
+    {
+        $joueur = $this->creerJoueur();
+        $partie = $this->demarrerPartie($joueur, 'mobile');
+
+        $questionPosee = $partie->questionsPosees()
+            ->orderBy('ordre')
+            ->firstOrFail();
+
+        $premiereLettre = mb_strtoupper(
+            mb_substr(
+                trim($questionPosee->contenu_fige['reponse_correcte']),
+                0,
+                1
+            )
+        );
+
+        $this->postJson("/api/parties/{$partie->id}/joker", [
+            'question_posee_id' => $questionPosee->id,
+        ])
+            ->assertOk()
+            ->assertJsonPath('premiere_lettre', $premiereLettre)
+            ->assertJsonPath('jokers_restants', 0);
+
+        $partie->refresh();
+        $questionPosee->refresh();
+
+        $this->assertSame(0, $partie->jokers_restants);
+        $this->assertTrue($questionPosee->joker_utilise);
+    }
+
+    public function test_joker_refuse_si_compteur_a_zero(): void
+    {
+        $joueur = $this->creerJoueur();
+        $partie = $this->demarrerPartie($joueur, 'mobile');
+
+        $partie->jokers_restants = 0;
+        $partie->save();
+
+        $questionPosee = $partie->questionsPosees()
+            ->orderBy('ordre')
+            ->firstOrFail();
+
+        $this->postJson("/api/parties/{$partie->id}/joker", [
+            'question_posee_id' => $questionPosee->id,
+        ])
+            ->assertStatus(422)
+            ->assertJsonPath(
+                'message',
+                'Vous n’avez plus de joker disponible.'
+            );
+
+        $partie->refresh();
+        $questionPosee->refresh();
+
+        $this->assertSame(0, $partie->jokers_restants);
+        $this->assertFalse($questionPosee->joker_utilise);
+    }
+
+    public function test_joker_refuse_sur_ancienne_question(): void
+    {
+        $joueur = $this->creerJoueur();
+        $partie = $this->demarrerPartie($joueur, 'front');
+
+        $questionPosee = $partie->questionsPosees()
+            ->orderBy('ordre')
+            ->firstOrFail();
+
+        $this->postJson("/api/parties/{$partie->id}/repondre", [
+            'question_posee_id' => $questionPosee->id,
+            'reponse' => $questionPosee->contenu_fige['reponse_correcte'],
+        ])->assertOk();
+
+        $this->postJson("/api/parties/{$partie->id}/joker", [
+            'question_posee_id' => $questionPosee->id,
+        ])
+            ->assertStatus(409)
+            ->assertJsonPath(
+                'message',
+                'Cette question n’est plus la question actuelle.'
+            );
+
+        $partie->refresh();
+
+        $this->assertSame(1, $partie->jokers_restants);
+        $this->assertSame(7, $partie->questionsPosees()->count());
+    }
+
     private function creerJoueur(): Utilisateur
     {
         $joueur = Utilisateur::factory()->create();
@@ -199,10 +326,12 @@ class PartieTest extends TestCase
         return $joueur;
     }
 
-    private function demarrerPartie(Utilisateur $joueur): Partie
-    {
+    private function demarrerPartie(
+        Utilisateur $joueur,
+        string $role = 'front'
+    ): Partie {
         $this->postJson('/api/parties/demarrer', [
-            'role' => 'front',
+            'role' => $role,
             'numero_niveau' => 1,
         ])
             ->assertCreated()

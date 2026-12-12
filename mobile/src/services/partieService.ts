@@ -289,6 +289,7 @@ export type ResultatJoker = {
 export async function utiliserJoker(
     jeton: string,
     partieId: number,
+    questionId: number,
 ): Promise<ResultatJoker> {
     const apiUrl = process.env.EXPO_PUBLIC_API_URL;
 
@@ -302,8 +303,12 @@ export async function utiliserJoker(
             method: 'POST',
             headers: {
                 Accept: 'application/json',
+                'Content-Type': 'application/json',
                 Authorization: `Bearer ${jeton}`,
             },
+            body: JSON.stringify({
+                question_posee_id: questionId,
+            }),
         },
     ).catch(() => {
         throw new Error('Impossible de joindre le serveur.');

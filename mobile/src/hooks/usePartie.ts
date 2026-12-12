@@ -139,7 +139,11 @@ export function usePartie(partieId: number, jeton?: string) {
         setErreurEnvoi('');
 
         try {
-            const resultatJoker = await utiliserJoker(jeton, partieId);
+            const resultatJoker = await utiliserJoker(
+                jeton,
+                partieId,
+                questionEnCours.question.question_posee_id,
+            );
 
             if (resultatJoker.question) {
                 setResultat({
