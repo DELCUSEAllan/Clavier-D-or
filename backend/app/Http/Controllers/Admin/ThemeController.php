@@ -8,14 +8,9 @@ use App\Models\Theme;
 use App\Models\Utilisateur;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
-use App\Services\ScoreService;
 
 class ThemeController extends Controller
 {
-    public function __construct(
-        private readonly ScoreService $scoreService
-    ) {
-    }
     public function afficher(): JsonResponse
     {
         $themes = Theme::query()
@@ -87,34 +82,31 @@ class ThemeController extends Controller
 
     public function supprimer(Theme $theme): JsonResponse
     {
-        $utilisateurIds = $theme->progressionsNiveaux()
-            ->pluck('utilisateur_id');
+        return DB::transaction(function () use ($theme): JsonResponse {
+            $theme = Theme::query()
+                ->whereKey($theme->id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        $nombreQuestions = $theme->questions()
-            ->withTrashed()
-            ->count();
-
-        $nombreProgressions = $theme->progressionsNiveaux()
-            ->count();
-
-        DB::transaction(
-            function () use ($theme, $utilisateurIds): void {
-                $theme->delete();
-
-                Utilisateur::query()
-                    ->whereKey($utilisateurIds)
-                    ->lockForUpdate()
-                    ->each(function (Utilisateur $utilisateur): void {
-                        $this->scoreService
-                            ->synchroniserScoreGlobal($utilisateur);
-                    });
+            if ($theme->questions()->withTrashed()->exists()) {
+                return response()->json([
+                    'message' => 'Impossible de supprimer un thème contenant des questions.',
+                ], 409);
             }
-        );
 
-        return response()->json([
-            'message' => 'Thème supprimé.',
-            'questions_supprimees' => $nombreQuestions,
-            'progressions_supprimees' => $nombreProgressions,
-        ]);
+            if ($theme->progressionsNiveaux()->exists()) {
+                return response()->json([
+                    'message' => 'Impossible de supprimer un thème associé à des progressions.',
+                ], 409);
+            }
+
+            $theme->delete();
+
+            return response()->json([
+                'message' => 'Thème supprimé.',
+                'questions_supprimees' => 0,
+                'progressions_supprimees' => 0,
+            ]);
+        }, 5);
     }
 }
