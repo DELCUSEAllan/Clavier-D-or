@@ -2,6 +2,7 @@ import {router, useFocusEffect} from 'expo-router';
 import {useCallback, useState} from 'react';
 import {Text, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
+import LogoClavierOr from '@/components/LogoClavierOr';
 
 import BoutonPrincipal from '@/components/BoutonPrincipal';
 import {useSession} from '@/context/SessionContext';
@@ -112,7 +113,7 @@ export default function AccueilView() {
 
     return (
         <SafeAreaView style={styles.ecran}>
-            <Text style={styles.marque}>LE CLAVIER D’OR</Text>
+            <LogoClavierOr />
 
             <Text accessibilityRole="header" style={styles.titre}>
                 {session ? `Bienvenue, ${session.utilisateur.pseudo} !` : 'Bienvenue !'}

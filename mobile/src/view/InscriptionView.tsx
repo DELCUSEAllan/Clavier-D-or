@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {Link, router} from 'expo-router';
-import {Image} from 'expo-image';
+import LogoClavierOr from '@/components/LogoClavierOr';
 import {Platform, ScrollView, Text, TextInput, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 
@@ -63,12 +63,7 @@ export default function InscriptionView() {
     return (
         <SafeAreaView style={styles.ecran}>
             <ScrollView keyboardShouldPersistTaps="handled">
-                <Image
-                    source={require('../../assets/images/logo-clavier-or.webp')}
-                    style={styles.logo}
-                    contentFit="contain"
-                    accessibilityLabel="Le Clavier d’Or"
-                />
+                <LogoClavierOr />
                 <Text style={styles.titre}>Créer un compte</Text>
 
                 {champs.map(({ cle, libelle }) => {

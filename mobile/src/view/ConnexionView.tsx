@@ -3,7 +3,7 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import { couleurs, styles } from './ConnexionView.styles';
 import BoutonPrincipal from '@/components/BoutonPrincipal';
 import { useConnexionController } from '@/controller/useConnexionController';
-import { Image } from 'expo-image';
+import LogoClavierOr from '@/components/LogoClavierOr';
 import { Link } from 'expo-router';
 
 
@@ -21,12 +21,7 @@ export default function ConnexionView() {
 
     return (
         <SafeAreaView style={styles.ecran}>
-            <Image
-                source={require('../../assets/images/logo-clavier-or.webp')}
-                style={styles.logo}
-                contentFit="contain"
-                accessibilityLabel="Le Clavier d’Or"
-            />
+            <LogoClavierOr />
             <Text style={styles.titre}>Content de te revoir</Text>
             <Text style={styles.sousTitre}>
                 Connecte-toi pour reprendre ta progression.
