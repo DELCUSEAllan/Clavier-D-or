@@ -76,6 +76,8 @@ export default function PartieView({partieId, jeton}: Props) {
         <SafeAreaView style={styles.ecran}>
             <EntetePartie
                 afficherStatistiques={questionEnCours !== null}
+                niveauActuel={niveauActuel}
+                theme={questionEnCours?.theme ?? null}
                 numeroQuestion={numeroQuestion}
                 totalQuestions={totalQuestions}
                 viesRestantes={viesRestantes}

@@ -122,6 +122,7 @@ export type ReponseQuestionSuivante =
     message: string;
 }
     | {
+    theme: string | null;
     terminee: false;
     role: RoleJoueur;
     niveau_actuel: number;

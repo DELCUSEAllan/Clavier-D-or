@@ -10,6 +10,8 @@ type Props = {
     viesRestantes: number;
     score: number;
     jokersRestants: number;
+    niveauActuel: number;
+    theme: string | null;
 };
 
 export default function EntetePartie({
@@ -19,6 +21,8 @@ export default function EntetePartie({
                                          viesRestantes,
                                          score,
                                          jokersRestants,
+                                         niveauActuel,
+                                         theme,
                                      }: Props) {
     const progression = totalQuestions > 0
         ? Math.max(0, Math.min(100, (numeroQuestion / totalQuestions) * 100))
@@ -29,7 +33,9 @@ export default function EntetePartie({
             <View style={styles.entete}>
                 <View style={styles.enteteTexte}>
                     <Text accessibilityRole="header" style={styles.titre}>
-                        Partie
+                        {afficherStatistiques
+                            ? `Niveau ${niveauActuel}${theme ? ` · ${theme}` : ''}`
+                            : 'Partie'}
                     </Text>
 
                     {afficherStatistiques && (

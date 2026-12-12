@@ -65,7 +65,13 @@ class QuestionController extends Controller
             );
         }
 
+        $theme = Theme::where(
+            'numero_niveau',
+            $partie->niveau_actuel
+        )->value('nom');
+
         return response()->json([
+            'theme' => $theme,
             'terminee' => false,
             'role' => $partie->role,
             'niveau_actuel' => (int)$partie->niveau_actuel,
