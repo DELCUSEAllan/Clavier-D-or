@@ -27,9 +27,7 @@ export function usePartie(partieId: number, jeton?: string) {
 
     const totalQuestions = niveauActuel === 6 ? 20 : 7;
 
-    const numeroQuestion = questionEnCours
-        ? questionEnCours.question.ordre - (niveauActuel - 1) * 7
-        : 0;
+    const numeroQuestion = questionEnCours?.numero_question ?? 0;
 
     const viesRestantes =
         correction?.vies_restantes ??

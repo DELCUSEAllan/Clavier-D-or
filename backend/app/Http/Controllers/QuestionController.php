@@ -69,6 +69,9 @@ class QuestionController extends Controller
             'terminee' => false,
             'role' => $partie->role,
             'niveau_actuel' => (int)$partie->niveau_actuel,
+            'numero_question' => (int)$partie->bonnes_reponses_niveau
+                + (int)$partie->erreurs_niveau
+                + 1,
             'score_total' => (int)$partie->score_total,
             'jokers_restants' => (int)$partie->jokers_restants,
             'vies_restantes' => max(

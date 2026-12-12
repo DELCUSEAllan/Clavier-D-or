@@ -118,6 +118,7 @@ export type ReponseQuestionSuivante =
     terminee: false;
     role: RoleJoueur;
     niveau_actuel: number;
+    numero_question: number;
     score_total: number;
     vies_restantes: number;
     jokers_restants: number;

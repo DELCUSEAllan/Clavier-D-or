@@ -302,6 +302,53 @@ class PartieTest extends TestCase
         $this->assertSame(7, $partie->questionsPosees()->count());
     }
 
+    public function test_numerotation_independante_ordre_questions(): void
+    {
+        $joueur = $this->creerJoueur();
+        $partie = $this->demarrerPartie($joueur, 'mobile');
+
+        $url = "/api/parties/{$partie->id}/question-suivante";
+
+        $this->getJson($url)
+            ->assertOk()
+            ->assertJsonPath('numero_question', 1);
+
+        $questionPosee = $partie->questionsPosees()
+            ->orderBy('ordre')
+            ->firstOrFail();
+
+        $this->postJson("/api/parties/{$partie->id}/repondre", [
+            'question_posee_id' => $questionPosee->id,
+            'reponse' => $questionPosee->contenu_fige['reponse_correcte'],
+        ])->assertOk();
+
+        $this->getJson($url)
+            ->assertOk()
+            ->assertJsonPath('numero_question', 2);
+
+        $questionSuivante = $partie->questionsPosees()
+            ->whereNull('est_correcte')
+            ->orderBy('ordre')
+            ->firstOrFail();
+
+        $this->postJson("/api/parties/{$partie->id}/repondre", [
+            'question_posee_id' => $questionSuivante->id,
+            'reponse' => $questionSuivante->contenu_fige['reponse_fausse_1'],
+        ])->assertOk();
+
+        $this->getJson($url)
+            ->assertOk()
+            ->assertJsonPath('numero_question', 3);
+
+        $partie->questionsPosees()
+            ->whereNull('est_correcte')
+            ->increment('ordre', 10);
+
+        $this->getJson($url)
+            ->assertOk()
+            ->assertJsonPath('numero_question', 3);
+    }
+
     private function creerJoueur(): Utilisateur
     {
         $joueur = Utilisateur::factory()->create();
