@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 export const couleurs = {
     fond: '#0B0B0D',
     texte: '#F4F2ED',
-    secondaire: '#A8ADB7',
+    secondaire: '#D1D1D6',
     or: '#E8B84A',
     gris: '#1C1D22'
 };
@@ -44,7 +44,7 @@ export const styles = StyleSheet.create({
         borderRadius: 18,
     },
     titrePartie: {
-        color: couleurs.gris,
+        color: couleurs.texte,
         fontSize: 18,
         fontWeight: '700',
     },
