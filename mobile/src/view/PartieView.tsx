@@ -157,19 +157,6 @@ export default function PartieView({partieId, jeton}: Props) {
                             </Text>
                         )
                     )}
-
-                    {correction && !peutAvancer && (
-                        correction.statut_partie === 'niveau_reussi' ? (
-                            <BoutonPrincipal
-                                libelle="Voir le résultat"
-                                onPress={() => setVoirBilan(true)}
-                            />
-                        ) : (
-                            <Text style={styles.infoPartie}>
-                                Partie terminée.
-                            </Text>
-                        )
-                    )}
                 </View>
             )}
         </SafeAreaView>
