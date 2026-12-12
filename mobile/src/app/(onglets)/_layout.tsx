@@ -6,6 +6,7 @@ export default function OngletsLayout() {
         <Tabs
             screenOptions={{
                 headerShown: false,
+                animation: 'none',
                 tabBarActiveTintColor: '#E8B84A',
                 tabBarInactiveTintColor: '#A1A1AA',
                 tabBarStyle: {
