@@ -10,7 +10,6 @@ import { useSession } from '@/context/SessionContext';
 import type { RequeteAuthentifiee } from '@/services/apiService';
 import {
     continuerPartie,
-    demarrerPartie,
     type PartieActuelle,
     recupererPartieActuelle,
 } from '@/services/partieService';
@@ -83,24 +82,10 @@ export default function AccueilView() {
         setVersion((actuelle) => actuelle + 1);
     }
 
-    async function jouer() {
+    function jouer() {
         if (!requeteAuthentifiee || enCours) return;
 
-        setEnCours(true);
-        setMessage('');
-
-        try {
-            await demarrerPartie(requeteAuthentifiee);
-            actualiserPartie();
-        } catch (erreur) {
-            setMessage(
-                erreur instanceof Error
-                    ? erreur.message
-                    : 'Une erreur est survenue.',
-            );
-        } finally {
-            setEnCours(false);
-        }
+        router.push('/choix-role');
     }
 
     async function ouvrirPartieActuelle() {
