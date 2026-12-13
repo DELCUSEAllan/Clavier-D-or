@@ -29,12 +29,39 @@ class PartieController extends Controller
             ],
             'numero_niveau' => [
                 'sometimes',
+                'required_if:est_rejeu,true,1',
+                'integer',
+                'between:1,6',
+            ],
+            'est_rejeu' => [
+                'sometimes',
+                'boolean',
+            ],
+            'partie_a_abandonner' => [
+                'nullable',
+                'integer',
+                'min:1',
+            ],
+            'niveau_a_abandonner' => [
+                'required_with:partie_a_abandonner',
                 'integer',
                 'between:1,6',
             ],
         ]);
 
-        return DB::transaction(function () use ($request, $donnees): JsonResponse {
+        $estRejeu = $request->boolean('est_rejeu');
+
+        if ($estRejeu && !isset($donnees['numero_niveau'])) {
+            return response()->json([
+                'message' => 'Le niveau à rejouer est obligatoire.',
+            ], 422);
+        }
+
+        return DB::transaction(function () use (
+            $request,
+            $donnees,
+            $estRejeu
+        ): JsonResponse {
 
             $utilisateur = Utilisateur::query()
                 ->whereKey($request->user()->id)
@@ -43,29 +70,57 @@ class PartieController extends Controller
 
             $partieActive = $utilisateur
                 ->parties()
-                ->whereIn(
-                    'statut',
-                    ['en_cours', 'niveau_reussi']
-                )
-                ->latest('id')
+                ->whereIn('statut', ['en_cours', 'niveau_reussi'])
+                ->lockForUpdate()
                 ->first();
 
-            if ($partieActive) {
+            // Une nouvelle partie classique ne doit pas remplacer
+            // une partie déjà active.
+            if ($partieActive && !$estRejeu) {
                 return response()->json([
                     'message' => 'Une partie est déjà en cours.',
                     'partie' => $partieActive,
-                    'action_attendue' => $partieActive->statut === 'niveau_reussi' ? 'continuer' : 'reprendre',
+                    'action_attendue' =>
+                        $partieActive->statut === 'niveau_reussi'
+                            ? 'continuer'
+                            : 'reprendre',
                 ], 409);
+            }
+
+            // Vérification de la confirmation du joueur.
+            if ($estRejeu && $partieActive) {
+                $partieConfirmee =
+                    (int)($donnees['partie_a_abandonner'] ?? 0);
+
+                $niveauConfirme =
+                    (int)($donnees['niveau_a_abandonner'] ?? 0);
+
+                if (
+                    $partieConfirmee !== (int)$partieActive->id ||
+                    $niveauConfirme !== (int)$partieActive->niveau_actuel
+                ) {
+                    return response()->json([
+                        'message' =>
+                            'Une partie est en cours. Confirme son abandon pour rejouer ce niveau.',
+                        'confirmation_requise' => true,
+                        'partie_id' => $partieActive->id,
+                        'niveau_actuel' => $partieActive->niveau_actuel,
+                        'statut_partie' => $partieActive->statut,
+                    ], 409);
+                }
             }
 
             if (isset($donnees['numero_niveau'])) {
                 $numeroNiveau = (int)$donnees['numero_niveau'];
             } else {
-                $numeroNiveau = $this->determinerNiveauDepart($utilisateur);
+                $numeroNiveau = $this->determinerNiveauDepart(
+                    $utilisateur
+                );
 
                 if ($numeroNiveau === null) {
                     return response()->json([
-                        'message' => 'Tous les niveaux disponibles ont été réussis. Consulte ta progression pour améliorer tes scores.',
+                        'message' =>
+                            'Tous les niveaux disponibles ont été réussis. Consulte ta progression pour améliorer tes scores.',
                     ], 422);
                 }
             }
@@ -118,10 +173,20 @@ class PartieController extends Controller
                 ], 422);
             }
 
+            // L'abandon intervient uniquement après validation
+            // de toutes les conditions de démarrage.
+            if ($estRejeu && $partieActive) {
+                $partieActive->update([
+                    'statut' => 'abandonnee',
+                    'date_fin' => now(),
+                ]);
+            }
+
             $partie = $utilisateur
                 ->parties()
                 ->create([
                     'role' => $donnees['role'],
+                    'est_rejeu' => $estRejeu,
                     'niveau_actuel' => $numeroNiveau,
                     'erreurs_niveau' => 0,
                     'bonnes_reponses_niveau' => 0,
@@ -138,29 +203,31 @@ class PartieController extends Controller
                         ->values()
                         ->map(
                             fn($question, int $index): array => [
-                                'question_id' =>
-                                    $question->id,
+                                'question_id' => $question->id,
                                 'ordre' => $index + 1,
-                                'contenu_fige' => QuestionPosee::figer($question),
+                                'contenu_fige' =>
+                                    QuestionPosee::figer($question),
                             ]
                         )
                         ->all()
                 );
 
-            if ($questionsPosees->count() !== $nombreQuestionsAttendu
-            ) {
+            if ($questionsPosees->count() !== $nombreQuestionsAttendu) {
                 throw new RuntimeException(
                     'La création des questions de la partie a échoué.'
                 );
             }
 
             return response()->json([
-                'message' => 'Partie démarrée.',
+                'message' => $estRejeu
+                    ? 'Rejeu démarré.'
+                    : 'Partie démarrée.',
                 'partie' => $partie,
                 'theme' => $theme->nom,
                 'nombre_questions' => $questionsPosees->count(),
                 'est_boss' => $estBoss,
             ], 201);
+
         }, 5);
     }
 
