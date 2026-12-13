@@ -1,20 +1,17 @@
 import type {DemandeConnexion, ReponseConnexion,} from '@/models/authentification';
 import type { RequeteAuthentifiee } from '@/services/apiService';
+import { obtenirAdresseApi } from '@/config/api';
 
 
 export async function connecter(
     demande: DemandeConnexion,
 ): Promise<ReponseConnexion> {
-    const apiUrl = process.env.EXPO_PUBLIC_API_URL;
-
-    if (!apiUrl) {
-        throw new Error("L’adresse de l’API n’est pas configurée.");
-    }
+    const apiUrl = obtenirAdresseApi();
 
     let reponse: Response;
 
     try {
-        reponse = await fetch(`${apiUrl.replace(/\/+$/, '')}/connexion`, {
+        reponse = await fetch(`${apiUrl}/connexion`, {
             method: 'POST',
             headers: {
                 Accept: 'application/json',
@@ -42,17 +39,13 @@ export async function connecter(
 }
 
 export async function demanderReinitialisation(email: string): Promise<string> {
-    const apiUrl = process.env.EXPO_PUBLIC_API_URL;
-
-    if (!apiUrl) {
-        throw new Error("L’adresse de l’API n’est pas configurée.");
-    }
+    const apiUrl = obtenirAdresseApi();
 
     let reponse: Response;
 
     try {
         reponse = await fetch(
-            `${apiUrl.replace(/\/+$/, '')}/mot-de-passe/oublie`,
+            `${apiUrl}/mot-de-passe/oublie`,
             {
                 method: 'POST',
                 headers: {
@@ -90,16 +83,12 @@ export type DemandeInscription = {
 };
 
 export async function inscrire(demande: DemandeInscription): Promise<void> {
-    const apiUrl = process.env.EXPO_PUBLIC_API_URL;
-
-    if (!apiUrl) {
-        throw new Error("L’adresse de l’API n’est pas configurée.");
-    }
+    const apiUrl = obtenirAdresseApi();
 
     let reponse: Response;
 
     try {
-        reponse = await fetch(`${apiUrl.replace(/\/+$/, '')}/inscription`, {
+        reponse = reponse = await fetch(`${apiUrl}/inscription`, {
             method: 'POST',
             headers: {
                 Accept: 'application/json',

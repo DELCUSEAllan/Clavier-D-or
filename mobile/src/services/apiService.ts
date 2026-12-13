@@ -1,4 +1,5 @@
 import type { JetonsAuthentification } from '@/models/authentification';
+import { obtenirAdresseApi } from '@/config/api';
 
 export type RequeteAuthentifiee = (
     chemin: string,
@@ -13,16 +14,6 @@ export function creerClientApi(
     let jetons = jetonsInitiaux;
     let renouvellement: Promise<void> | null = null;
     let actif = true;
-
-    function obtenirAdresseApi(): string {
-        const apiUrl = process.env.EXPO_PUBLIC_API_URL;
-
-        if (!apiUrl) {
-            throw new Error('L’adresse de l’API n’est pas configurée.');
-        }
-
-        return apiUrl.replace(/\/+$/, '');
-    }
 
     async function renouvelerJetons(): Promise<void> {
         const apiUrl = obtenirAdresseApi();
