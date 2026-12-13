@@ -5,7 +5,7 @@ import {useSession} from '@/context/SessionContext';
 
 import {type Niveau, type Progression, recupererProgression,} from '@/services/progressionService';
 
-import {demarrerPartie, recupererPartieActuelle,} from '@/services/partieService';
+import { recupererPartieActuelle } from '@/services/partieService';
 
 export function useProgression() {
     const { requeteAuthentifiee } = useSession();
@@ -13,7 +13,7 @@ export function useProgression() {
     const [donnees, setDonnees] = useState<Progression | null>(null);
     const [niveauActif, setNiveauActif] = useState<number | null>(null);
     const [chargement, setChargement] = useState(true);
-    const [niveauEnCours, setNiveauEnCours] = useState<number | null>(null);
+    const niveauEnCours: number | null = null;
     const [erreur, setErreur] = useState('');
     const requeteActuelle = useRef(0);
 
@@ -73,7 +73,7 @@ export function useProgression() {
         }, [chargerProgression]),
     );
 
-    async function jouerNiveau(niveau: Niveau) {
+    function jouerNiveau(niveau: Niveau) {
         if (!requeteAuthentifiee || niveauEnCours !== null) return;
 
         const scoreMaximal = niveau.numero_niveau === 6
@@ -87,36 +87,12 @@ export function useProgression() {
             return;
         }
 
-        setNiveauEnCours(niveau.numero_niveau);
-        setErreur('');
-
-        try {
-            const resultat = await demarrerPartie(
-                requeteAuthentifiee,
-                'mobile',
-                niveau.numero_niveau,
-            );
-
-            if (resultat.type === 'existante') {
-                router.replace('/');
-                return;
-            }
-
-            router.push({
-                pathname: '/partie/[id]',
-                params: {
-                    id: String(resultat.partieId),
-                },
-            });
-        } catch (erreur) {
-            setErreur(
-                erreur instanceof Error
-                    ? erreur.message
-                    : 'Impossible de démarrer ce niveau.',
-            );
-        } finally {
-            setNiveauEnCours(null);
-        }
+        router.push({
+            pathname: '/choix-role',
+            params: {
+                niveau: String(niveau.numero_niveau),
+            },
+        });
     }
 
     return {
