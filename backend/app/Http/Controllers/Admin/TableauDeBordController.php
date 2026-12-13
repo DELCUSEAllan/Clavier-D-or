@@ -12,6 +12,9 @@ class TableauDeBordController extends Controller
 {
     public function afficher(): JsonResponse
     {
+        $partiesClassiques = Partie::query()
+            ->where('est_rejeu', false);
+
         return response()->json([
             'message' => 'Accès administrateur autorisé.',
 
@@ -28,21 +31,27 @@ class TableauDeBordController extends Controller
 
                 'questions' => Question::count(),
 
-                'parties' => Partie::count(),
+                'parties' => (clone $partiesClassiques)
+                    ->count(),
 
-                'parties_en_cours' => Partie::whereIn(
-                    'statut',
-                    ['en_cours', 'niveau_reussi']
-                )->count(),
+                'parties_en_cours' => (clone $partiesClassiques)
+                    ->whereIn('statut', [
+                        'en_cours',
+                        'niveau_reussi',
+                    ])
+                    ->count(),
 
-                'victoires' => Partie::where(
-                    'statut',
-                    'gagnee'
-                )->count(),
+                'victoires' => (clone $partiesClassiques)
+                    ->where('statut', 'gagnee')
+                    ->count(),
 
-                'defaites' => Partie::where(
-                    'statut',
-                    'perdue'
+                'defaites' => (clone $partiesClassiques)
+                    ->where('statut', 'perdue')
+                    ->count(),
+
+                'rejeux' => Partie::where(
+                    'est_rejeu',
+                    true
                 )->count(),
             ],
         ]);

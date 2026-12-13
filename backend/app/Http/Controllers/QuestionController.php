@@ -73,6 +73,7 @@ class QuestionController extends Controller
         return response()->json([
             'theme' => $theme,
             'terminee' => false,
+            'est_rejeu' => (bool)$partie->est_rejeu,
             'role' => $partie->role,
             'niveau_actuel' => (int)$partie->niveau_actuel,
             'numero_question' => (int)$partie->bonnes_reponses_niveau
@@ -278,6 +279,30 @@ class QuestionController extends Controller
                         ? 'Le boss t’a vaincu. Retente ta chance plus tard.'
                         : 'Niveau échoué. Retente ta chance plus tard.';
 
+                } elseif ($partieVerrouillee->est_rejeu) {
+                    $partieVerrouillee->statut = 'rejeu_reussi';
+                    $partieVerrouillee->date_fin = now();
+
+                    $mention = $scoreNiveau === ($estBoss ? 20000 : 7000)
+                        ? 'Félicitations, tu as obtenu un score parfait !'
+                        : 'Bravo, tu as réussi ce niveau !';
+
+                    if (!$estBoss) {
+                        $themeSuivant = Theme::where(
+                            'numero_niveau',
+                            $partieVerrouillee->niveau_actuel + 1
+                        )->first();
+
+                        if ($themeSuivant) {
+                            $utilisateur
+                                ->progressionsNiveaux()
+                                ->where('theme_id', $themeSuivant->id)
+                                ->update([
+                                    'est_deverrouille' => true,
+                                ]);
+                        }
+                    }
+
                 } elseif ($estBoss) {
                     $partieVerrouillee->statut = 'gagnee';
                     $partieVerrouillee->date_fin = now();
@@ -336,6 +361,7 @@ class QuestionController extends Controller
                 'score_niveau' => $scoreNiveau,
                 'meilleur_score_niveau' => $meilleurScoreNiveau,
                 'statut_partie' => $partieVerrouillee->statut,
+                'est_rejeu' => (bool)$partieVerrouillee->est_rejeu,
             ]);
         }, 5);
     }

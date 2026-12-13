@@ -12,9 +12,15 @@ class HistoriqueController extends Controller
     {
         $requete = $request->user()
             ->parties()
-            ->whereIn('statut', ['perdue', 'gagnee', 'abandonnee']);
+            ->whereIn('statut', [
+                'perdue',
+                'gagnee',
+                'abandonnee',
+                'rejeu_reussi',
+            ]);
 
         $statistiquesParties = (clone $requete)
+            ->where('est_rejeu', false)
             ->selectRaw('COUNT(*) AS nombre_parties')
             ->selectRaw("
             COALESCE(
@@ -46,6 +52,7 @@ class HistoriqueController extends Controller
                 'score_total',
                 'questions_correctes_total',
                 'statut',
+                'est_rejeu',
                 'created_at',
                 'date_fin',
             ])
@@ -65,6 +72,7 @@ class HistoriqueController extends Controller
                     'score_total' => $partie->score_total,
                     'questions_correctes' => $partie->questions_correctes_total,
                     'statut' => $partie->statut,
+                    'est_rejeu' => $partie->est_rejeu,
                     'date_debut' => $partie->created_at,
                     'date_fin' => $partie->date_fin,
                 ];

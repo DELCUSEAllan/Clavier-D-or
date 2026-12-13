@@ -245,6 +245,13 @@ class PartieController extends Controller
                 ], 403);
             }
 
+            if ($partieVerrouillee->est_rejeu) {
+                return response()->json([
+                    'message' =>
+                        'Un rejeu ne permet pas de passer au niveau suivant.',
+                ], 422);
+            }
+
             if ($partieVerrouillee->statut !== 'niveau_reussi'
             ) {
                 return response()->json([

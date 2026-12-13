@@ -34,6 +34,7 @@ class BilanPdfController extends Controller
 
         $requeteParties = $utilisateur
             ->parties()
+            ->where('est_rejeu', false)
             ->whereIn('statut', ['perdue', 'gagnee']);
 
         $statistiquesParties = (clone $requeteParties)
