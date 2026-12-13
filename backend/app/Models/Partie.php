@@ -11,9 +11,11 @@ class Partie extends Model
     protected $fillable = [
         'utilisateur_id',
         'role',
+        'est_rejeu',
         'niveau_actuel',
         'erreurs_niveau',
         'bonnes_reponses_niveau',
+        'erreurs_niveau',
         'jokers_restants',
         'score_total',
         'questions_correctes_total',
@@ -28,6 +30,7 @@ class Partie extends Model
     protected function casts(): array
     {
         return [
+            'est_rejeu' => 'boolean',
             'date_fin' => 'datetime',
         ];
     }
