@@ -8,6 +8,7 @@ use App\Models\Utilisateur;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
+use App\Models\Question;
 
 class PartieTest extends TestCase
 {
@@ -430,6 +431,273 @@ class PartieTest extends TestCase
         $this->assertDatabaseCount('parties', 0);
     }
 
+    public function test_joker_front_remplace_la_question_actuelle(): void
+    {
+        $joueur = $this->creerJoueur();
+        $partie = $this->demarrerPartie($joueur, 'front');
+
+        $ancienneQuestion = $partie->questionsPosees()
+            ->with('question')
+            ->orderBy('ordre')
+            ->firstOrFail();
+
+        $ordreInitial = $ancienneQuestion->ordre;
+
+        $questionDisponible = $ancienneQuestion->question->replicate();
+        $questionDisponible->intitule = 'Question de remplacement de test';
+        $questionDisponible->save();
+
+        $reponse = $this->postJson(
+            "/api/parties/{$partie->id}/joker",
+            [
+                'question_posee_id' => $ancienneQuestion->id,
+            ]
+        );
+
+        $reponse
+            ->assertOk()
+            ->assertJsonPath('jokers_restants', 0)
+            ->assertJsonPath('question.ordre', $ordreInitial)
+            ->assertJsonStructure([
+                'question' => [
+                    'question_posee_id',
+                    'intitule',
+                    'type_question',
+                    'difficulte',
+                    'propositions',
+                ],
+            ]);
+
+        $nouvelleQuestion = $partie->questionsPosees()
+            ->whereKey($reponse->json('question.question_posee_id'))
+            ->firstOrFail();
+
+        $ancienneQuestion->refresh();
+
+        $this->assertNotSame(
+            $ancienneQuestion->question_id,
+            $nouvelleQuestion->question_id
+        );
+
+        $this->assertSame(
+            $ancienneQuestion->contenu_fige['difficulte'],
+            $nouvelleQuestion->contenu_fige['difficulte']
+        );
+
+        $this->assertSame(
+            $ancienneQuestion->contenu_fige['theme_id'],
+            $nouvelleQuestion->contenu_fige['theme_id']
+        );
+
+        $this->assertTrue($ancienneQuestion->joker_utilise);
+        $this->assertTrue($ancienneQuestion->est_remplacee_par_joker);
+        $this->assertFalse($ancienneQuestion->est_correcte);
+        $this->assertNull($nouvelleQuestion->est_correcte);
+
+        $this->assertSame(
+            7,
+            $partie->questionsPosees()
+                ->whereNull('est_correcte')
+                ->count()
+        );
+
+        $partie->refresh();
+
+        $this->assertSame(0, $partie->erreurs_niveau);
+        $this->assertSame(0, $partie->score_total);
+    }
+
+    public function test_joker_front_non_consomme_si_aucune_question_disponible(): void
+    {
+        $joueur = $this->creerJoueur();
+        $partie = $this->demarrerPartie($joueur, 'front');
+
+        $questionActuelle = $partie->questionsPosees()
+            ->orderBy('ordre')
+            ->firstOrFail();
+
+        $contenuQuestion = $questionActuelle->contenu_fige;
+
+        $questionsUtilisees = $partie->questionsPosees()
+            ->pluck('question_id');
+
+        Question::query()
+            ->where('theme_id', $contenuQuestion['theme_id'])
+            ->where('difficulte', $contenuQuestion['difficulte'])
+            ->whereNotIn('id', $questionsUtilisees)
+            ->delete();
+
+        $this->postJson(
+            "/api/parties/{$partie->id}/joker",
+            [
+                'question_posee_id' => $questionActuelle->id,
+            ]
+        )->assertUnprocessable();
+
+        $partie->refresh();
+        $questionActuelle->refresh();
+
+        $this->assertSame(1, $partie->jokers_restants);
+        $this->assertFalse($questionActuelle->joker_utilise);
+        $this->assertNull($questionActuelle->est_correcte);
+        $this->assertSame(7, $partie->questionsPosees()->count());
+    }
+
+    public function test_joker_back_protege_la_premiere_mauvaise_reponse(): void
+    {
+        $joueur = $this->creerJoueur();
+        $partie = $this->demarrerPartie($joueur, 'back');
+
+        $questionPosee = $partie->questionsPosees()
+            ->orderBy('ordre')
+            ->firstOrFail();
+
+        $this->postJson(
+            "/api/parties/{$partie->id}/joker",
+            [
+                'question_posee_id' => $questionPosee->id,
+            ]
+        )
+            ->assertOk()
+            ->assertJsonPath('protection_active', true)
+            ->assertJsonPath('jokers_restants', 0);
+
+        $this->postJson(
+            "/api/parties/{$partie->id}/repondre",
+            [
+                'question_posee_id' => $questionPosee->id,
+                'reponse' => 'Reponse volontairement incorrecte',
+            ]
+        )
+            ->assertOk()
+            ->assertJsonPath('est_correcte', false)
+            ->assertJsonPath('rattrapage_autorise', true)
+            ->assertJsonPath('points_gagnes', 0)
+            ->assertJsonMissingPath('reponse_correcte');
+
+        $partie->refresh();
+        $questionPosee->refresh();
+
+        $this->assertSame(0, $partie->erreurs_niveau);
+        $this->assertSame(0, $partie->score_total);
+        $this->assertTrue($questionPosee->rattrapage_utilise);
+        $this->assertNull($questionPosee->est_correcte);
+    }
+
+    public function test_joker_back_ne_protege_pas_la_deuxieme_erreur(): void
+    {
+        $joueur = $this->creerJoueur();
+        $partie = $this->demarrerPartie($joueur, 'back');
+
+        $questionPosee = $partie->questionsPosees()
+            ->orderBy('ordre')
+            ->firstOrFail();
+
+        $this->postJson(
+            "/api/parties/{$partie->id}/joker",
+            [
+                'question_posee_id' => $questionPosee->id,
+            ]
+        )->assertOk();
+
+        $mauvaiseReponse = [
+            'question_posee_id' => $questionPosee->id,
+            'reponse' => 'Reponse volontairement incorrecte',
+        ];
+
+        $this->postJson(
+            "/api/parties/{$partie->id}/repondre",
+            $mauvaiseReponse
+        )
+            ->assertOk()
+            ->assertJsonPath('rattrapage_autorise', true);
+
+        $this->postJson(
+            "/api/parties/{$partie->id}/repondre",
+            $mauvaiseReponse
+        )
+            ->assertOk()
+            ->assertJsonPath('est_correcte', false)
+            ->assertJsonPath('erreurs_niveau', 1)
+            ->assertJsonPath('vies_restantes', 2);
+
+        $partie->refresh();
+        $questionPosee->refresh();
+
+        $this->assertSame(1, $partie->erreurs_niveau);
+        $this->assertFalse($questionPosee->est_correcte);
+    }
+
+    public function test_joker_back_permet_de_gagner_des_points_apres_rattrapage(): void
+    {
+        $joueur = $this->creerJoueur();
+        $partie = $this->demarrerPartie($joueur, 'back');
+
+        $questionPosee = $partie->questionsPosees()
+            ->orderBy('ordre')
+            ->firstOrFail();
+
+        $this->postJson(
+            "/api/parties/{$partie->id}/joker",
+            [
+                'question_posee_id' => $questionPosee->id,
+            ]
+        )->assertOk();
+
+        $this->postJson(
+            "/api/parties/{$partie->id}/repondre",
+            [
+                'question_posee_id' => $questionPosee->id,
+                'reponse' => 'Reponse volontairement incorrecte',
+            ]
+        )
+            ->assertOk()
+            ->assertJsonPath('rattrapage_autorise', true);
+
+        $this->postJson(
+            "/api/parties/{$partie->id}/repondre",
+            [
+                'question_posee_id' => $questionPosee->id,
+                'reponse' => $questionPosee->contenu_fige['reponse_correcte'],
+            ]
+        )
+            ->assertOk()
+            ->assertJsonPath('est_correcte', true)
+            ->assertJsonPath('points_gagnes', 1000)
+            ->assertJsonPath('score_total', 1000);
+
+        $partie->refresh();
+
+        $this->assertSame(0, $partie->erreurs_niveau);
+        $this->assertSame(1, $partie->bonnes_reponses_niveau);
+    }
+
+    public function test_joker_interdit_sur_la_partie_d_un_autre_joueur(): void
+    {
+        $joueur = $this->creerJoueur();
+        $partie = $this->demarrerPartie($joueur, 'mobile');
+
+        $questionPosee = $partie->questionsPosees()
+            ->orderBy('ordre')
+            ->firstOrFail();
+
+        $autreJoueur = Utilisateur::factory()->create();
+
+        Sanctum::actingAs($autreJoueur, ['access']);
+
+        $this->postJson(
+            "/api/parties/{$partie->id}/joker",
+            [
+                'question_posee_id' => $questionPosee->id,
+            ]
+        )->assertForbidden();
+
+        $partie->refresh();
+        $questionPosee->refresh();
+
+        $this->assertSame(1, $partie->jokers_restants);
+        $this->assertFalse($questionPosee->joker_utilise);
+    }
     private function creerJoueur(): Utilisateur
     {
         $joueur = Utilisateur::factory()->create();
