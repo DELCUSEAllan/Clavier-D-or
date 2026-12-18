@@ -96,7 +96,7 @@ Route::patch(
 
 Route::post('/parties/{partie}/joker', [
     JokerController::class,
-    'utiliserJoker',
+    'utiliserJokerPourQuestionActuelle',
 ])->middleware([
     'auth:sanctum',
     'abilities:access',
