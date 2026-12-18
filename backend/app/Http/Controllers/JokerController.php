@@ -4,26 +4,33 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Joker\UtilisationJokerRequest;
 use App\Models\Partie;
-use App\Models\Question;
-use App\Models\QuestionPosee;
+use App\Services\Joker\JokerBackService;
+use App\Services\Joker\JokerFrontService;
+use App\Services\Joker\JokerMobileService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
-use App\Services\Question\PropositionService;
 
 class JokerController extends Controller
 {
     public function __construct(
-        private readonly PropositionService $propositionService
+        private readonly JokerFrontService  $jokerFrontService,
+        private readonly JokerBackService   $jokerBackService,
+        private readonly JokerMobileService $jokerMobileService
     ) {
     }
+
     public function utiliserJoker(
         UtilisationJokerRequest $request,
-        Partie                  $partie
+        Partie $partie
     ): JsonResponse
     {
         $donnees = $request->validated();
 
-        return DB::transaction(function () use ($request, $partie, $donnees): JsonResponse {
+        return DB::transaction(function () use (
+            $request,
+            $partie,
+            $donnees
+        ): JsonResponse {
             $partie = Partie::query()
                 ->whereKey($partie->id)
                 ->lockForUpdate()
@@ -71,120 +78,38 @@ class JokerController extends Controller
                 ], 422);
             }
 
-            return match ($partie->role) {
-                'front' => $this->utiliserJokerFront($partie, $questionPosee),
-                'back' => $this->utiliserJokerBack($partie, $questionPosee),
-                'mobile' => $this->utiliserJokerMobile($partie, $questionPosee),
-                default => response()->json([
+            if (!in_array($partie->role, ['front', 'back', 'mobile'], true)) {
+                return response()->json([
                     'message' => 'Ce joker n’est pas disponible.',
-                ], 422),
+                ], 422);
+            }
+
+            $resultatJoker = match ($partie->role) {
+                'front' => $this->jokerFrontService
+                    ->remplacerQuestionActuelle(
+                        $partie,
+                        $questionPosee
+                    ),
+
+                'back' => $this->jokerBackService
+                    ->activerSecondeTentative($questionPosee),
+
+                'mobile' => $this->jokerMobileService
+                    ->revelerPremiereLettreBonneReponse($questionPosee),
             };
-        }, 5);
-    }
 
-    private function utiliserJokerBack(
-        Partie        $partie,
-        QuestionPosee $questionPosee
-    ): JsonResponse
-    {
-        $questionPosee->update([
-            'joker_utilise' => true,
-        ]);
+            if ($resultatJoker === null) {
+                return response()->json([
+                    'message' => 'Aucune autre question de cette difficulté n’est disponible.',
+                ], 422);
+            }
 
-        $partie->decrement('jokers_restants');
+            $partie->decrement('jokers_restants');
 
-        return response()->json([
-            'message' => 'Le joker back est activé pour cette question.',
-            'protection_active' => true,
-            'jokers_restants' => (int)$partie->jokers_restants,
-        ]);
-    }
-
-    private function utiliserJokerMobile(
-        Partie        $partie,
-        QuestionPosee $questionPosee
-    ): JsonResponse
-    {
-        $bonneReponse = trim(
-            $questionPosee->contenu_fige['reponse_correcte']
-        );
-
-        $premiereLettre = mb_strtoupper(
-            mb_substr($bonneReponse, 0, 1)
-        );
-
-        $questionPosee->update([
-            'joker_utilise' => true,
-        ]);
-
-        $partie->decrement('jokers_restants');
-
-        return response()->json([
-            'message' => 'Le joker mobile a été utilisé.',
-            'premiere_lettre' => $premiereLettre,
-            'jokers_restants' => (int)$partie->jokers_restants,
-        ]);
-    }
-
-    private function utiliserJokerFront(
-        Partie        $partie,
-        QuestionPosee $questionPosee
-    ): JsonResponse
-    {
-        $questionActuelle = $questionPosee->contenu_fige;
-
-        $identifiantsDejaUtilises = $partie->questionsPosees()
-            ->pluck('question_id');
-
-        $nouvelleQuestion = Question::query()
-            ->where('theme_id', $questionActuelle['theme_id'])
-            ->where('difficulte', $questionActuelle['difficulte'])
-            ->whereNotIn('id', $identifiantsDejaUtilises)
-            ->inRandomOrder()
-            ->first();
-
-        if (!$nouvelleQuestion) {
             return response()->json([
-                'message' => 'Aucune autre question de cette difficulté n’est disponible.',
-            ], 422);
-        }
-
-        $ordreActuel = $questionPosee->ordre;
-
-        $ordreHistorique = (int)$partie->questionsPosees()
-                ->max('ordre') + 1;
-
-        $questionPosee->update([
-            'ordre' => $ordreHistorique,
-            'est_correcte' => false,
-            'joker_utilise' => true,
-            'est_remplacee_par_joker' => true,
-        ]);
-
-        $nouvelleQuestionPosee = $partie->questionsPosees()->create([
-            'question_id' => $nouvelleQuestion->id,
-            'ordre' => $ordreActuel,
-            'contenu_fige' => QuestionPosee::figer($nouvelleQuestion),
-        ]);
-
-        $partie->decrement('jokers_restants');
-
-        $question = $nouvelleQuestionPosee->contenu_fige;
-
-        $propositions = $this->propositionService
-            ->preparerEtMelangerPropositions($question);
-
-        return response()->json([
-            'message' => 'La question a été remplacée.',
-            'question' => [
-                'question_posee_id' => $nouvelleQuestionPosee->id,
-                'ordre' => $nouvelleQuestionPosee->ordre,
-                'intitule' => $question['intitule'],
-                'type_question' => $question['type_question'],
-                'difficulte' => $question['difficulte'],
-                'propositions' => $propositions,
-            ],
-            'jokers_restants' => (int)$partie->jokers_restants,
-        ]);
+                ...$resultatJoker,
+                'jokers_restants' => (int)$partie->jokers_restants,
+            ]);
+        }, 5);
     }
 }
