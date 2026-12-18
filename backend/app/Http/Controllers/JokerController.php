@@ -2,20 +2,21 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Joker\UtilisationJokerRequest;
 use App\Models\Partie;
 use App\Models\Question;
 use App\Models\QuestionPosee;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class JokerController extends Controller
 {
-    public function utiliserJoker(Request $request, Partie $partie): JsonResponse
+    public function utiliserJoker(
+        UtilisationJokerRequest $request,
+        Partie                  $partie
+    ): JsonResponse
     {
-        $donnees = $request->validate([
-            'question_posee_id' => ['required', 'integer', 'min:1'],
-        ]);
+        $donnees = $request->validated();
 
         return DB::transaction(function () use ($request, $partie, $donnees): JsonResponse {
             $partie = Partie::query()
