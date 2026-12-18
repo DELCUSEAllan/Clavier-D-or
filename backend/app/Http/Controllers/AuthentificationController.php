@@ -18,19 +18,19 @@ class AuthentificationController extends Controller
 {
     public function __construct(
         private readonly AuthentificationService $authentificationService,
-        private readonly JetonService      $jetonService,
+        private readonly JetonService $jetonService,
         private readonly MotDePasseService $motDePasseService
     ) {
     }
 
-    public function utilisateur(Request $request): JsonResponse
+    public function recupererUtilisateurConnecte(Request $request): JsonResponse
     {
         return response()->json([
             'utilisateur' => $request->user(),
         ]);
     }
 
-    public function inscription(
+    public function inscrireNouvelUtilisateur(
         InscriptionRequest $request
     ): JsonResponse {
         $resultatInscription = $this->authentificationService
@@ -42,7 +42,7 @@ class AuthentificationController extends Controller
         ], 201);
     }
 
-    public function connexion(
+    public function connecterUtilisateurMobile(
         ConnexionRequest $request
     ): JsonResponse {
         $donneesConnexion = $request->validated();
@@ -67,7 +67,7 @@ class AuthentificationController extends Controller
         ]);
     }
 
-    public function connexionWeb(
+    public function connecterUtilisateurWeb(
         ConnexionRequest $request
     ): JsonResponse {
         $donneesConnexion = $request->validated();
@@ -92,7 +92,7 @@ class AuthentificationController extends Controller
         ]);
     }
 
-    public function deconnexionWeb(Request $request): JsonResponse
+    public function deconnecterUtilisateurWeb(Request $request): JsonResponse
     {
         Auth::guard('web')->logout();
 
@@ -104,7 +104,7 @@ class AuthentificationController extends Controller
         ]);
     }
 
-    public function rafraichir(Request $request): JsonResponse
+    public function renouvelerJetonsAuthentification(Request $request): JsonResponse
     {
         $nouveauxJetons = $this->jetonService
             ->renouvelerJetonsSessionActuelle($request->user());
@@ -121,7 +121,7 @@ class AuthentificationController extends Controller
         ]);
     }
 
-    public function deconnexion(Request $request): JsonResponse
+    public function deconnecterUtilisateurMobile(Request $request): JsonResponse
     {
         $this->jetonService
             ->revoquerJetonsSessionActuelle($request->user());
@@ -131,7 +131,7 @@ class AuthentificationController extends Controller
         ]);
     }
 
-    public function demanderReinitialisation(
+    public function demanderReinitialisationMotDePasse(
         DemandeReinitialisationRequest $request
     ): JsonResponse {
         $this->motDePasseService
@@ -144,7 +144,7 @@ class AuthentificationController extends Controller
         ]);
     }
 
-    public function reinitialiserMotDePasse(
+    public function reinitialiserMotDePasseUtilisateur(
         ReinitialisationMotDePasseRequest $request
     ): RedirectResponse {
         $reinitialisationReussie = $this->motDePasseService

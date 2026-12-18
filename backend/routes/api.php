@@ -16,21 +16,22 @@ use Illuminate\Support\Facades\Route;
 
 Route::post('/inscription', [
     AuthentificationController::class,
-    'inscription'])
-    ->middleware('throttle:3,1');
+    'inscrireNouvelUtilisateur',
+])->middleware('throttle:3,1');
 
 Route::post('/connexion', [
-    AuthentificationController::class,'connexion',])
-    ->middleware('throttle:5,1');
+    AuthentificationController::class,
+    'connecterUtilisateurMobile',
+])->middleware('throttle:5,1');
 
 Route::post('/mot-de-passe/oublie', [
     AuthentificationController::class,
-    'demanderReinitialisation',
+    'demanderReinitialisationMotDePasse',
 ])->middleware('throttle:5,1');
 
 Route::post('/jetons/rafraichir', [
     AuthentificationController::class,
-    'rafraichir',
+    'renouvelerJetonsAuthentification',
 ])->middleware([
     'auth:sanctum',
     'abilities:refresh',
@@ -38,11 +39,11 @@ Route::post('/jetons/rafraichir', [
 
 Route::post('/deconnexion', [
     AuthentificationController::class,
-    'deconnexion',])
-    ->middleware([
-        'auth:sanctum',
-        'abilities:access',
-    ]);
+    'deconnecterUtilisateurMobile',
+])->middleware([
+    'auth:sanctum',
+    'abilities:access',
+]);
 
 Route::post('/parties/demarrer', [
     PartieController::class,
@@ -127,7 +128,7 @@ Route::get('/bilan/pdf', [
 
 Route::get('/utilisateur', [
     AuthentificationController::class,
-    'utilisateur',
+    'recupererUtilisateurConnecte',
 ])->middleware([
     'auth:sanctum',
     'abilities:access',
