@@ -8,11 +8,13 @@ use App\Services\ScoreService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Services\Question\PropositionService;
 
 class QuestionController extends Controller
 {
     public function __construct(
-        private readonly ScoreService $scoreService
+        private readonly ScoreService $scoreService,
+        private readonly PropositionService $propositionService
     ) {
     }
 
@@ -44,15 +46,8 @@ class QuestionController extends Controller
 
         $question = $questionPosee->contenu_fige;
 
-        $propositions = collect([
-            $question['reponse_correcte'],
-            $question['reponse_fausse_1'],
-            $question['reponse_fausse_2'],
-            $question['reponse_fausse_3'],
-        ])
-            ->filter(fn ($reponse) => $reponse !== null)
-            ->shuffle()
-            ->values();
+        $propositions = $this->propositionService
+            ->preparerEtMelangerPropositions($question);
 
         $jokerUtilise = (bool)$questionPosee->joker_utilise;
         $rattrapageUtilise = (bool)$questionPosee->rattrapage_utilise;

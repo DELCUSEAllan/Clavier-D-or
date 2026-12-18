@@ -8,9 +8,14 @@ use App\Models\Question;
 use App\Models\QuestionPosee;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
+use App\Services\Question\PropositionService;
 
 class JokerController extends Controller
 {
+    public function __construct(
+        private readonly PropositionService $propositionService
+    ) {
+    }
     public function utiliserJoker(
         UtilisationJokerRequest $request,
         Partie                  $partie
@@ -166,15 +171,8 @@ class JokerController extends Controller
 
         $question = $nouvelleQuestionPosee->contenu_fige;
 
-        $propositions = collect([
-            $question['reponse_correcte'],
-            $question['reponse_fausse_1'],
-            $question['reponse_fausse_2'],
-            $question['reponse_fausse_3'],
-        ])
-            ->filter(fn($reponse) => $reponse !== null)
-            ->shuffle()
-            ->values();
+        $propositions = $this->propositionService
+            ->preparerEtMelangerPropositions($question);
 
         return response()->json([
             'message' => 'La question a été remplacée.',
