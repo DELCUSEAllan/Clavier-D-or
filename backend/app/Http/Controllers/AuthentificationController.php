@@ -8,20 +8,21 @@ use App\Http\Requests\Authentification\InscriptionRequest;
 use App\Http\Requests\Authentification\ReinitialisationMotDePasseRequest;
 use App\Models\Theme;
 use App\Models\Utilisateur;
+use App\Services\Authentification\JetonService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
-use Illuminate\Support\Str;
-use Laravel\Sanctum\PersonalAccessToken;
 
 class AuthentificationController extends Controller
 {
-    private const DUREE_ACCES_MINUTES = 15;
-    private const DUREE_ACTUALISATION_JOURS = 30;
+    public function __construct(
+        private readonly JetonService $jetonService
+    )
+    {
+    }
 
     public function utilisateur(Request $request): JsonResponse
     {
@@ -48,7 +49,8 @@ class AuthentificationController extends Controller
             ]);
         }
 
-        $jetons = $this->creerPaireJetons($utilisateur);
+        $jetons = $this->jetonService
+            ->creerJetonsNouvelleSession($utilisateur);
 
         return response()->json([
             'message' => 'Inscription réussie.',
@@ -73,7 +75,8 @@ class AuthentificationController extends Controller
             ], 422);
         }
 
-        $jetons = $this->creerPaireJetons($utilisateur);
+        $jetons = $this->jetonService
+            ->creerJetonsNouvelleSession($utilisateur);
 
         return response()->json([
             'message' => 'Connexion réussie.',
@@ -124,95 +127,29 @@ class AuthentificationController extends Controller
 
     public function rafraichir(Request $request): JsonResponse
     {
-        $utilisateur = $request->user();
-        $jetonActuel = $utilisateur->currentAccessToken();
+        $nouveauxJetons = $this->jetonService
+            ->renouvelerJetonsSessionActuelle($request->user());
 
-        $estJetonActualisation = $jetonActuel instanceof PersonalAccessToken && str_starts_with($jetonActuel->name, 'refresh:') && in_array(
-                'refresh',
-                $jetonActuel->abilities ?? [],
-                true
-            );
-
-        if (!$estJetonActualisation) {
+        if ($nouveauxJetons === null) {
             return response()->json([
                 'message' => 'Jeton d’actualisation invalide.',
             ], 403);
         }
 
-        $identifiantSession = Str::after($jetonActuel->name, 'refresh:');
-
-        $jetons = $this->creerPaireJetons($utilisateur, $identifiantSession, true);
-
         return response()->json([
             'message' => 'Jetons actualisés.',
-            'authentification' => $jetons,
+            'authentification' => $nouveauxJetons,
         ]);
     }
 
     public function deconnexion(Request $request): JsonResponse
     {
-        $utilisateur = $request->user();
-        $jetonActuel = $utilisateur->currentAccessToken();
-
-        if ($jetonActuel instanceof PersonalAccessToken) {
-            if (str_contains($jetonActuel->name, ':')) {
-                $identifiantSession = Str::after(
-                    $jetonActuel->name,
-                    ':'
-                );
-
-                $utilisateur->tokens()
-                    ->whereIn('name', [
-                        "access:$identifiantSession",
-                        "refresh:$identifiantSession",
-                    ])
-                    ->delete();
-            } else {
-                $jetonActuel->delete();
-            }
-        }
+        $this->jetonService
+            ->revoquerJetonsSessionActuelle($request->user());
 
         return response()->json([
             'message' => 'Déconnexion réussie.',
         ]);
-    }
-
-    private function creerPaireJetons(Utilisateur $utilisateur, ?string $identifiantSession = null, bool $remplacer = false): array
-    {
-        return DB::transaction(function () use ($utilisateur, $identifiantSession, $remplacer): array {
-            $identifiantSession ??= (string)Str::uuid();
-
-            if ($remplacer) {
-                $utilisateur->tokens()
-                    ->whereIn('name', [
-                        "access:$identifiantSession",
-                        "refresh:$identifiantSession",
-                    ])
-                    ->delete();
-            }
-
-            $expirationAcces = now()->addMinutes(self::DUREE_ACCES_MINUTES);
-
-            $expirationActualisation = now()->addDays(self::DUREE_ACTUALISATION_JOURS);
-
-            $jetonAcces = $utilisateur->createToken(
-                "access:$identifiantSession",
-                ['access'],
-                $expirationAcces)->plainTextToken;
-
-            $jetonActualisation = $utilisateur->createToken(
-                "refresh:$identifiantSession",
-                ['refresh'],
-                $expirationActualisation)->plainTextToken;
-
-            return [
-                'type' => 'Bearer',
-                'jeton_acces' => $jetonAcces,
-                'jeton_actualisation' => $jetonActualisation,
-                'expiration_acces' => $expirationAcces->toIso8601String(),
-                'expiration_actualisation' => $expirationActualisation->toIso8601String(),
-            ];
-        });
     }
 
     public function demanderReinitialisation(
@@ -239,7 +176,8 @@ class AuthentificationController extends Controller
             function (Utilisateur $utilisateur, string $password): void {
                 $utilisateur->mot_de_passe = $password;
                 $utilisateur->save();
-                $utilisateur->tokens()->delete();
+                $this->jetonService
+                    ->revoquerToutesLesSessionsUtilisateur($utilisateur);
             }
         );
 
