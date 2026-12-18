@@ -140,7 +140,7 @@ Route::middleware([
 ])->prefix('admin')->group(function () {
     Route::get('/tableau-de-bord', [
         TableauDeBordController::class,
-        'afficher',
+        'afficherTableauDeBordAdministrateur',
     ]);
 
     Route::get('/utilisateurs', [
