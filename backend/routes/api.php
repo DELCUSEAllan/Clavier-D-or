@@ -63,7 +63,7 @@ Route::get(
 
 Route::get('/progression', [
     ProgressionController::class,
-    'afficher',
+    'afficherProgressionUtilisateur',
 ])->middleware([
     'auth:sanctum',
     'abilities:access',
