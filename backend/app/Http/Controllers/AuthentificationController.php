@@ -6,22 +6,21 @@ use App\Http\Requests\Authentification\ConnexionRequest;
 use App\Http\Requests\Authentification\DemandeReinitialisationRequest;
 use App\Http\Requests\Authentification\InscriptionRequest;
 use App\Http\Requests\Authentification\ReinitialisationMotDePasseRequest;
-use App\Models\Theme;
 use App\Models\Utilisateur;
+use App\Services\Authentification\AuthentificationService;
 use App\Services\Authentification\JetonService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 
 class AuthentificationController extends Controller
 {
     public function __construct(
+        private readonly AuthentificationService $authentificationService,
         private readonly JetonService $jetonService
-    )
-    {
+    ) {
     }
 
     public function utilisateur(Request $request): JsonResponse
@@ -33,46 +32,29 @@ class AuthentificationController extends Controller
 
     public function inscription(
         InscriptionRequest $request
-    ): JsonResponse
-    {
-        $donnees = $request->validated();
-
-        $utilisateur = Utilisateur::create($donnees);
-
-        $themes = Theme::orderBy('numero_niveau')->get();
-
-        foreach ($themes as $theme) {
-            $utilisateur->progressionsNiveaux()->create([
-                'theme_id' => $theme->id,
-                'meilleur_score' => 0,
-                'est_deverrouille' => $theme->numero_niveau === 1,
-            ]);
-        }
-
-        $jetons = $this->jetonService
-            ->creerJetonsNouvelleSession($utilisateur);
+    ): JsonResponse {
+        $resultatInscription = $this->authentificationService
+            ->inscrireNouvelUtilisateur($request->validated());
 
         return response()->json([
             'message' => 'Inscription réussie.',
-            'utilisateur' => $utilisateur,
-            'authentification' => $jetons,
+            ...$resultatInscription,
         ], 201);
     }
 
     public function connexion(
         ConnexionRequest $request
-    ): JsonResponse
-    {
-        $donnees = $request->validated();
+    ): JsonResponse {
+        $donneesConnexion = $request->validated();
 
-        $utilisateur = Utilisateur::where('email', $donnees['email'])->first();
+        $utilisateur = $this->authentificationService
+            ->verifierIdentifiantsUtilisateur(
+                $donneesConnexion['email'],
+                $donneesConnexion['mot_de_passe']
+            );
 
-        if (
-            !$utilisateur || !Hash::check($donnees['mot_de_passe'], $utilisateur->mot_de_passe)
-        ) {
-            return response()->json([
-                'message' => 'Adresse email ou mot de passe incorrect.',
-            ], 422);
+        if (!$utilisateur) {
+            return $this->retournerErreurIdentifiantsIncorrects();
         }
 
         $jetons = $this->jetonService
@@ -87,20 +69,17 @@ class AuthentificationController extends Controller
 
     public function connexionWeb(
         ConnexionRequest $request
-    ): JsonResponse
-    {
-        $donnees = $request->validated();
+    ): JsonResponse {
+        $donneesConnexion = $request->validated();
 
-        $utilisateur = Utilisateur::where(
-            'email',
-            $donnees['email']
-        )->first();
+        $utilisateur = $this->authentificationService
+            ->verifierIdentifiantsUtilisateur(
+                $donneesConnexion['email'],
+                $donneesConnexion['mot_de_passe']
+            );
 
-        if (!$utilisateur|| !Hash::check($donnees['mot_de_passe'],$utilisateur->mot_de_passe)
-        ) {
-            return response()->json([
-                'message' => 'Adresse email ou mot de passe incorrect.',
-            ], 422);
+        if (!$utilisateur) {
+            return $this->retournerErreurIdentifiantsIncorrects();
         }
 
         Auth::guard('web')->login($utilisateur);
@@ -188,6 +167,13 @@ class AuthentificationController extends Controller
         }
 
         return redirect()->route('password.done');
+    }
+
+    private function retournerErreurIdentifiantsIncorrects(): JsonResponse
+    {
+        return response()->json([
+            'message' => 'Adresse email ou mot de passe incorrect.',
+        ], 422);
     }
 }
 
