@@ -2,22 +2,21 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Authentification\ConnexionRequest;
+use App\Http\Requests\Authentification\DemandeReinitialisationRequest;
+use App\Http\Requests\Authentification\InscriptionRequest;
+use App\Http\Requests\Authentification\ReinitialisationMotDePasseRequest;
 use App\Models\Theme;
 use App\Models\Utilisateur;
-
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Password;
-
+use Illuminate\Support\Str;
 use Laravel\Sanctum\PersonalAccessToken;
-
-
 
 class AuthentificationController extends Controller
 {
@@ -31,30 +30,11 @@ class AuthentificationController extends Controller
         ]);
     }
 
-    public function inscription(Request $request): JsonResponse
+    public function inscription(
+        InscriptionRequest $request
+    ): JsonResponse
     {
-        $donnees = $request->validate([
-            'pseudo' => [
-                'required',
-                'string',
-                'max:30',
-                'unique:utilisateurs,pseudo',
-            ],
-
-            'email' => [
-                'required',
-                'email',
-                'max:255',
-                'unique:utilisateurs,email',
-            ],
-
-            'mot_de_passe' => [
-                'required',
-                'string',
-                'min:8',
-                'confirmed',
-            ],
-        ]);
+        $donnees = $request->validated();
 
         $utilisateur = Utilisateur::create($donnees);
 
@@ -77,19 +57,11 @@ class AuthentificationController extends Controller
         ], 201);
     }
 
-        public function connexion(Request $request): JsonResponse
+    public function connexion(
+        ConnexionRequest $request
+    ): JsonResponse
     {
-        $donnees = $request->validate([
-            'email' => [
-                'required',
-                'email',
-            ],
-
-            'mot_de_passe' => [
-                'required',
-                'string',
-            ],
-        ]);
+        $donnees = $request->validated();
 
         $utilisateur = Utilisateur::where('email', $donnees['email'])->first();
 
@@ -109,18 +81,12 @@ class AuthentificationController extends Controller
             'authentification' => $jetons,
         ]);
     }
-    public function connexionWeb(Request $request): JsonResponse
+
+    public function connexionWeb(
+        ConnexionRequest $request
+    ): JsonResponse
     {
-        $donnees = $request->validate([
-            'email' => [
-                'required',
-                'email',
-            ],
-            'mot_de_passe' => [
-                'required',
-                'string',
-            ],
-        ]);
+        $donnees = $request->validated();
 
         $utilisateur = Utilisateur::where(
             'email',
@@ -249,11 +215,11 @@ class AuthentificationController extends Controller
         });
     }
 
-    public function demanderReinitialisation(Request $request): JsonResponse
+    public function demanderReinitialisation(
+        DemandeReinitialisationRequest $request
+    ): JsonResponse
     {
-        $donnees = $request->validate([
-            'email' => ['required', 'email', 'max:255'],
-        ]);
+        $donnees = $request->validated();
 
         Password::sendResetLink($donnees);
 
@@ -262,13 +228,11 @@ class AuthentificationController extends Controller
         ]);
     }
 
-    public function reinitialiserMotDePasse(Request $request): RedirectResponse
+    public function reinitialiserMotDePasse(
+        ReinitialisationMotDePasseRequest $request
+    ): RedirectResponse
     {
-        $donnees = $request->validate([
-            'email' => ['required', 'email', 'max:255'],
-            'token' => ['required', 'string'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
-        ]);
+        $donnees = $request->validated();
 
         $statut = Password::reset(
             $donnees,
