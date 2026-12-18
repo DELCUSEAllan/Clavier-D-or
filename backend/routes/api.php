@@ -111,7 +111,7 @@ Route::get('/parties/actuelle', [
 
 Route::get('/historique', [
     HistoriqueController::class,
-    'afficher',
+    'afficherHistoriqueUtilisateur',
 ])->middleware([
     'auth:sanctum',
     'abilities:access',
@@ -119,7 +119,7 @@ Route::get('/historique', [
 
 Route::get('/bilan/pdf', [
     BilanPdfController::class,
-    'telecharger',
+    'telechargerBilanUtilisateurPdf',
 ])->middleware([
     'auth:sanctum',
     'abilities:access',
