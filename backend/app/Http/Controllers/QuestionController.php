@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Question\ReponseQuestionRequest;
 use App\Models\Partie;
 use App\Models\Theme;
+use App\Services\Question\PropositionService;
 use App\Services\ScoreService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use App\Services\Question\PropositionService;
 
 class QuestionController extends Controller
 {
@@ -100,7 +101,10 @@ class QuestionController extends Controller
         ]);
     }
 
-    public function repondre(Request $request, Partie $partie): JsonResponse
+    public function repondre(
+        ReponseQuestionRequest $request,
+        Partie                 $partie
+    ): JsonResponse
     {
         return DB::transaction(function () use ($request, $partie): JsonResponse {
 
@@ -122,17 +126,7 @@ class QuestionController extends Controller
                 ], 422);
             }
 
-            $donnees = $request->validate([
-                'question_posee_id' => [
-                    'required',
-                    'integer',
-                ],
-                'reponse' => [
-                    'required',
-                    'string',
-                    'max:500',
-                ],
-            ]);
+            $donnees = $request->validated();
 
             $questionPosee = $partieVerrouillee
                 ->questionsPosees()
