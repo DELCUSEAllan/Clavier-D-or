@@ -4,15 +4,11 @@ namespace App\Services;
 
 use App\Models\ProgressionNiveau;
 use App\Models\Utilisateur;
+use App\Regles\ReglesJeu;
 use Illuminate\Support\Collection;
 
 class ProgressionService
 {
-    private const NOMBRE_NIVEAUX = 6;
-    private const NUMERO_NIVEAU_BOSS = 6;
-    private const SCORE_MAXIMAL_NIVEAU = 7000;
-    private const SCORE_MAXIMAL_BOSS = 20000;
-
     public function recupererProgressionUtilisateur(
         Utilisateur $utilisateur
     ): array {
@@ -22,7 +18,7 @@ class ProgressionService
 
         return [
             'score_global' => (int)$utilisateur->meilleur_score,
-            'score_maximal' => $this->calculerScoreMaximalGlobal(),
+            'score_maximal' => ReglesJeu::calculerScoreMaximalGlobal(),
             'trophee_platine' => $this->aObtenuTropheePlatine(
                 $progressions
             ),
@@ -49,7 +45,7 @@ class ProgressionService
     public function aObtenuTropheePlatine(
         Collection $progressions
     ): bool {
-        if ($progressions->count() !== self::NOMBRE_NIVEAUX) {
+        if ($progressions->count() !== ReglesJeu::NOMBRE_NIVEAUX) {
             return false;
         }
 
@@ -57,29 +53,13 @@ class ProgressionService
             function (ProgressionNiveau $progression): bool {
                 $numeroNiveau = (int)$progression->theme->numero_niveau;
 
-                $scoreMaximal = $this->calculerScoreMaximalDuNiveau(
+                $scoreMaximal = ReglesJeu::calculerScoreMaximalDuNiveau(
                     $numeroNiveau
                 );
 
                 return $progression->meilleur_score >= $scoreMaximal;
             }
         );
-    }
-
-    public function calculerScoreMaximalDuNiveau(
-        int $numeroNiveau
-    ): int {
-        return $numeroNiveau === self::NUMERO_NIVEAU_BOSS
-            ? self::SCORE_MAXIMAL_BOSS
-            : self::SCORE_MAXIMAL_NIVEAU;
-    }
-
-    public function calculerScoreMaximalGlobal(): int
-    {
-        $nombreNiveauxClassiques = self::NOMBRE_NIVEAUX - 1;
-
-        return ($nombreNiveauxClassiques * self::SCORE_MAXIMAL_NIVEAU)
-            + self::SCORE_MAXIMAL_BOSS;
     }
 
     private function formaterProgressionsPourApi(
