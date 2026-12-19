@@ -2,16 +2,10 @@
 
 namespace App\Exceptions;
 
-use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
-use RuntimeException;
-
-class ThemeException extends RuntimeException
+class ThemeException extends ExceptionMetier
 {
-    public function render(Request $request): JsonResponse
+    public function __construct(string $message)
     {
-        return response()->json([
-            'message' => $this->getMessage(),
-        ], 409);
+        parent::__construct($message, 409);
     }
 }

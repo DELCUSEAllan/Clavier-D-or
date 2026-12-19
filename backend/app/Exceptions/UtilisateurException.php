@@ -2,20 +2,13 @@
 
 namespace App\Exceptions;
 
-use RuntimeException;
-
-class UtilisateurException extends RuntimeException
+class UtilisateurException extends ExceptionMetier
 {
     public function __construct(
-        string               $message,
-        private readonly int $statutHttp = 409
+        string $message,
+        int    $statutHttp = 409
     )
     {
-        parent::__construct($message);
-    }
-
-    public function recupererStatutHttp(): int
-    {
-        return $this->statutHttp;
+        parent::__construct($message, $statutHttp);
     }
 }

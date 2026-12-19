@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Exceptions\JokerException;
 use App\Http\Requests\Joker\UtilisationJokerRequest;
 use App\Models\Partie;
 use App\Services\Joker\JokerService;
@@ -20,19 +19,13 @@ class JokerController extends Controller
         Partie $partie
     ): JsonResponse
     {
-        try {
-            $resultatJoker = $this->jokerService
-                ->utiliserJokerPourQuestionActuelle(
-                    $request->user(),
-                    $partie,
-                    (int)$request->validated('question_posee_id')
-                );
+        $resultatJoker = $this->jokerService
+            ->utiliserJokerPourQuestionActuelle(
+                $request->user(),
+                $partie,
+                (int)$request->validated('question_posee_id')
+            );
 
-            return response()->json($resultatJoker);
-        } catch (JokerException $exception) {
-            return response()->json([
-                'message' => $exception->getMessage(),
-            ], $exception->getCode());
-        }
+        return response()->json($resultatJoker);
     }
 }
