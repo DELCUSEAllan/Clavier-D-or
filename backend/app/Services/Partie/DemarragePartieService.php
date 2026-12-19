@@ -12,7 +12,8 @@ use Illuminate\Support\Facades\DB;
 class DemarragePartieService
 {
     public function __construct(
-        private readonly PreparationNiveauService $preparationNiveauService
+        private readonly PreparationNiveauService $preparationNiveauService,
+        private readonly SuspensionPartieService  $suspensionPartieService
     )
     {
     }
@@ -72,7 +73,9 @@ class DemarragePartieService
 
             // Ne pas abandonner la partie avant les vérifications.
             if ($estRejeu && $partieActive) {
-                $this->abandonnerPartieAvantRejeu($partieActive);
+                $this->preparerPartieActiveAvantRejeu(
+                    $partieActive
+                );
             }
 
             $partie = $this->creerNouvellePartie(
@@ -145,6 +148,13 @@ class DemarragePartieService
                             : 'reprendre',
                 ]
             );
+        }
+
+        if (
+            !$partieActive->est_rejeu
+            && $partieActive->statut === 'niveau_reussi'
+        ) {
+            return;
         }
 
         $this->verifierConfirmationAbandonAvantRejeu(
@@ -292,5 +302,21 @@ class DemarragePartieService
             'questions_correctes_total' => 0,
             'statut' => 'en_cours',
         ]);
+    }
+
+    private function preparerPartieActiveAvantRejeu(
+        Partie $partieActive
+    ): void {
+        if (
+            !$partieActive->est_rejeu
+            && $partieActive->statut === 'niveau_reussi'
+        ) {
+            $this->suspensionPartieService
+                ->mettreEnPausePartiePrincipale($partieActive);
+
+            return;
+        }
+
+        $this->abandonnerPartieAvantRejeu($partieActive);
     }
 }

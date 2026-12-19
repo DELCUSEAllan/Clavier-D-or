@@ -7,11 +7,13 @@ use App\Models\Theme;
 use App\Models\Utilisateur;
 use App\Regles\ReglesJeu;
 use App\Services\Progression\ScoreService;
+use App\Services\Partie\SuspensionPartieService;
 
 class FinNiveauService
 {
     public function __construct(
-        private readonly ScoreService $scoreService
+        private readonly ScoreService $scoreService,
+        private readonly SuspensionPartieService $suspensionPartieService
     ) {
     }
 
@@ -189,6 +191,11 @@ class FinNiveauService
         }
 
         $partie->save();
+
+        if ($partie->est_rejeu) {
+            $this->suspensionPartieService
+                ->restaurerPartiePrincipaleApresRejeu($partie);
+        }
     }
 
     private function determinerMentionFinNiveau(

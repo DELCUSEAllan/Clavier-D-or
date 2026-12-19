@@ -15,6 +15,11 @@ class PartieService
         'niveau_reussi',
     ];
 
+    public function __construct(
+        private readonly SuspensionPartieService $suspensionPartieService
+    ) {
+    }
+
     public function recupererPartieActuelleDuJoueur(
         Utilisateur $utilisateur
     ): array
@@ -67,6 +72,13 @@ class PartieService
                 'statut' => 'abandonnee',
                 'date_fin' => now(),
             ]);
+
+            if ($partieVerrouillee->est_rejeu) {
+                $this->suspensionPartieService
+                    ->restaurerPartiePrincipaleApresRejeu(
+                        $partieVerrouillee
+                    );
+            }
 
             return $partieVerrouillee;
         }, 5);
