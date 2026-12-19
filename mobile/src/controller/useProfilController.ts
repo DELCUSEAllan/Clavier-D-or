@@ -1,5 +1,3 @@
-<?php
-
 import {useState} from 'react';
 
 import {useSession} from '@/context/SessionContext';

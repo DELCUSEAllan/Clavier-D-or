@@ -1,12 +1,13 @@
-import { StyleSheet } from 'react-native';
+import {StyleSheet} from 'react-native';
 
 export const couleurs = {
-    fond: '#0B0B0D',
     texte: '#F4F2ED',
-    secondaire: '#A8ADB7',
+    secondaire: '#D1D1D6',
+    gris: '#1C1D22',
+    bordure: '#303038',
     or: '#E8B84A',
-    noir: '#FFFFFF',
-    rouge: '#F87171'
+    rouge: '#FF7588',
+    fondDeconnexion: '#301D24',
 };
 
 const tailles = {
@@ -19,46 +20,71 @@ const tailles = {
 export const styles = StyleSheet.create({
     ecran: {
         flex: 1,
-        backgroundColor: couleurs.fond,
-        padding: 24,
+        backgroundColor: 'transparent',
     },
+
+    contenu: {
+        paddingHorizontal: 24,
+        paddingTop: 24,
+        paddingBottom: 32,
+    },
+
     titre: {
-        color: couleurs.noir,
+        color: couleurs.texte,
         fontSize: tailles.titre,
         fontWeight: '700',
+        marginTop: 24,
         marginBottom: 20,
     },
+
     carte: {
-        backgroundColor: '#1C1C21',
+        backgroundColor: couleurs.gris,
+        borderColor: couleurs.bordure,
+        borderWidth: 1,
         borderRadius: 16,
-        padding: 16,
+        padding: 18,
     },
+
     libelle: {
-        color: '#A1A1AA',
-        fontSize: tailles.petit,
+        color: couleurs.secondaire,
+        fontSize: tailles.texte,
+        fontWeight: '500',
     },
+
     pseudo: {
-        color: couleurs.noir,
+        color: couleurs.texte,
         fontSize: 20,
-        fontWeight: '600',
+        fontWeight: '700',
         marginTop: 6,
     },
-    lien: {
-        color: couleurs.or,
-        fontWeight: '600',
-        marginTop: 12,
-    },
+
     boutonDeconnexion: {
-        marginTop: 16,
-        minHeight: 44,
+        marginTop: 24,
+        minHeight: 48,
+        paddingVertical: 12,
+        paddingHorizontal: 16,
         alignItems: 'center',
         justifyContent: 'center',
+        backgroundColor: couleurs.fondDeconnexion,
         borderWidth: 1,
         borderColor: couleurs.rouge,
         borderRadius: 12,
     },
+
     texteDeconnexion: {
         color: couleurs.rouge,
-        fontWeight: '600',
+        fontSize: tailles.saisie,
+        fontWeight: '700',
+    },
+
+    boutonPresse: {
+        opacity: 0.65,
+    },
+
+    erreur: {
+        color: couleurs.rouge,
+        fontSize: tailles.petit,
+        lineHeight: 20,
+        marginTop: 16,
     },
 });
