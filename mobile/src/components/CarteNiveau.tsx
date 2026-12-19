@@ -86,60 +86,85 @@ export default function CarteNiveau({
                 `Niveau ${niveau.numero_niveau}, ${niveau.nom}, ` +
                 `${score} points sur ${maximum}, ${statut.libelle}`
             }
+            accessibilityHint={
+                jouable
+                    ? actif
+                        ? 'Reprendre ce niveau'
+                        : niveau.est_reussi
+                            ? 'Rejouer ce niveau'
+                            : 'Jouer à ce niveau'
+                    : undefined
+            }
             accessibilityState={{
-                disabled: !jouable || desactive,
+                disabled: !jouable || desactive || chargement,
+                busy: chargement,
             }}
-            disabled={!jouable || desactive}
+            disabled={!jouable || desactive || chargement}
             onPress={onJouer}
             style={({pressed}) => [
                 styles.carte,
                 pressed && styles.cartePressee,
             ]}
         >
-            <View
-                style={[
-                    styles.cercle,
-                    {backgroundColor: `${statut.couleur}20`},
-                ]}
-            >
-                <Text style={[styles.numero, {color: statut.couleur}]}>
-                    {niveau.numero_niveau}
-                </Text>
-            </View>
+            <View style={styles.contenuCarte}>
+                <View
+                    style={[
+                        styles.cercle,
+                        {backgroundColor: `${statut.couleur}20`},
+                    ]}
+                >
+                    <Text style={[styles.numero, {color: statut.couleur}]}>
+                        {niveau.numero_niveau}
+                    </Text>
+                </View>
 
-            <View style={styles.informations}>
-                <Text style={styles.nomNiveau}>
-                    {niveau.nom}
-                </Text>
+                <View style={styles.informations}>
+                    <Text style={styles.nomNiveau}>
+                        {niveau.nom}
+                    </Text>
 
-                <Text style={styles.scoreNiveau}>
-                    {score} / {maximum}
-                </Text>
+                    <View style={styles.ligneScore}>
+                        <Text style={styles.scoreNiveau}>
+                            {score} / {maximum}
+                        </Text>
 
-                <View style={styles.barre}>
-                    <View
-                        style={[
-                            styles.remplissage,
-                            {
-                                width: `${progression}%` as const,
-                                backgroundColor: statut.couleur,
-                            },
-                        ]}
-                    />
+                        <Text
+                            style={[
+                                styles.statut,
+                                {color: statut.couleur},
+                            ]}
+                        >
+                            {statut.libelle}
+                        </Text>
+                    </View>
+
+                    <View style={styles.barre}>
+                        <View
+                            style={[
+                                styles.remplissage,
+                                {
+                                    width: `${progression}%` as const,
+                                    backgroundColor: statut.couleur,
+                                },
+                            ]}
+                        />
+                    </View>
                 </View>
             </View>
 
-            <View style={styles.actionsNiveau}>
-                <Text style={[styles.statut, { color: statut.couleur }]}>
-                    {chargement ? 'Chargement…' : statut.libelle}
-                </Text>
-
-                {jouable && niveau.est_reussi && !actif && (
-                    <Text style={styles.rejouer}>
-                        ↻ Rejouer
+            {jouable && (
+                <View style={styles.boutonNiveau}>
+                    <Text style={styles.texteBoutonNiveau}>
+                        {chargement
+                            ? 'Chargement…'
+                            : actif
+                                ? 'Reprendre le niveau'
+                                : niveau.est_reussi
+                                    ? '↻ Rejouer le niveau'
+                                    : 'Jouer le niveau'}
                     </Text>
-                )}
-            </View>
+                </View>
+            )}
         </Pressable>
     );
 }

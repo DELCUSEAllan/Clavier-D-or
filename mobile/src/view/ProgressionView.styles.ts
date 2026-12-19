@@ -9,6 +9,8 @@ export const couleurs = {
     vert: '#34D399',
     bleu: '#6EA8FF',
     verrouille: '#B8BDC7',
+    fondBoutonNiveau: '#28251D',
+    bordureBoutonNiveau: '#B99138',
 };
 
 const tailles = {
@@ -50,53 +52,64 @@ export const styles = StyleSheet.create({
     },
 
     carte: {
-        flexDirection: 'row',
-        alignItems: 'center',
         backgroundColor: couleurs.gris,
         borderColor: couleurs.bordure,
         borderWidth: 1,
         borderRadius: 16,
-        paddingHorizontal: 14,
-        paddingVertical: 16,
-        gap: 12,
-        minHeight: 82,
+        padding: 16,
+        gap: 16,
     },
 
     cartePressee: {
         opacity: 0.75,
     },
 
+    contenuCarte: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 14,
+    },
+
     cercle: {
-        width: 40,
-        height: 40,
-        borderRadius: 20,
+        width: 44,
+        height: 44,
+        borderRadius: 22,
         justifyContent: 'center',
         alignItems: 'center',
     },
 
     numero: {
-        fontSize: 17,
+        fontSize: 18,
         fontWeight: '700',
     },
 
     informations: {
         flex: 1,
-        gap: 6,
+        gap: 8,
     },
 
     nomNiveau: {
         color: couleurs.texte,
-        fontSize: tailles.texte,
-        fontWeight: '600',
+        fontSize: 17,
+        fontWeight: '700',
+    },
+
+    ligneScore: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        gap: 6,
     },
 
     scoreNiveau: {
         color: couleurs.secondaire,
-        fontSize: tailles.petit,
+        fontSize: tailles.texte,
+        fontWeight: '500',
     },
 
     barre: {
-        height: 5,
+        height: 6,
         backgroundColor: '#34353D',
         borderRadius: 4,
         overflow: 'hidden',
@@ -108,10 +121,29 @@ export const styles = StyleSheet.create({
     },
 
     statut: {
-        fontSize: 11,
+        fontSize: 12,
         fontWeight: '700',
-        textAlign: 'right',
-        width: 80,
+        letterSpacing: 0.4,
+    },
+
+    boutonNiveau: {
+        width: '100%',
+        minHeight: 48,
+        backgroundColor: couleurs.fondBoutonNiveau,
+        borderColor: couleurs.bordureBoutonNiveau,
+        borderWidth: 1,
+        borderRadius: 12,
+        justifyContent: 'center',
+        alignItems: 'center',
+        paddingVertical: 12,
+        paddingHorizontal: 16,
+    },
+
+    texteBoutonNiveau: {
+        color: couleurs.or,
+        fontSize: tailles.saisie,
+        fontWeight: '700',
+        textAlign: 'center',
     },
 
     message: {
@@ -132,22 +164,5 @@ export const styles = StyleSheet.create({
         fontWeight: '700',
         textAlign: 'center',
         marginTop: 24,
-    },
-    actionsNiveau: {
-        alignItems: 'flex-end',
-        justifyContent: 'center',
-        gap: 8,
-    },
-
-    rejouer: {
-        color: couleurs.or,
-        fontSize: 12,
-        fontWeight: '600',
-        borderWidth: 1,
-        borderColor: couleurs.or,
-        borderRadius: 8,
-        paddingHorizontal: 8,
-        paddingVertical: 5,
-        backgroundColor: '#1C1D22',
     },
 });
