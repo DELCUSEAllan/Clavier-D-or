@@ -4,9 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Question\ReponseQuestionRequest;
 use App\Models\Partie;
-use App\Models\Theme;
+use App\Regles\ReglesJeu;
+use App\Services\Question\FinNiveauService;
 use App\Services\Question\QuestionService;
-use App\Services\ScoreService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -14,8 +14,8 @@ use Illuminate\Support\Facades\DB;
 class QuestionController extends Controller
 {
     public function __construct(
-        private readonly ScoreService $scoreService,
-        private readonly QuestionService $questionService
+        private readonly QuestionService  $questionService,
+        private readonly FinNiveauService $finNiveauService
     ) {
     }
 
@@ -126,7 +126,7 @@ class QuestionController extends Controller
             if ($estCorrecte) {
                 $partieVerrouillee->bonnes_reponses_niveau++;
                 $partieVerrouillee->questions_correctes_total++;
-                $partieVerrouillee->score_total += 1000;
+                $partieVerrouillee->score_total += ReglesJeu::POINTS_PAR_BONNE_REPONSE;
 
             } else {
                 $partieVerrouillee->erreurs_niveau++;
@@ -134,170 +134,42 @@ class QuestionController extends Controller
 
             $partieVerrouillee->save();
 
-            $estBoss = $partieVerrouillee->niveau_actuel === 6;
-            $limiteErreurs = $this->limiteErreurs((int)$partieVerrouillee->niveau_actuel);
-            $seuilReussite = $estBoss ? 15 : 5;
-
-            $defaiteImmediate =
-                $partieVerrouillee->erreurs_niveau
-                >= $limiteErreurs;
-
-            $aucuneQuestionRestante = !$partieVerrouillee
-                ->questionsPosees()
-                ->whereNull('est_correcte')
-                ->exists();
-
-            $niveauTermine =
-                $defaiteImmediate || $aucuneQuestionRestante;
-
-            $niveauReussi = null;
-            $mention = null;
-            $meilleurScoreNiveau = null;
-
-            $scoreNiveau =
-                $partieVerrouillee->bonnes_reponses_niveau
-                * 1000;
-
-            $utilisateur = $partieVerrouillee
-                ->utilisateur()
-                ->lockForUpdate()
-                ->firstOrFail();
-
-            $scoreGlobal = (int)$utilisateur->meilleur_score;
-
-            if ($niveauTermine) {
-                $niveauReussi = !$defaiteImmediate
-                    && $partieVerrouillee
-                        ->bonnes_reponses_niveau
-                    >= $seuilReussite;
-
-                $theme = Theme::where(
-                    'numero_niveau',
-                    $partieVerrouillee->niveau_actuel
-                )->firstOrFail();
-
-                $progression = $utilisateur
-                    ->progressionsNiveaux()
-                    ->where('theme_id', $theme->id)
-                    ->lockForUpdate()
-                    ->first();
-
-                if ($progression) {
-                    $progression->meilleur_score = max(
-                        $progression->meilleur_score,
-                        $scoreNiveau
-                    );
-
-                    if ($niveauReussi && $progression->reussi_le === null) {
-                        $progression->reussi_le = now();
-                    }
-
-                    $progression->save();
-
-                    $meilleurScoreNiveau =
-                        $progression->meilleur_score;
-
-                    $scoreGlobal = $this->scoreService
-                        ->synchroniserScoreGlobal($utilisateur);
-                }
-
-                if (!$niveauReussi) {
-                    $partieVerrouillee->statut = 'perdue';
-                    $partieVerrouillee->date_fin = now();
-
-                    $mention = $estBoss
-                        ? 'Le boss t’a vaincu. Retente ta chance plus tard.'
-                        : 'Niveau échoué. Retente ta chance plus tard.';
-
-                } elseif ($partieVerrouillee->est_rejeu) {
-                    $partieVerrouillee->statut = 'rejeu_reussi';
-                    $partieVerrouillee->date_fin = now();
-
-                    $mention = $scoreNiveau === ($estBoss ? 20000 : 7000)
-                        ? 'Félicitations, tu as obtenu un score parfait !'
-                        : 'Bravo, tu as réussi ce niveau !';
-
-                    if (!$estBoss) {
-                        $themeSuivant = Theme::where(
-                            'numero_niveau',
-                            $partieVerrouillee->niveau_actuel + 1
-                        )->first();
-
-                        if ($themeSuivant) {
-                            $utilisateur
-                                ->progressionsNiveaux()
-                                ->where('theme_id', $themeSuivant->id)
-                                ->update([
-                                    'est_deverrouille' => true,
-                                ]);
-                        }
-                    }
-
-                } elseif ($estBoss) {
-                    $partieVerrouillee->statut = 'gagnee';
-                    $partieVerrouillee->date_fin = now();
-
-                    $mention = $scoreNiveau === 20000
-                        ? 'Bravo, tu as vaincu le boss avec un score parfait '
-                        : 'Tu as vaincu le boss et remporté le Clavier d’Or';
-
-                } else {
-                    $partieVerrouillee->statut =
-                        'niveau_reussi';
-
-                    $mention = match (
+            $resultatNiveau = $this->finNiveauService
+                ->traiterFinNiveauSiNecessaire(
                     $partieVerrouillee
-                        ->bonnes_reponses_niveau
-                    ) {
-                        7 => 'Bravo, tu as passé ce niveau aisément.',
-                        6 => 'Bien joué, tu t’en sors bien !',
-                        default => 'Tu as eu chaud, tu as passé le niveau tout juste.',
-                    };
+                );
 
-                    $themeSuivant = Theme::where(
-                        'numero_niveau',
-                        $partieVerrouillee->niveau_actuel + 1
-                    )->first();
+            $message = $resultatNiveau['mention'] ?? (
+            $estCorrecte
+                ? 'Bonne réponse.'
+                : 'Mauvaise réponse.'
+            );
 
-                    if ($themeSuivant) {
-                        $utilisateur
-                            ->progressionsNiveaux()
-                            ->where('theme_id', $themeSuivant->id)
-                            ->update([
-                                'est_deverrouille' => true,
-                            ]);
-                    }
-                }
-
-                $partieVerrouillee->save();
-            }
-
-            $message = $mention ?? (
-            $estCorrecte ? 'Bonne réponse.' : 'Mauvaise réponse.');
+            $viesRestantes = ReglesJeu::calculerNombreViesRestantes(
+                (int)$partieVerrouillee->niveau_actuel,
+                (int)$partieVerrouillee->erreurs_niveau
+            );
 
             return response()->json([
                 'message' => $message,
                 'est_correcte' => $estCorrecte,
                 'reponse_correcte' => $bonneReponse,
-                'points_gagnes' => $estCorrecte ? 1000 : 0,
-                'bonnes_reponses_niveau' => $partieVerrouillee->bonnes_reponses_niveau,
+
+                'points_gagnes' => $estCorrecte
+                    ? ReglesJeu::POINTS_PAR_BONNE_REPONSE
+                    : 0,
+
+                'bonnes_reponses_niveau' =>
+                    $partieVerrouillee->bonnes_reponses_niveau,
+
                 'erreurs_niveau' => $partieVerrouillee->erreurs_niveau,
-                'vies_restantes' => max(0, $limiteErreurs - (int)$partieVerrouillee->erreurs_niveau),
+                'vies_restantes' => $viesRestantes,
                 'score_total' => $partieVerrouillee->score_total,
-                'score_global' => $scoreGlobal,
-                'niveau_termine' => $niveauTermine,
-                'niveau_reussi' => $niveauReussi,
-                'mention' => $mention,
-                'score_niveau' => $scoreNiveau,
-                'meilleur_score_niveau' => $meilleurScoreNiveau,
                 'statut_partie' => $partieVerrouillee->statut,
                 'est_rejeu' => (bool)$partieVerrouillee->est_rejeu,
+
+                ...$resultatNiveau,
             ]);
         }, 5);
-    }
-
-    private function limiteErreurs(int $niveauActuel): int
-    {
-        return $niveauActuel === 6 ? 6 : 3;
     }
 }
