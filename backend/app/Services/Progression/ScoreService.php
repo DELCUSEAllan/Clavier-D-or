@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services;
+namespace App\Services\Progression;
 
 use App\Models\Utilisateur;
 

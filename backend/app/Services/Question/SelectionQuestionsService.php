@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services;
+namespace App\Services\Question;
 
 use App\Models\Question;
 use App\Models\Theme;

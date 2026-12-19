@@ -3,7 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Utilisateur;
-use App\Services\BilanPdfService;
+use App\Services\Statistiques\BilanPdfService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;

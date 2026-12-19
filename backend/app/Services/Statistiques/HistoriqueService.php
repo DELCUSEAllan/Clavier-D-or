@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services;
+namespace App\Services\Statistiques;
 
 use App\Models\Partie;
 use App\Models\Theme;

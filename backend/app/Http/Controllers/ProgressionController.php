@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\ProgressionService;
+use App\Services\Progression\ProgressionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 

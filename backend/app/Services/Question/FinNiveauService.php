@@ -6,7 +6,7 @@ use App\Models\Partie;
 use App\Models\Theme;
 use App\Models\Utilisateur;
 use App\Regles\ReglesJeu;
-use App\Services\ScoreService;
+use App\Services\Progression\ScoreService;
 
 class FinNiveauService
 {

@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\HistoriqueService;
+use App\Services\Statistiques\HistoriqueService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 

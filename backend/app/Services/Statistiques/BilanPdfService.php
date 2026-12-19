@@ -1,8 +1,9 @@
 <?php
 
-namespace App\Services;
+namespace App\Services\Statistiques;
 
 use App\Models\Utilisateur;
+use App\Services\Progression\ProgressionService;
 use Illuminate\Support\Collection;
 
 class BilanPdfService

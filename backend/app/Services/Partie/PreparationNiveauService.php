@@ -7,7 +7,7 @@ use App\Models\Question;
 use App\Models\QuestionPosee;
 use App\Models\Theme;
 use App\Regles\ReglesJeu;
-use App\Services\SelectionQuestionsService;
+use App\Services\Question\SelectionQuestionsService;
 use Illuminate\Support\Collection;
 use RuntimeException;
 
