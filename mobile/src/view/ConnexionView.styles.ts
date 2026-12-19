@@ -5,7 +5,8 @@ export const couleurs = {
     texte: '#F4F2ED',
     secondaire: '#A8ADB7',
     or: '#E8B84A',
-    gris: '#1C1D22'
+    gris: '#1C1D22',
+    erreur: '#FF7588',
 };
 
 const tailles = {
@@ -114,5 +115,12 @@ export const styles = StyleSheet.create({
     saisieSansCadre: {
         borderWidth: 0,
         borderRadius: 0,
+    },
+    messageErreur: {
+        color: couleurs.erreur,
+        fontSize: 14,
+        fontWeight: '500',
+        marginTop: 12,
+        lineHeight: 20,
     },
 });

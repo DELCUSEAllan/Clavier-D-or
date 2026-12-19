@@ -1,6 +1,6 @@
 import type {DemandeConnexion, ReponseConnexion,} from '@/models/authentification';
-import type { RequeteAuthentifiee } from '@/services/apiService';
-import { obtenirAdresseApi } from '@/config/api';
+import type {RequeteAuthentifiee} from '@/services/apiService';
+import {obtenirAdresseApi} from '@/config/api';
 
 
 export async function connecter(
@@ -25,7 +25,10 @@ export async function connecter(
 
     if (!reponse.ok) {
         if (reponse.status === 401 || reponse.status === 422) {
-            throw new Error('Vérifie ton adresse e-mail et ton mot de passe.');
+            throw new Error(
+                'Adresse e-mail ou mot de passe incorrect. ' +
+                'Si tu ne possèdes pas encore de compte, inscris-toi.'
+            );
         }
 
         if (reponse.status === 429) {
@@ -88,7 +91,7 @@ export async function inscrire(demande: DemandeInscription): Promise<void> {
     let reponse: Response;
 
     try {
-        reponse = reponse = await fetch(`${apiUrl}/inscription`, {
+        reponse = await fetch(`${apiUrl}/inscription`, {
             method: 'POST',
             headers: {
                 Accept: 'application/json',

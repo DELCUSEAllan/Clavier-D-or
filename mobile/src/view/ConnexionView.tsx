@@ -1,32 +1,41 @@
 import {Text, TextInput, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
-import { couleurs, styles } from './ConnexionView.styles';
-import BoutonPrincipal from '@/components/BoutonPrincipal';
-import { useConnexionController } from '@/controller/useConnexionController';
-import LogoClavierOr from '@/components/LogoClavierOr';
-import { Link } from 'expo-router';
+import {Link} from 'expo-router';
 
+import BoutonPrincipal from '@/components/BoutonPrincipal';
+import LogoClavierOr from '@/components/LogoClavierOr';
+import {useConnexionController} from '@/controller/useConnexionController';
+
+import {couleurs, styles} from './ConnexionView.styles';
 
 export default function ConnexionView() {
     const {
         email,
-        setEmail,
         motDePasse,
-        setMotDePasse,
-        message,
+        messageErreur,
         enCours,
         formulaireComplet,
+        modifierAdresseEmail,
+        modifierMotDePasse,
         gererConnexion,
     } = useConnexionController();
 
     return (
         <SafeAreaView style={styles.ecran}>
             <LogoClavierOr />
-            <Text style={styles.titre}>Content de te revoir</Text>
+
+            <Text style={styles.titre}>
+                Content de te revoir
+            </Text>
+
             <Text style={styles.sousTitre}>
                 Connecte-toi pour reprendre ta progression.
             </Text>
-            <Text style={styles.libelle}>Adresse e-mail</Text>
+
+            <Text style={styles.libelle}>
+                Adresse e-mail
+            </Text>
+
             <TextInput
                 style={styles.champ}
                 accessibilityLabel="Adresse e-mail"
@@ -34,10 +43,17 @@ export default function ConnexionView() {
                 placeholderTextColor={couleurs.secondaire}
                 keyboardType="email-address"
                 autoCapitalize="none"
+                autoCorrect={false}
+                autoComplete="email"
+                editable={!enCours}
                 value={email}
-                onChangeText={setEmail}
+                onChangeText={modifierAdresseEmail}
             />
-            <Text style={styles.libelle}>Mot de passe</Text>
+
+            <Text style={styles.libelle}>
+                Mot de passe
+            </Text>
+
             <TextInput
                 style={styles.champ}
                 accessibilityLabel="Mot de passe"
@@ -47,26 +63,50 @@ export default function ConnexionView() {
                 autoCorrect={false}
                 autoComplete="current-password"
                 secureTextEntry
+                editable={!enCours}
                 value={motDePasse}
-                onChangeText={setMotDePasse}
+                onChangeText={modifierMotDePasse}
+                onSubmitEditing={gererConnexion}
             />
-            <Link href="/mot-de-passe-oublie" style={styles.lienOublie}>
+
+            {messageErreur !== '' && (
+                <Text
+                    accessibilityRole="alert"
+                    accessibilityLiveRegion="polite"
+                    style={styles.messageErreur}
+                >
+                    {messageErreur}
+                </Text>
+            )}
+
+            <Link
+                href="/mot-de-passe-oublie"
+                style={styles.lienOublie}
+            >
                 Mot de passe oublié ?
             </Link>
+
             <View style={styles.actions}>
                 <BoutonPrincipal
-                    libelle={enCours ? 'Connexion en cours…' : 'Se connecter'}
+                    libelle={
+                        enCours
+                            ? 'Connexion en cours…'
+                            : 'Se connecter'
+                    }
                     desactive={!formulaireComplet || enCours}
                     onPress={gererConnexion}
                 />
-                {message !== '' && (
-                    <Text style={styles.sousTitre}>{message}</Text>
-                )}
             </View>
-            <View style={styles.piedInscription}>
-                <Text style={styles.textePiedInscription}>Pas encore de compte ?</Text>
 
-                <Link href="/inscription" style={styles.lienInscription}>
+            <View style={styles.piedInscription}>
+                <Text style={styles.textePiedInscription}>
+                    Pas encore de compte ?
+                </Text>
+
+                <Link
+                    href="/inscription"
+                    style={styles.lienInscription}
+                >
                     Créer un compte
                 </Link>
             </View>

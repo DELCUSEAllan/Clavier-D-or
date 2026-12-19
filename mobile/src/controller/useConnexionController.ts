@@ -1,16 +1,29 @@
-import { useState } from 'react';
-import { connecter } from '@/services/authentificationService';
-import { useSession } from '@/context/SessionContext';
-import { router } from 'expo-router';
+import {useState} from 'react';
+import {router} from 'expo-router';
+
+import {connecter} from '@/services/authentificationService';
+import {useSession} from '@/context/SessionContext';
 
 export function useConnexionController() {
     const [email, setEmail] = useState('');
     const [motDePasse, setMotDePasse] = useState('');
-    const [message, setMessage] = useState('');
+    const [messageErreur, setMessageErreur] = useState('');
     const [enCours, setEnCours] = useState(false);
-    const { ouvrirSession } = useSession();
 
-    const formulaireComplet = email.trim() !== '' && motDePasse !== '';
+    const {ouvrirSession} = useSession();
+
+    const formulaireComplet =
+        email.trim() !== '' && motDePasse !== '';
+
+    function modifierAdresseEmail(valeur: string) {
+        setEmail(valeur);
+        setMessageErreur('');
+    }
+
+    function modifierMotDePasse(valeur: string) {
+        setMotDePasse(valeur);
+        setMessageErreur('');
+    }
 
     async function gererConnexion() {
         if (!formulaireComplet || enCours) {
@@ -18,7 +31,7 @@ export function useConnexionController() {
         }
 
         setEnCours(true);
-        router.replace('/');
+        setMessageErreur('');
 
         try {
             const resultat = await connecter({
@@ -32,9 +45,9 @@ export function useConnexionController() {
             });
 
             setMotDePasse('');
-            setMessage(`Connexion réussie. Bienvenue, ${resultat.utilisateur.pseudo} !`);
+            router.replace('/');
         } catch (erreur) {
-            setMessage(
+            setMessageErreur(
                 erreur instanceof Error
                     ? erreur.message
                     : 'Une erreur est survenue pendant la connexion.',
@@ -46,12 +59,12 @@ export function useConnexionController() {
 
     return {
         email,
-        setEmail,
         motDePasse,
-        setMotDePasse,
-        message,
+        messageErreur,
         formulaireComplet,
-        gererConnexion,
         enCours,
+        modifierAdresseEmail,
+        modifierMotDePasse,
+        gererConnexion,
     };
 }
