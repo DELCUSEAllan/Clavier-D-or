@@ -5,61 +5,51 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ModifierUtilisateurRequest;
 use App\Models\Utilisateur;
+use App\Services\Admin\UtilisateurAdminService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class UtilisateurController extends Controller
 {
-    public function afficher(): JsonResponse
-    {
-        $utilisateurs = Utilisateur::query()
-            ->select([
-                'id',
-                'pseudo',
-                'email',
-                'email_verifie_le',
-                'meilleur_score',
-                'est_admin',
-                'created_at',
-            ])
-            ->withCount('parties')
-            ->orderBy('pseudo')
-            ->paginate(20);
-
-        return response()->json($utilisateurs);
+    public function __construct(
+        private readonly UtilisateurAdminService $utilisateurAdminService
+    ) {
     }
 
-    public function modifier(ModifierUtilisateurRequest $request, Utilisateur $utilisateur): JsonResponse
+    public function recupererListeUtilisateurs(): JsonResponse
     {
-        $utilisateur->update($request->validated());
+        return response()->json(
+            $this->utilisateurAdminService
+                ->recupererUtilisateursAvecNombreDeParties()
+        );
+    }
 
-        $utilisateur->refresh();
-        $utilisateur->loadCount('parties');
+    public function modifierUtilisateur(
+        ModifierUtilisateurRequest $request,
+        Utilisateur $utilisateur
+    ): JsonResponse
+    {
+        $utilisateurModifie = $this->utilisateurAdminService
+            ->modifierInformationsUtilisateur(
+                $utilisateur,
+                $request->validated()
+            );
 
         return response()->json([
             'message' => 'Utilisateur modifié.',
-            'utilisateur' => $utilisateur,
+            'utilisateur' => $utilisateurModifie,
         ]);
     }
 
-    public function supprimer(Request $request, Utilisateur $utilisateur): JsonResponse
+    public function supprimerUtilisateur(
+        Request $request,
+        Utilisateur $utilisateur
+    ): JsonResponse
     {
         $supprimeSonCompte = $request->user()->is($utilisateur);
 
-        DB::transaction(function () use ($utilisateur): void {
-            $utilisateur->tokens()->delete();
-
-            DB::table('sessions')
-                ->where('user_id', $utilisateur->id)
-                ->delete();
-
-            DB::table('password_reset_tokens')
-                ->where('email', $utilisateur->email)
-                ->delete();
-
-            $utilisateur->delete();
-        });
+        $this->utilisateurAdminService
+            ->supprimerCompteUtilisateur($utilisateur);
 
         if ($supprimeSonCompte && $request->hasSession()) {
             $request->session()->invalidate();
@@ -71,4 +61,3 @@ class UtilisateurController extends Controller
         ]);
     }
 }
-

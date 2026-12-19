@@ -144,46 +144,56 @@ Route::middleware([
 
     Route::get('/utilisateurs', [
         UtilisateurController::class,
-        'afficher',
+        'recupererListeUtilisateurs',
+    ]);
+
+    Route::patch('/utilisateurs/{utilisateur}', [
+        UtilisateurController::class,
+        'modifierUtilisateur',
+    ]);
+
+    Route::delete('/utilisateurs/{utilisateur}', [
+        UtilisateurController::class,
+        'supprimerUtilisateur',
     ]);
 
     Route::get('/questions', [
         AdminQuestionController::class,
-        'afficher',
+        'recupererListeQuestions',
     ]);
 
     Route::post('/questions', [
         AdminQuestionController::class,
-        'creer',
+        'creerQuestion',
     ]);
 
     Route::put('/questions/{question}', [
         AdminQuestionController::class,
-        'modifier',
+        'modifierQuestion',
     ]);
 
     Route::delete('/questions/{question}', [
         AdminQuestionController::class,
-        'supprimer',
+        'supprimerQuestion',
     ]);
 
     Route::get('/themes', [
         ThemeController::class,
-        'afficher',
+        'recupererListeThemes',
     ]);
 
     Route::post('/themes', [
         ThemeController::class,
-        'creer',
+        'creerTheme',
     ]);
 
     Route::patch('/themes/{theme}', [
         ThemeController::class,
-        'modifier',
+        'modifierTheme',
     ]);
 
     Route::delete('/themes/{theme}', [
         ThemeController::class,
-        'supprimer',
+        'supprimerTheme',
     ]);
 });
