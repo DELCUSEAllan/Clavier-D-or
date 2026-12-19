@@ -2,60 +2,30 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Partie\DemarrerPartieRequest;
 use App\Models\Partie;
 use App\Models\Theme;
 use App\Models\Utilisateur;
-use App\Services\SelectionQuestionsService;
-use App\Models\QuestionPosee;
+use App\Regles\ReglesJeu;
+use App\Services\Partie\PreparationNiveauService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use RuntimeException;
 
 class PartieController extends Controller
 {
     public function __construct(
-        private readonly SelectionQuestionsService $selectionQuestionsService
+        private readonly PreparationNiveauService $preparationNiveauService
     ) {
     }
 
-    public function demarrer(Request $request): JsonResponse
+    public function demarrer(
+        DemarrerPartieRequest $request
+    ): JsonResponse
     {
-        $donnees = $request->validate([
-            'role' => [
-                'required',
-                'string',
-                'in:front,back,mobile',
-            ],
-            'numero_niveau' => [
-                'sometimes',
-                'required_if:est_rejeu,true,1',
-                'integer',
-                'between:1,6',
-            ],
-            'est_rejeu' => [
-                'sometimes',
-                'boolean',
-            ],
-            'partie_a_abandonner' => [
-                'nullable',
-                'integer',
-                'min:1',
-            ],
-            'niveau_a_abandonner' => [
-                'required_with:partie_a_abandonner',
-                'integer',
-                'between:1,6',
-            ],
-        ]);
+        $donnees = $request->validated();
 
         $estRejeu = $request->boolean('est_rejeu');
-
-        if ($estRejeu && !isset($donnees['numero_niveau'])) {
-            return response()->json([
-                'message' => 'Le niveau à rejouer est obligatoire.',
-            ], 422);
-        }
 
         return DB::transaction(function () use (
             $request,
@@ -148,8 +118,11 @@ class PartieController extends Controller
                 ], 403);
             }
 
-            $estBoss = $numeroNiveau === 6;
-            $scoreMaximal = $estBoss ? 20000 : 7000;
+            $estBoss = ReglesJeu::estNiveauBoss($numeroNiveau);
+
+            $scoreMaximal = ReglesJeu::calculerScoreMaximalDuNiveau(
+                $numeroNiveau
+            );
 
             if ($progression->meilleur_score >= $scoreMaximal) {
                 return response()->json([
@@ -158,15 +131,13 @@ class PartieController extends Controller
                 ], 403);
             }
 
-            $questions = $this
-                ->selectionQuestionsService
-                ->selectionner($theme, $estBoss);
+            $questions = $this->preparationNiveauService
+                ->selectionnerQuestionsPourLeNiveau($theme);
 
-            $nombreQuestionsAttendu = $this
-                ->selectionQuestionsService
-                ->nombreAttendu($estBoss);
-
-            if ($questions->count() !== $nombreQuestionsAttendu) {
+            if (!$this->preparationNiveauService->possedeSuffisammentDeQuestions(
+                $questions,
+                $numeroNiveau
+            )) {
                 return response()->json([
                     'message' =>
                         'Il n’y a pas assez de questions pour démarrer le niveau.',
@@ -190,33 +161,19 @@ class PartieController extends Controller
                     'niveau_actuel' => $numeroNiveau,
                     'erreurs_niveau' => 0,
                     'bonnes_reponses_niveau' => 0,
-                    'jokers_restants' => $estBoss ? 3 : 1,
+                    'jokers_restants' => ReglesJeu::determinerNombreJokersDuNiveau(
+                        $numeroNiveau
+                    ),
                     'score_total' => 0,
                     'questions_correctes_total' => 0,
                     'statut' => 'en_cours',
                 ]);
 
-            $questionsPosees = $partie
-                ->questionsPosees()
-                ->createMany(
+            $nombreQuestions = $this->preparationNiveauService
+                ->enregistrerQuestionsDuNiveau(
+                    $partie,
                     $questions
-                        ->values()
-                        ->map(
-                            fn($question, int $index): array => [
-                                'question_id' => $question->id,
-                                'ordre' => $index + 1,
-                                'contenu_fige' =>
-                                    QuestionPosee::figer($question),
-                            ]
-                        )
-                        ->all()
                 );
-
-            if ($questionsPosees->count() !== $nombreQuestionsAttendu) {
-                throw new RuntimeException(
-                    'La création des questions de la partie a échoué.'
-                );
-            }
 
             return response()->json([
                 'message' => $estRejeu
@@ -224,7 +181,7 @@ class PartieController extends Controller
                     : 'Partie démarrée.',
                 'partie' => $partie,
                 'theme' => $theme->nom,
-                'nombre_questions' => $questionsPosees->count(),
+                'nombre_questions' => $nombreQuestions,
                 'est_boss' => $estBoss,
             ], 201);
 
@@ -261,7 +218,7 @@ class PartieController extends Controller
 
             $numeroNiveauSuivant = $partieVerrouillee->niveau_actuel + 1;
 
-            if ($numeroNiveauSuivant > 6) {
+            if ($numeroNiveauSuivant > ReglesJeu::NOMBRE_NIVEAUX) {
                 return response()->json([
                     'message' => 'Il n’y a plus de niveau suivant.',
                 ], 422);
@@ -292,52 +249,34 @@ class PartieController extends Controller
                 ], 403);
             }
 
-            $estBoss = $numeroNiveauSuivant === 6;
+            $estBoss = ReglesJeu::estNiveauBoss($numeroNiveauSuivant);
 
-            $questions = $this
-                ->selectionQuestionsService
-                ->selectionner($theme, $estBoss);
+            $questions = $this->preparationNiveauService
+                ->selectionnerQuestionsPourLeNiveau($theme);
 
-            $nombreQuestionsAttendu = $this
-                ->selectionQuestionsService
-                ->nombreAttendu($estBoss);
-
-            if ($questions->count() !== $nombreQuestionsAttendu) {
+            if (!$this->preparationNiveauService->possedeSuffisammentDeQuestions(
+                $questions,
+                $numeroNiveauSuivant
+            )) {
                 return response()->json([
-                    'message' => 'Il n’y a pas assez de questions pour ce niveau.',
+                    'message' =>
+                        'Il n’y a pas assez de questions pour ce niveau.',
                 ], 422);
             }
 
-            $dernierOrdre = $partieVerrouillee
-                ->questionsPosees()
-                ->max('ordre') ?? 0;
-
-            $questionsPosees = $partieVerrouillee
-                ->questionsPosees()
-                ->createMany(
+            $nombreQuestions = $this->preparationNiveauService
+                ->enregistrerQuestionsDuNiveau(
+                    $partieVerrouillee,
                     $questions
-                        ->values()
-                        ->map(
-                            fn($question, int $index): array => [
-                                'question_id' => $question->id,
-                                'ordre' => $dernierOrdre + $index + 1,
-                                'contenu_fige' => QuestionPosee::figer($question),
-                            ]
-                        )
-                        ->all()
                 );
-
-            if ($questionsPosees->count() !== $nombreQuestionsAttendu) {
-                throw new RuntimeException(
-                    'La création des questions du niveau a échoué.'
-                );
-            }
 
             $partieVerrouillee->update([
                 'niveau_actuel' => $numeroNiveauSuivant,
                 'erreurs_niveau' => 0,
                 'bonnes_reponses_niveau' => 0,
-                'jokers_restants' => $estBoss ? 3 : 1,
+                'jokers_restants' => ReglesJeu::determinerNombreJokersDuNiveau(
+                    $numeroNiveauSuivant
+                ),
                 'statut' => 'en_cours',
                 'date_fin' => null,
             ]);
@@ -346,7 +285,7 @@ class PartieController extends Controller
                 'message' => 'Niveau suivant démarré.',
                 'partie' => $partieVerrouillee,
                 'theme' => $theme->nom,
-                'nombre_questions' => $questionsPosees->count(),
+                'nombre_questions' => $nombreQuestions,
                 'est_boss' => $estBoss,
             ]);
         }, 5);

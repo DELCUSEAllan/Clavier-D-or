@@ -8,39 +8,66 @@ use Illuminate\Support\Collection;
 
 class SelectionQuestionsService
 {
-    public function selectionner(Theme $theme, bool $estBoss): Collection
+    private const REPARTITION_NIVEAU_CLASSIQUE = [
+        'Facile' => 2,
+        'Moyenne' => 2,
+        'Difficile' => 2,
+        'Extreme' => 1,
+    ];
+
+    private const REPARTITION_NIVEAU_BOSS = [
+        'Facile' => 5,
+        'Moyenne' => 5,
+        'Difficile' => 5,
+        'Extreme' => 5,
+    ];
+
+    public function selectionnerQuestionsDuNiveau(
+        Theme $theme,
+        bool $estBoss
+    ): Collection
     {
-        $repartition = $estBoss
-            ? [
-                'Facile' => 5,
-                'Moyenne' => 5,
-                'Difficile' => 5,
-                'Extreme' => 5,
-            ]
-            : [
-                'Facile' => 2,
-                'Moyenne' => 2,
-                'Difficile' => 2,
-                'Extreme' => 1,
-            ];
+        $repartition = $this->determinerRepartitionDesQuestions(
+            $estBoss
+        );
 
         $questions = collect();
 
-        foreach ($repartition as $difficulte => $nombre) {
-            $selection = Question::where('theme_id', $theme->id)
-                ->where('difficulte', $difficulte)
-                ->inRandomOrder()
-                ->limit($nombre)
-                ->get();
+        foreach ($repartition as $difficulte => $nombreQuestions) {
+            $questionsSelectionnees = $this->selectionnerQuestionsParDifficulte(
+                $theme,
+                $difficulte,
+                $nombreQuestions
+            );
 
-            $questions = $questions->concat($selection);
+            $questions = $questions->concat(
+                $questionsSelectionnees
+            );
         }
 
         return $questions;
     }
 
-    public function nombreAttendu(bool $estBoss): int
+    private function determinerRepartitionDesQuestions(
+        bool $estBoss
+    ): array
     {
-        return $estBoss ? 20 : 7;
+        return $estBoss
+            ? self::REPARTITION_NIVEAU_BOSS
+            : self::REPARTITION_NIVEAU_CLASSIQUE;
+    }
+
+    private function selectionnerQuestionsParDifficulte(
+        Theme $theme,
+        string $difficulte,
+        int $nombreQuestions
+    ): Collection
+    {
+        return Question::query()
+            ->where('theme_id', $theme->id)
+            ->where('difficulte', $difficulte)
+            ->inRandomOrder()
+            ->limit($nombreQuestions)
+            ->get();
     }
 }
