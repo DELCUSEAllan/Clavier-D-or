@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Exceptions\QuestionException;
 use App\Http\Requests\Question\ReponseQuestionRequest;
 use App\Models\Partie;
 use App\Services\Question\CorrectionReponseService;
@@ -23,24 +22,13 @@ class QuestionController extends Controller
         Partie $partie
     ): JsonResponse
     {
-        if ($partie->utilisateur_id !== $request->user()->id) {
-            throw new QuestionException(
-                'Vous ne pouvez pas accéder à cette partie.',
-                403
+        $questionSuivante = $this->questionService
+            ->recupererQuestionSuivanteDeLaPartie(
+                $partie,
+                $request->user()->id
             );
-        }
 
-        if ($partie->statut !== 'en_cours') {
-            throw new QuestionException(
-                'Cette partie n’est plus en cours.',
-                422
-            );
-        }
-
-        return response()->json(
-            $this->questionService
-                ->recupererQuestionSuivanteDeLaPartie($partie)
-        );
+        return response()->json($questionSuivante);
     }
 
     public function soumettreReponseDuJoueur(

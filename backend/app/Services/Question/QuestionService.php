@@ -18,19 +18,18 @@ class QuestionService
     }
 
     public function recupererQuestionSuivanteDeLaPartie(
-        Partie $partie
+        Partie $partie,
+        int    $utilisateurId
     ): array
     {
+        $this->verifierAutorisationAccesAuxQuestions(
+            $partie,
+            $utilisateurId
+        );
+
         $questionPosee = $this->recupererPremiereQuestionSansReponse(
             $partie
         );
-
-        if (!$questionPosee) {
-            return [
-                'message' => 'Toutes les questions de cette tentative ont été répondues.',
-                'terminee' => true,
-            ];
-        }
 
         return [
             'theme' => $this->recupererNomThemeDuNiveau(
@@ -62,6 +61,26 @@ class QuestionService
                 $questionPosee
             ),
         ];
+    }
+
+    private function verifierAutorisationAccesAuxQuestions(
+        Partie $partie,
+        int    $utilisateurId
+    ): void
+    {
+        if ($partie->utilisateur_id !== $utilisateurId) {
+            throw new QuestionException(
+                'Vous ne pouvez pas accéder à cette partie.',
+                403
+            );
+        }
+
+        if ($partie->statut !== 'en_cours') {
+            throw new QuestionException(
+                'Cette partie n’est plus en cours.',
+                422
+            );
+        }
     }
 
     private function recupererPremiereQuestionSansReponse(
