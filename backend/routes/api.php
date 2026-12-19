@@ -47,11 +47,11 @@ Route::post('/deconnexion', [
 
 Route::post('/parties/demarrer', [
     PartieController::class,
-    'demarrer',])
-    ->middleware([
-        'auth:sanctum',
-        'abilities:access',
-    ]);
+    'demarrerNouvellePartie',
+])->middleware([
+    'auth:sanctum',
+    'abilities:access',
+]);
 
 Route::get('/parties/{partie}/question-suivante', [
     QuestionController::class,
@@ -77,22 +77,21 @@ Route::post('/parties/{partie}/repondre', [
     'abilities:access',
 ]);
 
-Route::post(
-    '/parties/{partie}/continuer',
-    [PartieController::class, 'continuer']
-)->middleware([
+Route::post('/parties/{partie}/continuer', [
+    PartieController::class,
+    'continuerVersNiveauSuivant',
+])->middleware([
     'auth:sanctum',
     'abilities:access',
 ]);
 
-Route::patch(
-    '/parties/{partie}/abandonner',
-    [PartieController::class, 'abandonner']
-)->middleware([
+Route::patch('/parties/{partie}/abandonner', [
+    PartieController::class,
+    'abandonnerPartie',
+])->middleware([
     'auth:sanctum',
     'abilities:access',
 ]);
-
 Route::post('/parties/{partie}/joker', [
     JokerController::class,
     'utiliserJokerPourQuestionActuelle',
@@ -103,7 +102,7 @@ Route::post('/parties/{partie}/joker', [
 
 Route::get('/parties/actuelle', [
     PartieController::class,
-    'actuelle',
+    'recupererPartieActuelle',
 ])->middleware([
     'auth:sanctum',
     'abilities:access',
