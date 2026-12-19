@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useRef, useState} from 'react';
 import {Pressable, ScrollView, Text, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {router, useLocalSearchParams} from 'expo-router';
@@ -6,7 +6,8 @@ import {router, useLocalSearchParams} from 'expo-router';
 import BoutonPrincipal from '@/components/BoutonPrincipal';
 import {useSession} from '@/context/SessionContext';
 
-import {demarrerPartie, type RoleJoueur,} from '@/services/partieService';
+import ConfirmationRejeu from '@/components/ConfirmationRejeu';
+import {demarrerPartie, type PartieActuelle, recupererPartieActuelle, type RoleJoueur} from '@/services/partieService';
 
 import {couleurs, styles} from './ChoixRoleView.styles';
 
@@ -53,13 +54,18 @@ const roles: Role[] = [
 export default function ChoixRoleView() {
     const {requeteAuthentifiee} = useSession();
 
-    const {niveau} = useLocalSearchParams<{
+    const {niveau, mode} = useLocalSearchParams<{
         niveau?: string;
+        mode?: string;
     }>();
 
     const [roleChoisi, setRoleChoisi] = useState<Role>(roles[0]);
     const [enCours, setEnCours] = useState(false);
     const [erreur, setErreur] = useState('');
+
+    const [partieAConfirmer, setPartieAConfirmer] = useState<PartieActuelle | null>(null);
+    const lancementEnCours = useRef(false);
+    const estRejeu = mode === 'rejeu';
 
     function retourner() {
         if (enCours) return;
@@ -71,8 +77,12 @@ export default function ChoixRoleView() {
         }
     }
 
-    async function commencerPartie() {
-        if (!requeteAuthentifiee || enCours) return;
+    async function commencerPartie(confirmation?: PartieActuelle) {
+        if (!requeteAuthentifiee || lancementEnCours.current) return;
+        if (estRejeu && !niveau) {
+            setErreur('Ce niveau est invalide.');
+            return;
+        }
 
         const numeroNiveau =
             niveau === undefined ? undefined : Number(niveau);
@@ -89,14 +99,42 @@ export default function ChoixRoleView() {
             return;
         }
 
+        lancementEnCours.current = true;
+        setPartieAConfirmer(null);
         setEnCours(true);
         setErreur('');
 
         try {
+            if (estRejeu && !confirmation) {
+                const partieActuelle = await recupererPartieActuelle(
+                    requeteAuthentifiee
+                );
+
+                if (partieActuelle?.action_attendue === 'reprendre') {
+                    const estNiveauActuel =
+                        partieActuelle.partie.niveau_actuel === numeroNiveau;
+
+                    if (estNiveauActuel) {
+                        router.replace({
+                            pathname: '/partie/[id]',
+                            params: {
+                                id: String(partieActuelle.partie.id),
+                            },
+                        });
+
+                        return;
+                    }
+
+                    setPartieAConfirmer(partieActuelle);
+                    return;
+                }
+            }
+
             const resultat = await demarrerPartie(
                 requeteAuthentifiee,
                 roleChoisi.id,
                 numeroNiveau,
+                estRejeu ? {partieConfirmee: confirmation ?? null} : undefined,
             );
 
             if (resultat.type === 'existante') {
@@ -117,6 +155,7 @@ export default function ChoixRoleView() {
                     : 'Impossible de démarrer la partie.',
             );
         } finally {
+            lancementEnCours.current = false;
             setEnCours(false);
         }
     }
@@ -141,7 +180,7 @@ export default function ChoixRoleView() {
                 </Pressable>
 
                 <Text accessibilityRole="header" style={styles.titre}>
-                    Choisis ton rôle
+                    {estRejeu ? `Rejouer le niveau ${niveau}` : 'Choisis ton rôle'}
                 </Text>
 
                 <Text style={styles.sousTitre}>
@@ -219,7 +258,7 @@ export default function ChoixRoleView() {
                             : `Commencer avec ${roleChoisi.nom}`
                     }
                     desactive={enCours || !requeteAuthentifiee}
-                    onPress={commencerPartie}
+                    onPress={() => void commencerPartie()}
                 />
 
                 <Text style={styles.avertissement}>
@@ -235,6 +274,14 @@ export default function ChoixRoleView() {
                     </Text>
                 )}
             </ScrollView>
+            {partieAConfirmer && (
+                <ConfirmationRejeu
+                    active={partieAConfirmer}
+                    niveauCible={Number(niveau)}
+                    onAnnuler={() => setPartieAConfirmer(null)}
+                    onConfirmer={() => void commencerPartie(partieAConfirmer)}
+                />
+            )}
         </SafeAreaView>
     );
 }

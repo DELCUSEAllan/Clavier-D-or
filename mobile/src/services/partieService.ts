@@ -88,6 +88,7 @@ export async function demarrerPartie(
     requete: RequeteAuthentifiee,
     role: RoleJoueur = 'mobile',
     numeroNiveau?: number,
+    rejeu?: { partieConfirmee: PartieActuelle | null },
 ): Promise<ResultatDemarrage> {
     const reponse = await requete('/parties/demarrer', {
         method: 'POST',
@@ -97,6 +98,9 @@ export async function demarrerPartie(
         body: JSON.stringify({
             role,
             numero_niveau: numeroNiveau,
+            est_rejeu: rejeu ? true : undefined,
+            partie_a_abandonner: rejeu?.partieConfirmee?.partie.id,
+            niveau_a_abandonner: rejeu?.partieConfirmee?.partie.niveau_actuel,
         }),
     });
 
@@ -105,6 +109,10 @@ export async function demarrerPartie(
 
     if (reponse.status === 201 && typeof partieId === 'number') {
         return {type: 'demarree', partieId};
+    }
+
+    if (rejeu && reponse.status === 409) {
+        throw new Error(donnees?.message || 'Ta partie a changé. Vérifie ta progression.');
     }
 
     const action = donnees?.action_attendue;

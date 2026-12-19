@@ -5,7 +5,7 @@ import {useSession} from '@/context/SessionContext';
 
 import {type Niveau, type Progression, recupererProgression,} from '@/services/progressionService';
 
-import { recupererPartieActuelle } from '@/services/partieService';
+import {recupererPartieActuelle} from '@/services/partieService';
 
 export function useProgression() {
     const { requeteAuthentifiee } = useSession();
@@ -13,6 +13,7 @@ export function useProgression() {
     const [donnees, setDonnees] = useState<Progression | null>(null);
     const [niveauActif, setNiveauActif] = useState<number | null>(null);
     const [chargement, setChargement] = useState(true);
+    const [partieAReprendre, setPartieAReprendre] = useState<number | null>(null);
     const niveauEnCours: number | null = null;
     const [erreur, setErreur] = useState('');
     const requeteActuelle = useRef(0);
@@ -42,6 +43,7 @@ export function useProgression() {
             if (requete !== requeteActuelle.current) return;
 
             setDonnees(progression);
+            setPartieAReprendre(partie?.action_attendue === 'reprendre' ? partie.partie.id : null);
 
             setNiveauActif(
                 partie?.action_attendue === 'reprendre'
@@ -87,10 +89,19 @@ export function useProgression() {
             return;
         }
 
+        if (niveau.numero_niveau === niveauActif && partieAReprendre !== null) {
+            router.push({
+                pathname: '/partie/[id]',
+                params: {id: String(partieAReprendre)},
+            });
+            return;
+        }
+
         router.push({
             pathname: '/choix-role',
             params: {
                 niveau: String(niveau.numero_niveau),
+                mode: 'rejeu',
             },
         });
     }
