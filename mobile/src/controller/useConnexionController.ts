@@ -1,5 +1,4 @@
 import {useState} from 'react';
-import {router} from 'expo-router';
 
 import {connecter} from '@/services/authentificationService';
 import {useSession} from '@/context/SessionContext';
@@ -45,7 +44,6 @@ export function useConnexionController() {
             });
 
             setMotDePasse('');
-            router.replace('/');
         } catch (erreur) {
             setMessageErreur(
                 erreur instanceof Error
