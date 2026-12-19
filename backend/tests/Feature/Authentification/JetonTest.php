@@ -1,6 +1,6 @@
 <?php
 
-namespace Authentification;
+namespace Tests\Feature\Authentification;
 
 use App\Models\Utilisateur;
 use App\Services\Authentification\JetonService;

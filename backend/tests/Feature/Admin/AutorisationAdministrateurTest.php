@@ -1,6 +1,6 @@
 <?php
 
-namespace Admin;
+namespace Tests\Feature\Admin;
 
 use App\Models\Utilisateur;
 use Illuminate\Foundation\Testing\RefreshDatabase;

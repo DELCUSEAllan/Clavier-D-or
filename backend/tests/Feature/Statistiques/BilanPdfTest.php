@@ -1,6 +1,6 @@
 <?php
 
-namespace Statistiques;
+namespace Tests\Feature\Statistiques;
 
 use App\Models\Utilisateur;
 use App\Services\Statistiques\BilanPdfService;

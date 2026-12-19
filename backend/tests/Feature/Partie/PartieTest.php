@@ -1,6 +1,6 @@
 <?php
 
-namespace Partie;
+namespace Tests\Feature\Partie;
 
 use App\Models\Partie;
 use App\Models\Question;
