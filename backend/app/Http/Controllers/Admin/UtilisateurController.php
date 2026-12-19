@@ -8,6 +8,7 @@ use App\Models\Utilisateur;
 use App\Services\Admin\UtilisateurAdminService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use App\Exceptions\UtilisateurException;
 
 class UtilisateurController extends Controller
 {
@@ -27,37 +28,44 @@ class UtilisateurController extends Controller
     public function modifierUtilisateur(
         ModifierUtilisateurRequest $request,
         Utilisateur $utilisateur
-    ): JsonResponse
-    {
-        $utilisateurModifie = $this->utilisateurAdminService
-            ->modifierInformationsUtilisateur(
-                $utilisateur,
-                $request->validated()
-            );
+    ): JsonResponse {
+        try {
+            $utilisateurModifie = $this->utilisateurAdminService
+                ->modifierInformationsUtilisateur(
+                    $request->user(),
+                    $utilisateur,
+                    $request->validated()
+                );
 
-        return response()->json([
-            'message' => 'Utilisateur modifié.',
-            'utilisateur' => $utilisateurModifie,
-        ]);
+            return response()->json([
+                'message' => 'Utilisateur modifié.',
+                'utilisateur' => $utilisateurModifie,
+            ]);
+        } catch (UtilisateurException $exception) {
+            return response()->json([
+                'message' => $exception->getMessage(),
+            ], $exception->recupererStatutHttp());
+        }
     }
 
     public function supprimerUtilisateur(
         Request $request,
         Utilisateur $utilisateur
-    ): JsonResponse
-    {
-        $supprimeSonCompte = $request->user()->is($utilisateur);
+    ): JsonResponse {
+        try {
+            $this->utilisateurAdminService
+                ->supprimerCompteUtilisateur(
+                    $request->user(),
+                    $utilisateur
+                );
 
-        $this->utilisateurAdminService
-            ->supprimerCompteUtilisateur($utilisateur);
-
-        if ($supprimeSonCompte && $request->hasSession()) {
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
+            return response()->json([
+                'message' => 'Utilisateur supprimé.',
+            ]);
+        } catch (UtilisateurException $exception) {
+            return response()->json([
+                'message' => $exception->getMessage(),
+            ], $exception->recupererStatutHttp());
         }
-
-        return response()->json([
-            'message' => 'Utilisateur supprimé.',
-        ]);
     }
 }
