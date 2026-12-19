@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature;
+namespace Progression;
 
 use App\Models\Theme;
 use App\Models\Utilisateur;

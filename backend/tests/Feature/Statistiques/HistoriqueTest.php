@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature;
+namespace Statistiques;
 
 use App\Models\Partie;
 use App\Models\Utilisateur;

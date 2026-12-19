@@ -1,14 +1,14 @@
 <?php
 
-namespace Tests\Feature;
+namespace Partie;
 
 use App\Models\Partie;
+use App\Models\Question;
 use App\Models\Theme;
 use App\Models\Utilisateur;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
-use App\Models\Question;
 
 class PartieTest extends TestCase
 {
