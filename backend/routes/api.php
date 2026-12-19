@@ -53,14 +53,13 @@ Route::post('/parties/demarrer', [
         'abilities:access',
     ]);
 
-Route::get(
-    '/parties/{partie}/question-suivante',[
+Route::get('/parties/{partie}/question-suivante', [
     QuestionController::class,
-    'questionSuivante'])
-    ->middleware([
-        'auth:sanctum',
-        'abilities:access',
-    ]);
+    'recupererQuestionSuivante',
+])->middleware([
+    'auth:sanctum',
+    'abilities:access',
+]);
 
 Route::get('/progression', [
     ProgressionController::class,
@@ -70,10 +69,10 @@ Route::get('/progression', [
     'abilities:access',
 ]);
 
-Route::post(
-    '/parties/{partie}/repondre',
-    [QuestionController::class, 'repondre']
-)->middleware([
+Route::post('/parties/{partie}/repondre', [
+    QuestionController::class,
+    'soumettreReponseDuJoueur',
+])->middleware([
     'auth:sanctum',
     'abilities:access',
 ]);

@@ -19,7 +19,7 @@ class QuestionController extends Controller
     ) {
     }
 
-    public function questionSuivante(
+    public function recupererQuestionSuivante(
         Request $request,
         Partie $partie
     ): JsonResponse
@@ -42,7 +42,7 @@ class QuestionController extends Controller
         return response()->json($questionSuivante);
     }
 
-    public function repondre(
+    public function soumettreReponseDuJoueur(
         ReponseQuestionRequest $request,
         Partie                 $partie
     ): JsonResponse
