@@ -5,17 +5,19 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Partie\DemarrerPartieRequest;
 use App\Models\Partie;
 use App\Models\Theme;
-use App\Models\Utilisateur;
 use App\Regles\ReglesJeu;
+use App\Services\Partie\DemarragePartieService;
 use App\Services\Partie\PreparationNiveauService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Exceptions\PartieException;
 
 class PartieController extends Controller
 {
     public function __construct(
-        private readonly PreparationNiveauService $preparationNiveauService
+        private readonly PreparationNiveauService $preparationNiveauService,
+        private readonly DemarragePartieService   $demarragePartieService
     ) {
     }
 
@@ -23,169 +25,21 @@ class PartieController extends Controller
         DemarrerPartieRequest $request
     ): JsonResponse
     {
-        $donnees = $request->validated();
-
-        $estRejeu = $request->boolean('est_rejeu');
-
-        return DB::transaction(function () use (
-            $request,
-            $donnees,
-            $estRejeu
-        ): JsonResponse {
-
-            $utilisateur = Utilisateur::query()
-                ->whereKey($request->user()->id)
-                ->lockForUpdate()
-                ->firstOrFail();
-
-            $partieActive = $utilisateur
-                ->parties()
-                ->whereIn('statut', ['en_cours', 'niveau_reussi'])
-                ->lockForUpdate()
-                ->first();
-
-            // Une nouvelle partie classique ne doit pas remplacer
-            // une partie déjà active.
-            if ($partieActive && !$estRejeu) {
-                return response()->json([
-                    'message' => 'Une partie est déjà en cours.',
-                    'partie' => $partieActive,
-                    'action_attendue' =>
-                        $partieActive->statut === 'niveau_reussi'
-                            ? 'continuer'
-                            : 'reprendre',
-                ], 409);
-            }
-
-            // Vérification de la confirmation du joueur.
-            if ($estRejeu && $partieActive) {
-                $partieConfirmee =
-                    (int)($donnees['partie_a_abandonner'] ?? 0);
-
-                $niveauConfirme =
-                    (int)($donnees['niveau_a_abandonner'] ?? 0);
-
-                if (
-                    $partieConfirmee !== (int)$partieActive->id ||
-                    $niveauConfirme !== (int)$partieActive->niveau_actuel
-                ) {
-                    return response()->json([
-                        'message' =>
-                            'Une partie est en cours. Confirme son abandon pour rejouer ce niveau.',
-                        'confirmation_requise' => true,
-                        'partie_id' => $partieActive->id,
-                        'niveau_actuel' => $partieActive->niveau_actuel,
-                        'statut_partie' => $partieActive->statut,
-                    ], 409);
-                }
-            }
-
-            if (isset($donnees['numero_niveau'])) {
-                $numeroNiveau = (int)$donnees['numero_niveau'];
-            } else {
-                $numeroNiveau = $this->determinerNiveauDepart(
-                    $utilisateur
+        try {
+            $resultat = $this->demarragePartieService
+                ->demarrerNouvellePartie(
+                    $request->user()->id,
+                    $request->validated()
                 );
 
-                if ($numeroNiveau === null) {
-                    return response()->json([
-                        'message' =>
-                            'Tous les niveaux disponibles ont été réussis. Consulte ta progression pour améliorer tes scores.',
-                    ], 422);
-                }
-            }
+            return response()->json($resultat, 201);
 
-            $theme = Theme::where(
-                'numero_niveau',
-                $numeroNiveau
-            )->first();
-
-            if (!$theme) {
-                return response()->json([
-                    'message' => 'Le thème demandé est introuvable.',
-                ], 422);
-            }
-
-            $progression = $utilisateur
-                ->progressionsNiveaux()
-                ->where('theme_id', $theme->id)
-                ->lockForUpdate()
-                ->first();
-
-            if (!$progression || !$progression->est_deverrouille) {
-                return response()->json([
-                    'message' => 'Ce niveau est encore verrouillé.',
-                ], 403);
-            }
-
-            $estBoss = ReglesJeu::estNiveauBoss($numeroNiveau);
-
-            $scoreMaximal = ReglesJeu::calculerScoreMaximalDuNiveau(
-                $numeroNiveau
-            );
-
-            if ($progression->meilleur_score >= $scoreMaximal) {
-                return response()->json([
-                    'message' =>
-                        'Tu as déjà obtenu le score maximal à ce niveau.',
-                ], 403);
-            }
-
-            $questions = $this->preparationNiveauService
-                ->selectionnerQuestionsPourLeNiveau($theme);
-
-            if (!$this->preparationNiveauService->possedeSuffisammentDeQuestions(
-                $questions,
-                $numeroNiveau
-            )) {
-                return response()->json([
-                    'message' =>
-                        'Il n’y a pas assez de questions pour démarrer le niveau.',
-                ], 422);
-            }
-
-            // L'abandon intervient uniquement après validation
-            // de toutes les conditions de démarrage.
-            if ($estRejeu && $partieActive) {
-                $partieActive->update([
-                    'statut' => 'abandonnee',
-                    'date_fin' => now(),
-                ]);
-            }
-
-            $partie = $utilisateur
-                ->parties()
-                ->create([
-                    'role' => $donnees['role'],
-                    'est_rejeu' => $estRejeu,
-                    'niveau_actuel' => $numeroNiveau,
-                    'erreurs_niveau' => 0,
-                    'bonnes_reponses_niveau' => 0,
-                    'jokers_restants' => ReglesJeu::determinerNombreJokersDuNiveau(
-                        $numeroNiveau
-                    ),
-                    'score_total' => 0,
-                    'questions_correctes_total' => 0,
-                    'statut' => 'en_cours',
-                ]);
-
-            $nombreQuestions = $this->preparationNiveauService
-                ->enregistrerQuestionsDuNiveau(
-                    $partie,
-                    $questions
-                );
-
+        } catch (PartieException $exception) {
             return response()->json([
-                'message' => $estRejeu
-                    ? 'Rejeu démarré.'
-                    : 'Partie démarrée.',
-                'partie' => $partie,
-                'theme' => $theme->nom,
-                'nombre_questions' => $nombreQuestions,
-                'est_boss' => $estBoss,
-            ], 201);
-
-        }, 5);
+                'message' => $exception->getMessage(),
+                ...$exception->recupererInformationsSupplementaires(),
+            ], $exception->recupererStatutHttp());
+        }
     }
 
     public function continuer(Request $request, Partie $partie): JsonResponse
@@ -359,22 +213,5 @@ class PartieController extends Controller
             'action_attendue' =>
                 $partie->statut === 'niveau_reussi' ? 'continuer' : 'reprendre',
         ]);
-    }
-
-    private function determinerNiveauDepart(
-        Utilisateur $utilisateur
-    ): ?int {
-        $niveau = Theme::query()
-            ->whereIn(
-                'id',
-                $utilisateur->progressionsNiveaux()
-                    ->select('theme_id')
-                    ->where('est_deverrouille', true)
-                    ->whereNull('reussi_le')
-            )
-            ->orderByDesc('numero_niveau')
-            ->value('numero_niveau');
-
-        return $niveau !== null ? (int)$niveau : null;
     }
 }
