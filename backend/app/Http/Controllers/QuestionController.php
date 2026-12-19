@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Question\ReponseQuestionRequest;
 use App\Models\Partie;
 use App\Models\Theme;
-use App\Services\Question\PropositionService;
+use App\Services\Question\QuestionService;
 use App\Services\ScoreService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -15,11 +15,14 @@ class QuestionController extends Controller
 {
     public function __construct(
         private readonly ScoreService $scoreService,
-        private readonly PropositionService $propositionService
+        private readonly QuestionService $questionService
     ) {
     }
 
-    public function questionSuivante(Request $request, Partie $partie): JsonResponse
+    public function questionSuivante(
+        Request $request,
+        Partie $partie
+    ): JsonResponse
     {
         if ($partie->utilisateur_id !== $request->user()->id) {
             return response()->json([
@@ -33,72 +36,10 @@ class QuestionController extends Controller
             ], 422);
         }
 
-        $questionPosee = $partie->questionsPosees()
-            ->whereNull('est_correcte')
-            ->orderBy('ordre')
-            ->first();
+        $questionSuivante = $this->questionService
+            ->recupererQuestionSuivanteDeLaPartie($partie);
 
-        if (!$questionPosee) {
-            return response()->json([
-                'message' => 'Toutes les questions de cette tentative ont été répondues.',
-                'terminee' => true,
-            ]);
-        }
-
-        $question = $questionPosee->contenu_fige;
-
-        $propositions = $this->propositionService
-            ->preparerEtMelangerPropositions($question);
-
-        $jokerUtilise = (bool)$questionPosee->joker_utilise;
-        $rattrapageUtilise = (bool)$questionPosee->rattrapage_utilise;
-
-        $premiereLettre = null;
-
-        if ($partie->role === 'mobile' && $jokerUtilise) {
-            $premiereLettre = mb_strtoupper(
-                mb_substr(trim($question['reponse_correcte']), 0, 1)
-            );
-        }
-
-        $theme = Theme::where(
-            'numero_niveau',
-            $partie->niveau_actuel
-        )->value('nom');
-
-        return response()->json([
-            'theme' => $theme,
-            'terminee' => false,
-            'est_rejeu' => (bool)$partie->est_rejeu,
-            'role' => $partie->role,
-            'niveau_actuel' => (int)$partie->niveau_actuel,
-            'numero_question' => (int)$partie->bonnes_reponses_niveau
-                + (int)$partie->erreurs_niveau
-                + 1,
-            'score_total' => (int)$partie->score_total,
-            'jokers_restants' => (int)$partie->jokers_restants,
-            'vies_restantes' => max(
-                0,
-                $this->limiteErreurs((int)$partie->niveau_actuel)
-                - (int)$partie->erreurs_niveau
-            ),
-            'joker' => [
-                'utilise' => $jokerUtilise,
-                'premiere_lettre' => $premiereLettre,
-                'protection_active' => $partie->role === 'back'
-                    && $jokerUtilise
-                    && !$rattrapageUtilise,
-                'rattrapage_utilise' => $rattrapageUtilise,
-            ],
-            'question' => [
-                'question_posee_id' => $questionPosee->id,
-                'ordre' => $questionPosee->ordre,
-                'intitule' => $question['intitule'],
-                'type_question' => $question['type_question'],
-                'difficulte' => $question['difficulte'],
-                'propositions' => $propositions,
-            ],
-        ]);
+        return response()->json($questionSuivante);
     }
 
     public function repondre(
