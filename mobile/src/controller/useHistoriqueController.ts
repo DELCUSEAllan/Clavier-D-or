@@ -16,10 +16,11 @@ export function useHistoriqueController() {
     const [pagination, setPagination] =
         useState<PaginationHistorique | null>(null);
 
-    const [pageDemandee, setPageDemandee] = useState(1);
+    const [demandeHistorique, setDemandeHistorique] = useState({
+        page: 1,
+    });
     const [chargement, setChargement] = useState(true);
     const [erreur, setErreur] = useState('');
-    const [tentative, setTentative] = useState(0);
 
     useFocusEffect(
         useCallback(() => {
@@ -32,7 +33,7 @@ export function useHistoriqueController() {
 
             recupererHistoriqueDuJoueur(
                 requeteAuthentifiee,
-                pageDemandee,
+                demandeHistorique.page,
             )
                 .then((donnees) => {
                     if (!actif) return;
@@ -58,7 +59,7 @@ export function useHistoriqueController() {
             return () => {
                 actif = false;
             };
-        }, [requeteAuthentifiee, pageDemandee, tentative]),
+        }, [requeteAuthentifiee, demandeHistorique] ),
     );
 
     function afficherPageSuivante() {
@@ -70,7 +71,9 @@ export function useHistoriqueController() {
             return;
         }
 
-        setPageDemandee(pagination.page_actuelle + 1);
+        setDemandeHistorique({
+            page: pagination.page_actuelle + 1,
+        });
     }
 
     function afficherPagePrecedente() {
@@ -82,11 +85,17 @@ export function useHistoriqueController() {
             return;
         }
 
-        setPageDemandee(pagination.page_actuelle - 1);
+        setDemandeHistorique({
+            page: pagination.page_actuelle - 1,
+        });
     }
 
     function reessayerChargementHistorique() {
-        setTentative((valeur) => valeur + 1);
+        if (chargement) return;
+
+        setDemandeHistorique((demandeActuelle) => ({
+            ...demandeActuelle,
+        }));
     }
 
     function retournerAuProfil() {
