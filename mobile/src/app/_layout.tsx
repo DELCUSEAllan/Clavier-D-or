@@ -1,22 +1,36 @@
 import {DarkTheme, DefaultTheme, Stack, ThemeProvider,} from 'expo-router';
+
+import {useFonts} from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
+
 import {StyleSheet, View} from 'react-native';
 
-import {AnimatedSplashOverlay} from '@/components/animated-icon';
+import AnimationDemarrage from '@/components/AnimationDemarrage';
 import HalosFond from '@/components/HalosFond';
-import {SessionProvider, useSession} from '@/context/SessionContext';
+
+import {SessionProvider, useSession,} from '@/context/SessionContext';
+
 import {useColorScheme} from '@/hooks/use-color-scheme';
+
+import {couleurs} from '@/theme/couleurs';
+import {fichiersPolices} from '@/theme/polices';
 
 void SplashScreen.preventAutoHideAsync();
 
 const themeClair = {
     ...DefaultTheme,
-    colors: {...DefaultTheme.colors, background: 'transparent'},
+    colors: {
+        ...DefaultTheme.colors,
+        background: 'transparent',
+    },
 };
 
 const themeSombre = {
     ...DarkTheme,
-    colors: {...DarkTheme.colors, background: 'transparent'},
+    colors: {
+        ...DarkTheme.colors,
+        background: 'transparent',
+    },
 };
 
 function NavigationApplication() {
@@ -28,7 +42,9 @@ function NavigationApplication() {
         <Stack
             screenOptions={{
                 headerShown: false,
-                contentStyle: {backgroundColor: 'transparent'},
+                contentStyle: {
+                    backgroundColor: 'transparent',
+                },
             }}
         >
             <Stack.Protected guard={!estConnecte}>
@@ -39,6 +55,7 @@ function NavigationApplication() {
 
             <Stack.Protected guard={estConnecte}>
                 <Stack.Screen name="(onglets)"/>
+                <Stack.Screen name="choix-role"/>
                 <Stack.Screen name="partie/[id]"/>
                 <Stack.Screen name="historique"/>
             </Stack.Protected>
@@ -49,15 +66,26 @@ function NavigationApplication() {
 export default function RootLayout() {
     const colorScheme = useColorScheme();
 
+    const [policesChargees, erreurPolices] =
+        useFonts(fichiersPolices);
+
+    if (!policesChargees && !erreurPolices) {
+        return null;
+    }
+
     return (
         <SessionProvider>
             <ThemeProvider
-                value={colorScheme === 'dark' ? themeSombre : themeClair}
+                value={
+                    colorScheme === 'dark'
+                        ? themeSombre
+                        : themeClair
+                }
             >
                 <View style={styles.racine}>
-                    <HalosFond />
+                    <HalosFond/>
                     <NavigationApplication/>
-                    <AnimatedSplashOverlay />
+                    <AnimationDemarrage/>
                 </View>
             </ThemeProvider>
         </SessionProvider>
@@ -67,6 +95,6 @@ export default function RootLayout() {
 const styles = StyleSheet.create({
     racine: {
         flex: 1,
-        backgroundColor: '#101014',
+        backgroundColor: couleurs.fondSpatial,
     },
 });

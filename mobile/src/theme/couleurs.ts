@@ -27,4 +27,15 @@ export const couleurs = {
 
     // Profil
     fondDeconnexion: '#301D24',
+
+    // Interface du cockpit
+    fondSpatial: '#080E1B',
+    fondPanneau: '#101A2B',
+    bordurePanneau: '#263B58',
+
+    // Commandes principales
+    fondCommande: '#124EB5',
+    fondCommandePresse: '#103D89',
+    bordureCommande: '#579BFF',
+    refletCommande: '#A6D4FF',
 } as const;

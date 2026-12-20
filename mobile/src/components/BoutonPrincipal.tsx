@@ -1,5 +1,12 @@
-import {Pressable, StyleSheet, Text} from 'react-native';
+import {useState} from 'react';
 
+import {type LayoutChangeEvent, Pressable, StyleSheet, Text, View,} from 'react-native';
+
+import Svg, {Path} from 'react-native-svg';
+
+import {couleurs} from '@/theme/couleurs';
+import {polices} from '@/theme/polices';
+import {tailles} from '@/theme/tailles';
 
 type BoutonPrincipalProps = {
     libelle: string;
@@ -7,13 +14,59 @@ type BoutonPrincipalProps = {
     desactive?: boolean;
 };
 
+type DimensionsBouton = {
+    largeur: number;
+    hauteur: number;
+};
+
+const TAILLE_BISEAU = 14;
+
+function construireContourBouton(
+    largeur: number,
+    hauteur: number,
+): string {
+    const biseau = Math.min(
+        TAILLE_BISEAU,
+        largeur / 4,
+        hauteur / 3,
+    );
+
+    return [
+        `M ${biseau} 1`,
+        `H ${largeur - 1}`,
+        `V ${hauteur - biseau}`,
+        `L ${largeur - biseau} ${hauteur - 1}`,
+        'H 1',
+        `V ${biseau}`,
+        'Z',
+    ].join(' ');
+}
+
 export default function BoutonPrincipal({
-    libelle,
-    onPress,
-    desactive = false,
-    }: BoutonPrincipalProps) {
+                                            libelle,
+                                            onPress,
+                                            desactive = false,
+                                        }: BoutonPrincipalProps) {
+    const [dimensions, setDimensions] =
+        useState<DimensionsBouton>({
+            largeur: 0,
+            hauteur: 0,
+        });
 
     const estDesactive = desactive || !onPress;
+
+    function recupererDimensionsBouton(
+        evenement: LayoutChangeEvent,
+    ) {
+        const {width, height} = evenement.nativeEvent.layout;
+
+        setDimensions({
+            largeur: width,
+            hauteur: height,
+        });
+    }
+
+    const {largeur, hauteur} = dimensions;
 
     return (
         <Pressable
@@ -21,32 +74,113 @@ export default function BoutonPrincipal({
             accessibilityState={{disabled: estDesactive}}
             disabled={estDesactive}
             onPress={onPress}
-            style={[styles.bouton, estDesactive && styles.desactive]}
+            onLayout={recupererDimensionsBouton}
+            style={({pressed}) => [
+                styles.bouton,
+                pressed && styles.boutonPresse,
+            ]}
         >
-            <Text style={styles.texte}>{libelle}</Text>
+            {({pressed}) => (
+                <>
+                    {largeur > 0 && hauteur > 0 && (
+                        <View
+                            pointerEvents="none"
+                            style={StyleSheet.absoluteFill}
+                        >
+                            <Svg
+                                width={largeur}
+                                height={hauteur}
+                            >
+                                <Path
+                                    d={construireContourBouton(
+                                        largeur,
+                                        hauteur,
+                                    )}
+                                    fill={
+                                        estDesactive
+                                            ? couleurs.carte
+                                            : pressed
+                                                ? couleurs.fondCommandePresse
+                                                : couleurs.fondCommande
+                                    }
+                                    stroke={
+                                        estDesactive
+                                            ? couleurs.bordure
+                                            : couleurs.bordureCommande
+                                    }
+                                    strokeWidth={1.5}
+                                />
+
+                                {!estDesactive && (
+                                    <Path
+                                        d={`M 22 5 H ${Math.min(
+                                            72,
+                                            largeur / 2,
+                                        )}`}
+                                        stroke={couleurs.refletCommande}
+                                        strokeWidth={1.5}
+                                    />
+                                )}
+                            </Svg>
+                        </View>
+                    )}
+
+                    <View
+                        style={[
+                            styles.repere,
+                            estDesactive && styles.repereDesactive,
+                        ]}
+                    />
+
+                    <Text
+                        style={[
+                            styles.texte,
+                            estDesactive && styles.texteDesactive,
+                        ]}
+                    >
+                        {libelle}
+                    </Text>
+                </>
+            )}
         </Pressable>
     );
 }
 
-
-// Styles appliqués au bouton
 const styles = StyleSheet.create({
     bouton: {
-        minHeight: 54,
-        paddingHorizontal: 16,
-        paddingVertical: 12,
-        borderRadius: 14,
+        minHeight: 58,
+        paddingHorizontal: 32,
+        paddingVertical: 15,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: '#1857CC',
+        position: 'relative',
     },
-    desactive: {
-        backgroundColor: '#1C1D22',
+
+    boutonPresse: {
+        transform: [{scale: 0.98}],
     },
+
+    repere: {
+        position: 'absolute',
+        left: 13,
+        width: 3,
+        height: 18,
+        backgroundColor: couleurs.or,
+    },
+
+    repereDesactive: {
+        backgroundColor: couleurs.inactif,
+    },
+
     texte: {
-        color: '#F4F2ED',
-        fontSize: 16,
-        fontWeight: '700',
+        color: couleurs.texte,
+        fontFamily: polices.bouton,
+        fontSize: tailles.bouton,
+        letterSpacing: 0.7,
         textAlign: 'center',
+    },
+
+    texteDesactive: {
+        color: couleurs.inactif,
     },
 });
