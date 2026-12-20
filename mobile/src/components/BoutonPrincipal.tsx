@@ -1,42 +1,87 @@
 import {useState} from 'react';
-
-import {type LayoutChangeEvent, Pressable, StyleSheet, Text, View,} from 'react-native';
-
+import {ActivityIndicator, type LayoutChangeEvent, Pressable, StyleSheet, Text, View,} from 'react-native';
 import Svg, {Path} from 'react-native-svg';
 
 import {couleurs} from '@/theme/couleurs';
 import {polices} from '@/theme/polices';
 import {tailles} from '@/theme/tailles';
 
+type VarianteBouton =
+    | 'principal'
+    | 'secondaire'
+    | 'recompense'
+    | 'danger'
+    | 'succes';
+
 type BoutonPrincipalProps = {
     libelle: string;
     onPress?: () => void;
     desactive?: boolean;
+    chargement?: boolean;
+    variante?: VarianteBouton;
+    libelleAccessibilite?: string;
 };
 
-type DimensionsBouton = {
-    largeur: number;
-    hauteur: number;
-};
+const variantesBouton = {
+    principal: {
+        fond: couleurs.fondCommande,
+        fondPresse: couleurs.fondCommandePresse,
+        bordure: couleurs.bordureCommande,
+        reflet: couleurs.refletCommande,
+        texte: couleurs.texte,
+        repere: couleurs.or,
+    },
 
-const TAILLE_BISEAU = 14;
+    secondaire: {
+        fond: '#132642',
+        fondPresse: '#1C3960',
+        bordure: '#4778BA',
+        reflet: '#8AB8FF',
+        texte: '#CDE0FF',
+        repere: '#6DA3FF',
+    },
+
+    recompense: {
+        fond: '#302715',
+        fondPresse: '#49391B',
+        bordure: '#C99B3C',
+        reflet: '#FFE29A',
+        texte: couleurs.or,
+        repere: couleurs.or,
+    },
+
+    danger: {
+        fond: '#301820',
+        fondPresse: '#4A202C',
+        bordure: '#D74B65',
+        reflet: '#FF9AAA',
+        texte: '#FF8297',
+        repere: '#FF7185',
+    },
+
+    succes: {
+        fond: '#10352D',
+        fondPresse: '#185044',
+        bordure: '#32B88C',
+        reflet: '#8AF6D2',
+        texte: '#49DDAA',
+        repere: '#49DDAA',
+    },
+} as const;
 
 function construireContourBouton(
     largeur: number,
     hauteur: number,
 ): string {
-    const biseau = Math.min(
-        TAILLE_BISEAU,
-        largeur / 4,
-        hauteur / 3,
-    );
+    const biseau = Math.min(13, largeur / 4, hauteur / 3);
+    const marge = 1;
 
     return [
-        `M ${biseau} 1`,
-        `H ${largeur - 1}`,
+        `M ${biseau} ${marge}`,
+        `H ${largeur - marge}`,
         `V ${hauteur - biseau}`,
-        `L ${largeur - biseau} ${hauteur - 1}`,
-        'H 1',
+        `L ${largeur - biseau} ${hauteur - marge}`,
+        `H ${marge}`,
         `V ${biseau}`,
         'Z',
     ].join(' ');
@@ -46,38 +91,55 @@ export default function BoutonPrincipal({
                                             libelle,
                                             onPress,
                                             desactive = false,
+                                            chargement = false,
+                                            variante = 'principal',
+                                            libelleAccessibilite,
                                         }: BoutonPrincipalProps) {
-    const [dimensions, setDimensions] =
-        useState<DimensionsBouton>({
-            largeur: 0,
-            hauteur: 0,
-        });
+    const [dimensions, setDimensions] = useState({
+        largeur: 0,
+        hauteur: 0,
+    });
 
-    const estDesactive = desactive || !onPress;
+    const {largeur, hauteur} = dimensions;
 
-    function recupererDimensionsBouton(
+    const estDesactive = desactive || chargement || !onPress;
+
+    const apparence = variantesBouton[variante];
+
+    function mesurerDimensionsBouton(
         evenement: LayoutChangeEvent,
     ) {
         const {width, height} = evenement.nativeEvent.layout;
 
-        setDimensions({
-            largeur: width,
-            hauteur: height,
+        setDimensions((dimensionsActuelles) => {
+            if (
+                dimensionsActuelles.largeur === width &&
+                dimensionsActuelles.hauteur === height
+            ) {
+                return dimensionsActuelles;
+            }
+
+            return {
+                largeur: width,
+                hauteur: height,
+            };
         });
     }
-
-    const {largeur, hauteur} = dimensions;
 
     return (
         <Pressable
             accessibilityRole="button"
-            accessibilityState={{disabled: estDesactive}}
+            accessibilityLabel={libelleAccessibilite ?? libelle}
+            accessibilityState={{
+                disabled: estDesactive,
+                busy: chargement,
+            }}
             disabled={estDesactive}
             onPress={onPress}
-            onLayout={recupererDimensionsBouton}
+            onLayout={mesurerDimensionsBouton}
             style={({pressed}) => [
                 styles.bouton,
-                pressed && styles.boutonPresse,
+                pressed && !estDesactive && styles.boutonPresse,
             ]}
         >
             {({pressed}) => (
@@ -100,13 +162,13 @@ export default function BoutonPrincipal({
                                         estDesactive
                                             ? couleurs.carte
                                             : pressed
-                                                ? couleurs.fondCommandePresse
-                                                : couleurs.fondCommande
+                                                ? apparence.fondPresse
+                                                : apparence.fond
                                     }
                                     stroke={
                                         estDesactive
                                             ? couleurs.bordure
-                                            : couleurs.bordureCommande
+                                            : apparence.bordure
                                     }
                                     strokeWidth={1.5}
                                 />
@@ -117,7 +179,7 @@ export default function BoutonPrincipal({
                                             72,
                                             largeur / 2,
                                         )}`}
-                                        stroke={couleurs.refletCommande}
+                                        stroke={apparence.reflet}
                                         strokeWidth={1.5}
                                     />
                                 )}
@@ -128,18 +190,27 @@ export default function BoutonPrincipal({
                     <View
                         style={[
                             styles.repere,
+                            {backgroundColor: apparence.repere},
                             estDesactive && styles.repereDesactive,
                         ]}
                     />
 
-                    <Text
-                        style={[
-                            styles.texte,
-                            estDesactive && styles.texteDesactive,
-                        ]}
-                    >
-                        {libelle}
-                    </Text>
+                        {chargement ? (
+                            <ActivityIndicator
+                                size="small"
+                                color={apparence.texte}
+                            />
+                        ) : (
+                            <Text
+                                style={[
+                                    styles.texte,
+                                    {color: apparence.texte},
+                                    estDesactive && styles.texteDesactive,
+                                ]}
+                            >
+                                {libelle}
+                            </Text>
+                        )}
                 </>
             )}
         </Pressable>
@@ -165,7 +236,6 @@ const styles = StyleSheet.create({
         left: 13,
         width: 3,
         height: 18,
-        backgroundColor: couleurs.or,
     },
 
     repereDesactive: {
@@ -173,7 +243,6 @@ const styles = StyleSheet.create({
     },
 
     texte: {
-        color: couleurs.texte,
         fontFamily: polices.bouton,
         fontSize: tailles.bouton,
         letterSpacing: 0.7,

@@ -1,10 +1,13 @@
-import {Pressable, Text, View} from 'react-native';
+import {Text, View} from 'react-native';
+
+import BoutonPrincipal from '@/components/BoutonPrincipal';
 
 import type {Niveau} from '@/services/progressionService';
+
 import {couleurs} from '@/theme/couleurs';
 import {styles} from '@/view/ProgressionView.styles';
 
-type Props = {
+type CarteNiveauProps = {
     niveau: Niveau;
     actif: boolean;
     chargement: boolean;
@@ -12,7 +15,7 @@ type Props = {
     onJouer: () => void;
 };
 
-function determinerStatut(
+function determinerStatutDuNiveau(
     niveau: Niveau,
     actif: boolean,
     scoreMaximal: number,
@@ -51,70 +54,92 @@ function determinerStatut(
     };
 }
 
+function determinerLibelleBoutonNiveau(
+    niveau: Niveau,
+    actif: boolean,
+): string {
+    if (actif) {
+        return 'Reprendre le niveau';
+    }
+
+    if (niveau.est_reussi) {
+        return 'Rejouer le niveau';
+    }
+
+    return 'Jouer le niveau';
+}
+
+function calculerPourcentageProgression(
+    meilleurScore: number,
+    scoreMaximal: number,
+): number {
+    return Math.min(
+        100,
+        Math.max(0, (meilleurScore / scoreMaximal) * 100),
+    );
+}
+
 export default function CarteNiveau({
                                         niveau,
                                         actif,
                                         chargement,
                                         desactive,
                                         onJouer,
-                                    }: Props) {
+                                    }: CarteNiveauProps) {
     const scoreMaximal = niveau.numero_niveau === 6
         ? 20000
         : 7000;
 
-    const progression = Math.min(
-        100,
-        Math.max(0, (niveau.meilleur_score / scoreMaximal) * 100),
+    const progression = calculerPourcentageProgression(
+        niveau.meilleur_score,
+        scoreMaximal,
     );
 
-    const statut = determinerStatut(
+    const statut = determinerStatutDuNiveau(
         niveau,
         actif,
         scoreMaximal,
     );
 
-    const jouable =
+    const niveauJouable =
         niveau.est_deverrouille &&
         niveau.meilleur_score < scoreMaximal;
 
+    const estRejeu = niveau.est_reussi && !actif;
+
     const score = niveau.meilleur_score.toLocaleString('fr-FR');
+
     const maximum = scoreMaximal.toLocaleString('fr-FR');
 
+    const libelleBouton = determinerLibelleBoutonNiveau(
+        niveau,
+        actif,
+    );
+
     return (
-        <Pressable
-            accessibilityRole={jouable ? 'button' : 'text'}
-            accessibilityLabel={
-                `Niveau ${niveau.numero_niveau}, ${niveau.nom}, ` +
-                `${score} points sur ${maximum}, ${statut.libelle}`
-            }
-            accessibilityHint={
-                jouable
-                    ? actif
-                        ? 'Reprendre ce niveau'
-                        : niveau.est_reussi
-                            ? 'Rejouer ce niveau'
-                            : 'Jouer à ce niveau'
-                    : undefined
-            }
-            accessibilityState={{
-                disabled: !jouable || desactive || chargement,
-                busy: chargement,
-            }}
-            disabled={!jouable || desactive || chargement}
-            onPress={onJouer}
-            style={({pressed}) => [
-                styles.carte,
-                pressed && styles.cartePressee,
-            ]}
-        >
-            <View style={styles.contenuCarte}>
+        <View style={styles.carte}>
+            <View
+                accessible
+                accessibilityLabel={
+                    `Niveau ${niveau.numero_niveau}, ${niveau.nom}, ` +
+                    `${score} points sur ${maximum}, ${statut.libelle}`
+                }
+                style={styles.contenuCarte}
+            >
                 <View
                     style={[
                         styles.cercle,
-                        {backgroundColor: `${statut.couleur}20`},
+                        {
+                            backgroundColor: `${statut.couleur}20`,
+                        },
                     ]}
                 >
-                    <Text style={[styles.numero, {color: statut.couleur}]}>
+                    <Text
+                        style={[
+                            styles.numero,
+                            {color: statut.couleur},
+                        ]}
+                    >
                         {niveau.numero_niveau}
                     </Text>
                 </View>
@@ -153,19 +178,24 @@ export default function CarteNiveau({
                 </View>
             </View>
 
-            {jouable && (
-                <View style={styles.boutonNiveau}>
-                    <Text style={styles.texteBoutonNiveau}>
-                        {chargement
-                            ? 'Chargement…'
-                            : actif
-                                ? 'Reprendre le niveau'
-                                : niveau.est_reussi
-                                    ? '↻ Rejouer le niveau'
-                                    : 'Jouer le niveau'}
-                    </Text>
+            {niveauJouable && (
+                <View style={{marginTop: 16}}>
+                    <BoutonPrincipal
+                        libelle={libelleBouton}
+                        libelleAccessibilite={
+                            `${libelleBouton} ${niveau.numero_niveau}, ${niveau.nom}`
+                        }
+                        variante={
+                            estRejeu
+                                ? 'recompense'
+                                : 'principal'
+                        }
+                        desactive={desactive}
+                        chargement={chargement}
+                        onPress={onJouer}
+                    />
                 </View>
             )}
-        </Pressable>
+        </View>
     );
 }

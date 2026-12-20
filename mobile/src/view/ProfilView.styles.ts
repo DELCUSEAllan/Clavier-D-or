@@ -219,4 +219,9 @@ export const styles = StyleSheet.create({
         fontWeight: '700',
         textAlign: 'center',
     },
+    actionsProfil: {
+        width: '100%',
+        marginTop: 24,
+        gap: 14,
+    },
 });

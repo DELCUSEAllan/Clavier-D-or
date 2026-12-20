@@ -1,4 +1,4 @@
-import {ActivityIndicator, Pressable, ScrollView, Text, View,} from 'react-native';
+import {ActivityIndicator, ScrollView, Text, View,} from 'react-native';
 
 import {SafeAreaView} from 'react-native-safe-area-context';
 
@@ -9,6 +9,8 @@ import {useProfilController} from '@/controller/useProfilController';
 
 import {couleurs} from '@/theme/couleurs';
 import {styles} from './ProfilView.styles';
+
+import BoutonPrincipal from '@/components/BoutonPrincipal';
 
 export default function ProfilView() {
     const {
@@ -179,67 +181,31 @@ export default function ProfilView() {
                     </>
                 )}
 
-                <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="Consulter le journal de bord"
-                    accessibilityState={{disabled: enCours}}
-                    disabled={enCours}
-                    onPress={ouvrirJournalDeBord}
-                    style={({pressed}) => [
-                        styles.boutonHistorique,
-                        (pressed || enCours) && styles.boutonPresse,
-                    ]}
-                >
-                    <Text style={styles.texteHistorique}>
-                        Consulter mon journal de bord
-                    </Text>
-                </Pressable>
+                <View style={styles.actionsProfil}>
+                    <BoutonPrincipal
+                        libelle="Consulter mon journal de bord"
+                        variante="secondaire"
+                        desactive={enCours}
+                        onPress={ouvrirJournalDeBord}
+                    />
 
-                <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="Télécharger mon rapport de mission PDF"
-                    accessibilityState={{
-                        disabled: enCours || telechargementEnCours,
-                        busy: telechargementEnCours,
-                    }}
-                    disabled={enCours || telechargementEnCours}
-                    onPress={gererTelechargementRapportMission}
-                    style={({pressed}) => [
-                        styles.boutonRapport,
-                        (pressed || enCours || telechargementEnCours)
-                        && styles.boutonPresse,
-                    ]}
-                >
-                    {telechargementEnCours ? (
-                        <ActivityIndicator
-                            size="small"
-                            color={couleurs.or}
-                        />
-                    ) : (
-                        <Text style={styles.texteRapport}>
-                            Télécharger mon rapport de mission !
-                        </Text>
-                    )}
-                </Pressable>
+                    <BoutonPrincipal
+                        libelle="Télécharger mon rapport de mission"
+                        libelleAccessibilite="Télécharger mon rapport de mission PDF"
+                        variante="recompense"
+                        desactive={enCours}
+                        chargement={telechargementEnCours}
+                        onPress={gererTelechargementRapportMission}
+                    />
 
-                <Pressable
-                    accessibilityRole="button"
-                    accessibilityState={{
-                        disabled: enCours || telechargementEnCours,
-                    }}
-                    disabled={enCours || telechargementEnCours}
-                    onPress={gererDeconnexion}
-                    style={({pressed}) => [
-                        styles.boutonDeconnexion,
-                        (pressed || enCours) && styles.boutonPresse,
-                    ]}
-                >
-                    <Text style={styles.texteDeconnexion}>
-                        {enCours
-                            ? 'Déconnexion…'
-                            : 'Se déconnecter'}
-                    </Text>
-                </Pressable>
+                    <BoutonPrincipal
+                        libelle="Se déconnecter"
+                        variante="danger"
+                        desactive={telechargementEnCours}
+                        chargement={enCours}
+                        onPress={gererDeconnexion}
+                    />
+                </View>
 
                 {messageErreur !== '' && (
                     <Text
