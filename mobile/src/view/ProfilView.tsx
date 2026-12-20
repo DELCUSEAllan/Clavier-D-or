@@ -22,6 +22,8 @@ export default function ProfilView() {
         erreurStatistiques,
         enCours,
         messageErreur,
+        telechargementEnCours,
+        gererTelechargementRapportMission,
         ouvrirJournalDeBord,
         gererDeconnexion,
     } = useProfilController();
@@ -195,8 +197,37 @@ export default function ProfilView() {
 
                 <Pressable
                     accessibilityRole="button"
-                    accessibilityState={{disabled: enCours}}
-                    disabled={enCours}
+                    accessibilityLabel="Télécharger mon rapport de mission PDF"
+                    accessibilityState={{
+                        disabled: enCours || telechargementEnCours,
+                        busy: telechargementEnCours,
+                    }}
+                    disabled={enCours || telechargementEnCours}
+                    onPress={gererTelechargementRapportMission}
+                    style={({pressed}) => [
+                        styles.boutonRapport,
+                        (pressed || enCours || telechargementEnCours)
+                        && styles.boutonPresse,
+                    ]}
+                >
+                    {telechargementEnCours ? (
+                        <ActivityIndicator
+                            size="small"
+                            color={couleurs.or}
+                        />
+                    ) : (
+                        <Text style={styles.texteRapport}>
+                            Télécharger mon rapport de mission !
+                        </Text>
+                    )}
+                </Pressable>
+
+                <Pressable
+                    accessibilityRole="button"
+                    accessibilityState={{
+                        disabled: enCours || telechargementEnCours,
+                    }}
+                    disabled={enCours || telechargementEnCours}
                     onPress={gererDeconnexion}
                     style={({pressed}) => [
                         styles.boutonDeconnexion,

@@ -1,5 +1,5 @@
-import type { JetonsAuthentification } from '@/models/authentification';
-import { obtenirAdresseApi } from '@/config/api';
+import type {JetonsAuthentification} from '@/models/authentification';
+import {obtenirAdresseApi} from '@/config/api';
 
 export type RequeteAuthentifiee = (
     chemin: string,
@@ -69,7 +69,9 @@ export function creerClientApi(
 
         const headers = new Headers(options.headers);
 
-        headers.set('Accept', 'application/json');
+        if (!headers.has('Accept')) {
+            headers.set('Accept', 'application/json');
+        }
         headers.set('Authorization', `Bearer ${jeton}`);
 
         return fetch(`${apiUrl}${chemin}`, {

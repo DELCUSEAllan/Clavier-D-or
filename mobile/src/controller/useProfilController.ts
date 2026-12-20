@@ -8,6 +8,8 @@ import type {StatistiquesJoueur} from '@/models/statistiques';
 import {deconnecter} from '@/services/authentificationService';
 import {recupererStatistiquesDuJoueur,} from '@/services/statistiquesService';
 
+import {telechargerRapportMission} from '@/services/bilanPdfService';
+
 const SCORE_MAXIMAL_GLOBAL = 55000;
 
 export function useProfilController() {
@@ -28,6 +30,8 @@ export function useProfilController() {
 
     const [enCours, setEnCours] = useState(false);
     const [messageErreur, setMessageErreur] = useState('');
+    const [telechargementEnCours, setTelechargementEnCours] =
+        useState(false);
 
     useFocusEffect(
         useCallback(() => {
@@ -97,8 +101,35 @@ export function useProfilController() {
         router.push('/historique');
     }
 
+    async function gererTelechargementRapportMission() {
+        if (
+            !requeteAuthentifiee ||
+            telechargementEnCours ||
+            enCours
+        ) {
+            return;
+        }
+
+        setTelechargementEnCours(true);
+        setMessageErreur('');
+
+        try {
+            await telechargerRapportMission(
+                requeteAuthentifiee,
+            );
+        } catch (erreur) {
+            setMessageErreur(
+                erreur instanceof Error
+                    ? erreur.message
+                    : 'Le téléchargement du rapport a échoué.',
+            );
+        } finally {
+            setTelechargementEnCours(false);
+        }
+    }
+
     async function gererDeconnexion() {
-        if (!requeteAuthentifiee || enCours) {
+        if (!requeteAuthentifiee || enCours || telechargementEnCours) {
             return;
         }
 
@@ -130,6 +161,8 @@ export function useProfilController() {
         erreurStatistiques,
         enCours,
         messageErreur,
+        telechargementEnCours,
+        gererTelechargementRapportMission,
         ouvrirJournalDeBord,
         gererDeconnexion,
     };

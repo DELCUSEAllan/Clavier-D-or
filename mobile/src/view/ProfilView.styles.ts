@@ -199,4 +199,24 @@ export const styles = StyleSheet.create({
         fontWeight: '700',
         textAlign: 'center',
     },
+
+    boutonRapport: {
+        minHeight: 54,
+        paddingHorizontal: 16,
+        paddingVertical: 14,
+        marginTop: 12,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: '#28251D',
+        borderWidth: 1,
+        borderColor: couleurs.or,
+        borderRadius: 12,
+    },
+
+    texteRapport: {
+        color: couleurs.or,
+        fontSize: 15,
+        fontWeight: '700',
+        textAlign: 'center',
+    },
 });
