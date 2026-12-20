@@ -3,6 +3,7 @@
 namespace App\Services\Statistiques;
 
 use App\Models\Utilisateur;
+use App\Regles\ReglesJeu;
 use App\Services\Progression\ProgressionService;
 use Illuminate\Support\Collection;
 
@@ -41,10 +42,33 @@ class BilanPdfService
         $historiqueTronque =
             $statistiques['nombre_parties'] > $parties->count();
 
+        $scoreMaximalGlobal = ReglesJeu::calculerScoreMaximalGlobal();
+
+        $pourcentageScoreGlobal = $scoreMaximalGlobal > 0
+            ? min(100, max(0, round(
+                (int)$utilisateur->meilleur_score / $scoreMaximalGlobal * 100,
+                1
+            )))
+            : 0;
+
+        $scoresMaximauxParNiveau = $progressions->mapWithKeys(
+            function ($progression): array {
+                $numeroNiveau = (int)$progression->theme->numero_niveau;
+
+                return [
+                    $numeroNiveau =>
+                        ReglesJeu::calculerScoreMaximalDuNiveau($numeroNiveau),
+                ];
+            }
+        );
+
         return [
             'utilisateur' => $utilisateur,
             'progressions' => $progressions,
             'scoreGlobal' => (int)$utilisateur->meilleur_score,
+            'scoreMaximalGlobal' => $scoreMaximalGlobal,
+            'pourcentageScoreGlobal' => $pourcentageScoreGlobal,
+            'scoresMaximauxParNiveau' => $scoresMaximauxParNiveau,
             'tropheePlatine' => $tropheePlatine,
             'parties' => $parties,
             'themes' => $themes,
