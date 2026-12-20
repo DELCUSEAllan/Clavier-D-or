@@ -7,6 +7,7 @@ use App\Models\Utilisateur;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
+use App\Models\Partie;
 
 class ProgressionTest extends TestCase
 {
@@ -120,6 +121,100 @@ class ProgressionTest extends TestCase
             [1, 2, 3, 4, 5, 6],
             $numerosNiveaux
         );
+    }
+
+    public function test_defaite_conserve_meilleur_score_du_niveau(): void
+    {
+        $utilisateur = $this->creerUtilisateurAvecProgression();
+
+        Sanctum::actingAs($utilisateur, ['access']);
+
+        $this->jouerPremierNiveauAvecNombreBonnesReponses(3);
+
+        $this->assertSame(
+            3000,
+            (int) $utilisateur->refresh()->meilleur_score
+        );
+
+        $this->getJson('/api/progression')
+            ->assertOk()
+            ->assertJsonPath('score_global', 3000)
+            ->assertJsonPath('progression.0.meilleur_score', 3000)
+            ->assertJsonPath('progression.0.est_reussi', false);
+    }
+
+    public function test_tentatives_successives_ne_cumulent_pas_les_scores(): void
+    {
+        $utilisateur = $this->creerUtilisateurAvecProgression();
+
+        Sanctum::actingAs($utilisateur, ['access']);
+
+        $this->jouerPremierNiveauAvecNombreBonnesReponses(3);
+
+        $this->assertSame(
+            3000,
+            (int) $utilisateur->refresh()->meilleur_score
+        );
+
+        $this->jouerPremierNiveauAvecNombreBonnesReponses(2);
+
+        $this->assertSame(
+            3000,
+            (int) $utilisateur->refresh()->meilleur_score
+        );
+
+        $this->jouerPremierNiveauAvecNombreBonnesReponses(5);
+
+        $this->assertSame(
+            5000,
+            (int) $utilisateur->refresh()->meilleur_score
+        );
+
+        $this->getJson('/api/progression')
+            ->assertOk()
+            ->assertJsonPath('score_global', 5000)
+            ->assertJsonPath('progression.0.meilleur_score', 5000)
+            ->assertJsonPath('progression.0.est_reussi', true);
+    }
+
+    private function jouerPremierNiveauAvecNombreBonnesReponses(
+        int $nombreBonnesReponses
+    ): void {
+        $reponseDemarrage = $this->postJson(
+            '/api/parties/demarrer',
+            [
+                'role' => 'front',
+                'numero_niveau' => 1,
+            ]
+        )->assertCreated();
+
+        $partie = Partie::findOrFail(
+            $reponseDemarrage->json('partie.id')
+        );
+
+        $questions = $partie->questionsPosees()
+            ->orderBy('ordre')
+            ->get();
+
+        foreach ($questions as $index => $question) {
+            $reponse = $index < $nombreBonnesReponses
+                ? $question->contenu_fige['reponse_correcte']
+                : 'REPONSE_INCORRECTE_TEST';
+
+            $correction = $this->postJson(
+                "/api/parties/{$partie->id}/repondre",
+                [
+                    'question_posee_id' => $question->id,
+                    'reponse' => $reponse,
+                ]
+            )->assertOk();
+
+            if ($correction->json('niveau_termine')) {
+                return;
+            }
+        }
+
+        $this->fail('Le niveau aurait dû se terminer.');
     }
 
     private function creerUtilisateurAvecProgression(): Utilisateur

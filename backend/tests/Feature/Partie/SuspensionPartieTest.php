@@ -65,6 +65,13 @@ class SuspensionPartieTest extends TestCase
         $this->verifierRestaurationPartiePrincipale(
             $partiePrincipale
         );
+
+        $this->assertSame(
+            13000,
+            (int) $partiePrincipale->utilisateur()
+                ->firstOrFail()
+                ->meilleur_score
+        );
     }
 
     public function test_restauration_apres_rejeu_perdu(): void
@@ -95,6 +102,13 @@ class SuspensionPartieTest extends TestCase
 
         $this->verifierRestaurationPartiePrincipale(
             $partiePrincipale
+        );
+
+        $this->assertSame(
+            11000,
+            (int) $partiePrincipale->utilisateur()
+                ->firstOrFail()
+                ->meilleur_score
         );
     }
 
@@ -144,6 +158,14 @@ class SuspensionPartieTest extends TestCase
             2,
             (int) $partiePrincipale->bonnes_reponses_niveau
         );
+
+        $this->assertSame(
+            11000,
+            (int) $partiePrincipale->utilisateur()
+                ->firstOrFail()
+                ->meilleur_score
+        );
+
     }
 
     public function test_rejeu_interdit_ne_suspend_pas_la_partie(): void
