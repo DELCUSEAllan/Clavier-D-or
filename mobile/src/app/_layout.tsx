@@ -40,6 +40,7 @@ function NavigationApplication() {
             <Stack.Protected guard={estConnecte}>
                 <Stack.Screen name="(onglets)"/>
                 <Stack.Screen name="partie/[id]"/>
+                <Stack.Screen name="historique"/>
             </Stack.Protected>
         </Stack>
     );

@@ -1,5 +1,5 @@
 import {useCallback, useState} from 'react';
-import {useFocusEffect} from 'expo-router';
+import {router, useFocusEffect} from 'expo-router';
 
 import {useSession} from '@/context/SessionContext';
 
@@ -91,6 +91,12 @@ export function useProfilController() {
             .charAt(0)
             .toUpperCase() || '?';
 
+    function ouvrirJournalDeBord() {
+        if (enCours) return;
+
+        router.push('/historique');
+    }
+
     async function gererDeconnexion() {
         if (!requeteAuthentifiee || enCours) {
             return;
@@ -124,6 +130,7 @@ export function useProfilController() {
         erreurStatistiques,
         enCours,
         messageErreur,
+        ouvrirJournalDeBord,
         gererDeconnexion,
     };
 }

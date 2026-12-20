@@ -22,6 +22,7 @@ export default function ProfilView() {
         erreurStatistiques,
         enCours,
         messageErreur,
+        ouvrirJournalDeBord,
         gererDeconnexion,
     } = useProfilController();
 
@@ -175,6 +176,22 @@ export default function ProfilView() {
                         </View>
                     </>
                 )}
+
+                <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Consulter le journal de bord"
+                    accessibilityState={{disabled: enCours}}
+                    disabled={enCours}
+                    onPress={ouvrirJournalDeBord}
+                    style={({pressed}) => [
+                        styles.boutonHistorique,
+                        (pressed || enCours) && styles.boutonPresse,
+                    ]}
+                >
+                    <Text style={styles.texteHistorique}>
+                        Consulter mon journal de bord
+                    </Text>
+                </Pressable>
 
                 <Pressable
                     accessibilityRole="button"

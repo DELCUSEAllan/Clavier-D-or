@@ -179,4 +179,24 @@ export const styles = StyleSheet.create({
         marginTop: 12,
         textAlign: 'center',
     },
+
+    boutonHistorique: {
+        marginTop: 24,
+        minHeight: 52,
+        paddingHorizontal: 16,
+        paddingVertical: 14,
+        backgroundColor: couleurs.fondBoutonNiveau,
+        borderColor: couleurs.bordureBoutonNiveau,
+        borderWidth: 1,
+        borderRadius: 14,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+
+    texteHistorique: {
+        color: couleurs.or,
+        fontSize: tailles.saisie,
+        fontWeight: '700',
+        textAlign: 'center',
+    },
 });
