@@ -1,7 +1,8 @@
 import {Pressable, Text, View} from 'react-native';
 
 import type {Niveau} from '@/services/progressionService';
-import {couleurs, styles} from '@/view/ProgressionView.styles';
+import {couleurs} from '@/theme/couleurs';
+import {styles} from '@/view/ProgressionView.styles';
 
 type Props = {
     niveau: Niveau;

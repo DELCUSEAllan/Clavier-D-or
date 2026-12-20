@@ -6,8 +6,9 @@ import BoutonPrincipal from '@/components/BoutonPrincipal';
 import LogoClavierOr from '@/components/LogoClavierOr';
 import {useConnexionController} from '@/controller/useConnexionController';
 
-import {couleurs, styles} from './ConnexionView.styles';
 
+import { couleurs } from '@/theme/couleurs';
+import { styles } from './ConnexionView.styles';
 export default function ConnexionView() {
     const {
         email,

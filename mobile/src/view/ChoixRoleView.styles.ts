@@ -1,22 +1,7 @@
-import { StyleSheet } from 'react-native';
+import {StyleSheet} from 'react-native';
+import {couleurs} from '@/theme/couleurs';
+import {tailles} from '@/theme/tailles';
 
-export const couleurs = {
-    texte: '#F4F2ED',
-    secondaire: '#C4C7D0',
-    gris: '#1C1D22',
-    bordure: '#303038',
-    bleu: '#6DA3FF',
-    vert: '#42D6A0',
-    or: '#E8B84A',
-    rouge: '#FF7185',
-};
-
-const tailles = {
-    petit: 14,
-    texte: 15,
-    saisie: 16,
-    titre: 28,
-};
 export const styles = StyleSheet.create({
     ecran: {
         flex: 1,
@@ -31,7 +16,7 @@ export const styles = StyleSheet.create({
         width: 44,
         height: 44,
         borderRadius: 12,
-        backgroundColor: couleurs.gris,
+        backgroundColor: couleurs.carte,
         alignItems: 'center',
         justifyContent: 'center',
         marginBottom: 24,
@@ -60,7 +45,7 @@ export const styles = StyleSheet.create({
     carteRole: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: couleurs.gris,
+        backgroundColor: couleurs.carte,
         borderWidth: 1.5,
         borderColor: couleurs.bordure,
         borderRadius: 16,

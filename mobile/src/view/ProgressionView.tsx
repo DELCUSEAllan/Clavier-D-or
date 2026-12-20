@@ -6,7 +6,8 @@ import CarteNiveau from '@/components/CarteNiveau';
 import LogoClavierOr from '@/components/LogoClavierOr';
 
 import { useProgression } from '@/hooks/useProgression';
-import { couleurs, styles } from './ProgressionView.styles';
+import { couleurs } from '@/theme/couleurs';
+import { styles } from './ProgressionView.styles';
 
 export default function ProgressionView() {
     const {

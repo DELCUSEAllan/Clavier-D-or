@@ -5,7 +5,8 @@ import {Link} from 'expo-router';
 
 import BoutonPrincipal from '@/components/BoutonPrincipal';
 import {demanderReinitialisation} from '@/services/authentificationService';
-import {couleurs, styles} from './ConnexionView.styles';
+import { couleurs } from '@/theme/couleurs';
+import { styles } from './ConnexionView.styles';
 
 export default function MotDePasseOublieView() {
     const [email, setEmail] = useState('');

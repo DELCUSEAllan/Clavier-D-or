@@ -1,20 +1,6 @@
 import {StyleSheet} from 'react-native';
-
-export const couleurs = {
-    fond: '#0B0B0D',
-    texte: '#F4F2ED',
-    secondaire: '#A8ADB7',
-    or: '#E8B84A',
-    gris: '#1C1D22',
-    erreur: '#FF7588',
-};
-
-const tailles = {
-    petit: 14,
-    texte: 15,
-    saisie: 16,
-    titre: 28,
-};
+import {couleurs} from '@/theme/couleurs';
+import {tailles} from '@/theme/tailles';
 
 export const styles = StyleSheet.create({
     ecran: {
@@ -54,7 +40,7 @@ export const styles = StyleSheet.create({
     },
     champ: {
         minHeight: 54,
-        backgroundColor: couleurs.gris,
+        backgroundColor: couleurs.carte,
         borderRadius: 14,
         paddingHorizontal: 16,
         color: couleurs.texte,
@@ -117,7 +103,7 @@ export const styles = StyleSheet.create({
         borderRadius: 0,
     },
     messageErreur: {
-        color: couleurs.erreur,
+        color: couleurs.rouge,
         fontSize: 14,
         fontWeight: '500',
         marginTop: 12,

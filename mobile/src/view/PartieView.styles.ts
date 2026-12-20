@@ -1,22 +1,6 @@
-import { StyleSheet } from 'react-native';
-
-export const couleurs = {
-    fond: '#0B0B0D',
-    texte: '#F4F2ED',
-    secondaire: '#A8ADB7',
-    or: '#E8B84A',
-    gris: '#1C1D22',
-    grisfond: '#303038',
-    vertcorrecte: '#3BCB94',
-    rougeincorrecte: '#F05270'
-};
-
-const tailles = {
-    petit: 14,
-    texte: 15,
-    saisie: 16,
-    titre: 28,
-};
+import {StyleSheet} from 'react-native';
+import {couleurs} from '@/theme/couleurs';
+import {tailles} from '@/theme/tailles';
 
 export const styles = StyleSheet.create({
     ecran: {
@@ -43,11 +27,12 @@ export const styles = StyleSheet.create({
     },
     infoPartie: {
         color: couleurs.secondaire,
-        fontSize: 14
+        fontSize: tailles.texte,
+        fontWeight: '500',
     },
     retour: {
         color: couleurs.texte,
-        backgroundColor: couleurs.gris,
+        backgroundColor: couleurs.carte,
         borderRadius: 12,
         width: 44,
         height: 44,
@@ -60,8 +45,8 @@ export const styles = StyleSheet.create({
         gap: 12,
         padding: 18,
         marginBottom: 4,
-        backgroundColor: couleurs.gris,
-        borderColor: couleurs.grisfond,
+        backgroundColor: couleurs.carte,
+        borderColor: couleurs.bordure,
         borderWidth: 1,
         borderRadius: 16,
     },
@@ -75,15 +60,20 @@ export const styles = StyleSheet.create({
         fontSize: 12,
         fontWeight: '700',
     },
-    enonce: { color: couleurs.texte, fontSize: 20, lineHeight: 27, fontWeight: '700' },
+    enonce: {
+        color: couleurs.texte,
+        fontSize: 20,
+        lineHeight: 27,
+        fontWeight: '700'
+    },
     proposition: {
         flexDirection: 'row',
         alignItems: 'center',
         gap: 12,
         minHeight: 54,
         padding: 12,
-        backgroundColor: couleurs.gris,
-        borderColor: couleurs.grisfond,
+        backgroundColor: couleurs.carte,
+        borderColor: couleurs.bordure,
         borderWidth: 1,
         borderRadius: 12,
     },
@@ -93,7 +83,7 @@ export const styles = StyleSheet.create({
         lineHeight: 28,
         textAlign: 'center',
         borderRadius: 14,
-        backgroundColor: couleurs.grisfond,
+        backgroundColor: couleurs.bordure,
         color: couleurs.texte,
         fontWeight: '700',
     },
@@ -109,15 +99,15 @@ export const styles = StyleSheet.create({
         borderColor: couleurs.or,
     },
     propositionCorrecte: {
-        borderColor: couleurs.vertcorrecte,
+        borderColor: couleurs.reponseCorrecte,
         backgroundColor: '#122D24',
     },
     propositionIncorrecte: {
-        borderColor: couleurs.rougeincorrecte,
+        borderColor: couleurs.reponseIncorrecte,
         backgroundColor: '#361922',
     },
     viePerdue: {
-        color: couleurs.rougeincorrecte,
+        color: couleurs.reponseIncorrecte,
         fontWeight: '700',
     },
     resumeCorrection: {
@@ -126,17 +116,17 @@ export const styles = StyleSheet.create({
         gap: 6,
     },
     titreCorrection: {
-        color: couleurs.rougeincorrecte,
+        color: couleurs.reponseIncorrecte,
         fontSize: tailles.petit,
         fontWeight: '700',
     },
     titreCorrectionReussie: {
-        color: couleurs.vertcorrecte,
+        color: couleurs.reponseCorrecte,
     },
     barreProgression: {
         height: 7,
         borderRadius: 3,
-        backgroundColor: couleurs.grisfond,
+        backgroundColor: couleurs.carte,
         overflow: 'hidden',
         marginBottom: 16,
     },
@@ -182,7 +172,7 @@ export const styles = StyleSheet.create({
         flex: 1,
         minWidth: 0,
         minHeight: 66,
-        backgroundColor: couleurs.gris,
+        backgroundColor: couleurs.carte,
         borderColor: '#2D2E34',
         borderWidth: 1,
         borderRadius: 14,
@@ -198,12 +188,13 @@ export const styles = StyleSheet.create({
         textAlign: 'center',
     },
     bilanLibelle: {
-        color: '#A1A1AA',
-        fontSize: 10,
+        color: couleurs.secondaire,
+        fontSize: 12,
+        fontWeight: '500',
         textAlign: 'center',
     },
     bilanTheme: {
-        backgroundColor: couleurs.gris,
+        backgroundColor: couleurs.carte,
         borderColor: '#2D2E34',
         borderWidth: 1,
         borderRadius: 14,
@@ -227,7 +218,7 @@ export const styles = StyleSheet.create({
         borderWidth: 1,
         borderColor: couleurs.or,
         borderRadius: 12,
-        backgroundColor: couleurs.gris,
+        backgroundColor: couleurs.carte,
         justifyContent: 'center',
         alignItems: 'center',
         paddingHorizontal: 16,

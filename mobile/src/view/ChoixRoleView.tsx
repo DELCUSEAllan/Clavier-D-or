@@ -9,7 +9,8 @@ import {useSession} from '@/context/SessionContext';
 import ConfirmationRejeu from '@/components/ConfirmationRejeu';
 import {demarrerPartie, type PartieActuelle, recupererPartieActuelle, type RoleJoueur} from '@/services/partieService';
 
-import {couleurs, styles} from './ChoixRoleView.styles';
+import { couleurs } from '@/theme/couleurs';
+import { styles } from './ChoixRoleView.styles';
 
 type Role = {
     id: RoleJoueur;
