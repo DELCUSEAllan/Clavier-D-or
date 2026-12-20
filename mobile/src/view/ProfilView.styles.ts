@@ -1,4 +1,5 @@
 import {StyleSheet} from 'react-native';
+
 import {couleurs} from '@/theme/couleurs';
 import {tailles} from '@/theme/tailles';
 
@@ -9,9 +10,12 @@ export const styles = StyleSheet.create({
     },
 
     contenu: {
+        width: '100%',
+        maxWidth: 640,
+        alignSelf: 'center',
         paddingHorizontal: 24,
         paddingTop: 24,
-        paddingBottom: 32,
+        paddingBottom: 40,
     },
 
     titre: {
@@ -22,44 +26,146 @@ export const styles = StyleSheet.create({
         marginBottom: 20,
     },
 
+    titreSection: {
+        color: couleurs.texte,
+        fontSize: 20,
+        fontWeight: '700',
+        marginTop: 28,
+        marginBottom: 16,
+    },
+
     carte: {
         backgroundColor: couleurs.carte,
         borderColor: couleurs.bordure,
         borderWidth: 1,
         borderRadius: 16,
-        padding: 18,
+        padding: 20,
     },
 
-    libelle: {
-        color: couleurs.secondaire,
-        fontSize: tailles.texte,
-        fontWeight: '500',
+    identite: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 16,
+    },
+
+    avatar: {
+        width: 58,
+        height: 58,
+        borderRadius: 29,
+        backgroundColor: couleurs.fondBoutonNiveau,
+        borderWidth: 1,
+        borderColor: couleurs.bordureBoutonNiveau,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+
+    initiale: {
+        color: couleurs.or,
+        fontSize: 26,
+        fontWeight: '800',
+    },
+
+    informationsUtilisateur: {
+        flex: 1,
+        minWidth: 0,
+        gap: 5,
     },
 
     pseudo: {
         color: couleurs.texte,
-        fontSize: 20,
+        fontSize: 21,
         fontWeight: '700',
-        marginTop: 6,
+    },
+
+    email: {
+        color: couleurs.secondaire,
+        fontSize: tailles.petit,
+        lineHeight: 20,
+        flexShrink: 1,
+    },
+
+    carteScore: {
+        backgroundColor: couleurs.fondBoutonNiveau,
+        borderColor: couleurs.bordureBoutonNiveau,
+        borderWidth: 1,
+        borderRadius: 16,
+        padding: 20,
+        marginBottom: 12,
+        alignItems: 'center',
+    },
+
+    libelleScore: {
+        color: couleurs.or,
+        fontSize: tailles.petit,
+        fontWeight: '700',
+        letterSpacing: 1.5,
+    },
+
+    valeurScore: {
+        color: couleurs.texte,
+        fontSize: 30,
+        fontWeight: '800',
+        textAlign: 'center',
+        marginTop: 10,
+    },
+
+    scoreMaximal: {
+        color: couleurs.secondaire,
+        fontSize: 18,
+        fontWeight: '500',
+    },
+
+    barreProgression: {
+        width: '100%',
+        height: 10,
+        borderRadius: 5,
+        backgroundColor: couleurs.bordure,
+        overflow: 'hidden',
+        marginTop: 18,
+    },
+
+    progressionScore: {
+        height: '100%',
+        borderRadius: 5,
+        backgroundColor: couleurs.or,
+    },
+
+    pourcentageScore: {
+        color: couleurs.or,
+        fontSize: tailles.petit,
+        fontWeight: '600',
+        marginTop: 10,
+    },
+
+    grilleStatistiques: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        gap: 12,
+    },
+
+    chargement: {
+        paddingVertical: 32,
+        alignItems: 'center',
     },
 
     boutonDeconnexion: {
-        marginTop: 24,
-        minHeight: 48,
-        paddingVertical: 12,
+        marginTop: 28,
+        minHeight: 52,
         paddingHorizontal: 16,
+        paddingVertical: 14,
         alignItems: 'center',
         justifyContent: 'center',
         backgroundColor: couleurs.fondDeconnexion,
         borderWidth: 1,
         borderColor: couleurs.rouge,
-        borderRadius: 12,
+        borderRadius: 14,
     },
 
     texteDeconnexion: {
         color: couleurs.rouge,
         fontSize: tailles.saisie,
         fontWeight: '700',
+        textAlign: 'center',
     },
 
     boutonPresse: {
@@ -68,8 +174,9 @@ export const styles = StyleSheet.create({
 
     erreur: {
         color: couleurs.rouge,
-        fontSize: tailles.petit,
-        lineHeight: 20,
-        marginTop: 16,
+        fontSize: tailles.texte,
+        lineHeight: 22,
+        marginTop: 12,
+        textAlign: 'center',
     },
 });

@@ -1,14 +1,25 @@
-import {Pressable, ScrollView, Text, View} from 'react-native';
+import {ActivityIndicator, Pressable, ScrollView, Text, View,} from 'react-native';
+
 import {SafeAreaView} from 'react-native-safe-area-context';
 
 import LogoClavierOr from '@/components/LogoClavierOr';
+import CarteStatistique from '@/components/CarteStatistique';
+
 import {useProfilController} from '@/controller/useProfilController';
 
+import {couleurs} from '@/theme/couleurs';
 import {styles} from './ProfilView.styles';
 
 export default function ProfilView() {
     const {
         utilisateur,
+        initialeUtilisateur,
+        statistiques,
+        nombreAbandons,
+        scoreMaximalGlobal,
+        pourcentageScoreGlobal,
+        chargementStatistiques,
+        erreurStatistiques,
         enCours,
         messageErreur,
         gererDeconnexion,
@@ -30,42 +41,166 @@ export default function ProfilView() {
                 <LogoClavierOr/>
 
                 <Text accessibilityRole="header" style={styles.titre}>
-                    Profil
+                    Mon profil
                 </Text>
 
-                <View style={styles.carte}>
-                    <Text style={styles.libelle}>Pseudo</Text>
-
-                    <Text style={styles.pseudo}>
-                        {utilisateur.pseudo}
-                    </Text>
-
-                    <Pressable
-                        accessibilityRole="button"
-                        accessibilityState={{disabled: enCours}}
-                        disabled={enCours}
-                        onPress={gererDeconnexion}
-                        style={({pressed}) => [
-                            styles.boutonDeconnexion,
-                            (pressed || enCours) && styles.boutonPresse,
-                        ]}
-                    >
-                        <Text style={styles.texteDeconnexion}>
-                            {enCours
-                                ? 'Déconnexion…'
-                                : 'Se déconnecter'}
+                <View style={[styles.carte, styles.identite]}>
+                    <View style={styles.avatar}>
+                        <Text style={styles.initiale}>
+                            {initialeUtilisateur}
                         </Text>
-                    </Pressable>
+                    </View>
 
-                    {messageErreur !== '' && (
-                        <Text
-                            accessibilityRole="alert"
-                            style={styles.erreur}
-                        >
-                            {messageErreur}
+                    <View style={styles.informationsUtilisateur}>
+                        <Text style={styles.pseudo}>
+                            {utilisateur.pseudo}
                         </Text>
-                    )}
+
+                        <Text style={styles.email}>
+                            {utilisateur.email}
+                        </Text>
+                    </View>
                 </View>
+
+                <Text
+                    accessibilityRole="header"
+                    style={styles.titreSection}
+                >
+                    Mes statistiques
+                </Text>
+
+                {chargementStatistiques && !statistiques && (
+                    <View style={styles.chargement}>
+                        <ActivityIndicator
+                            size="large"
+                            color={couleurs.or}
+                            accessibilityLabel="Chargement des statistiques"
+                        />
+                    </View>
+                )}
+
+                {erreurStatistiques !== '' && (
+                    <Text
+                        accessibilityRole="alert"
+                        style={styles.erreur}
+                    >
+                        {erreurStatistiques}
+                    </Text>
+                )}
+
+                {statistiques && (
+                    <>
+                        <View style={styles.carteScore}>
+                            <Text style={styles.libelleScore}>
+                                SCORE GLOBAL
+                            </Text>
+
+                            <Text style={styles.valeurScore}>
+                                {statistiques.score_global.toLocaleString('fr-FR')}
+
+                                <Text style={styles.scoreMaximal}>
+                                    {' / '}
+                                    {scoreMaximalGlobal.toLocaleString('fr-FR')}
+                                </Text>
+                            </Text>
+
+                            <View
+                                accessibilityRole="progressbar"
+                                accessibilityLabel="Progression du score global"
+                                accessibilityValue={{
+                                    min: 0,
+                                    max: 100,
+                                    now: Math.round(pourcentageScoreGlobal),
+                                }}
+                                style={styles.barreProgression}
+                            >
+                                <View
+                                    style={[
+                                        styles.progressionScore,
+                                        {
+                                            width: `${pourcentageScoreGlobal}%`,
+                                        },
+                                    ]}
+                                />
+                            </View>
+
+                            <Text style={styles.pourcentageScore}>
+                                {pourcentageScoreGlobal.toLocaleString(
+                                    'fr-FR',
+                                    {maximumFractionDigits: 1},
+                                )} % du score maximal
+                            </Text>
+                        </View>
+
+                        <View style={styles.grilleStatistiques}>
+                            <CarteStatistique
+                                libelle="Parties jouées"
+                                valeur={statistiques.nombre_parties}
+                            />
+
+                            <CarteStatistique
+                                libelle="Niveau maximal"
+                                valeur={
+                                    statistiques.niveau_maximal_atteint || '—'
+                                }
+                                couleur={couleurs.or}
+                            />
+
+                            <CarteStatistique
+                                libelle="Victoires"
+                                valeur={statistiques.victoires}
+                                couleur={couleurs.vert}
+                            />
+
+                            <CarteStatistique
+                                libelle="Défaites"
+                                valeur={statistiques.defaites}
+                                couleur={couleurs.rouge}
+                            />
+
+                            <CarteStatistique
+                                libelle="Abandons"
+                                valeur={nombreAbandons}
+                                couleur={couleurs.secondaire}
+                            />
+
+                            <CarteStatistique
+                                libelle="Record en partie"
+                                valeur={
+                                    statistiques.meilleur_score_partie
+                                        .toLocaleString('fr-FR')
+                                }
+                                couleur={couleurs.bleu}
+                            />
+                        </View>
+                    </>
+                )}
+
+                <Pressable
+                    accessibilityRole="button"
+                    accessibilityState={{disabled: enCours}}
+                    disabled={enCours}
+                    onPress={gererDeconnexion}
+                    style={({pressed}) => [
+                        styles.boutonDeconnexion,
+                        (pressed || enCours) && styles.boutonPresse,
+                    ]}
+                >
+                    <Text style={styles.texteDeconnexion}>
+                        {enCours
+                            ? 'Déconnexion…'
+                            : 'Se déconnecter'}
+                    </Text>
+                </Pressable>
+
+                {messageErreur !== '' && (
+                    <Text
+                        accessibilityRole="alert"
+                        style={styles.erreur}
+                    >
+                        {messageErreur}
+                    </Text>
+                )}
             </ScrollView>
         </SafeAreaView>
     );
