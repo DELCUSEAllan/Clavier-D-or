@@ -1,10 +1,14 @@
+import type {ReactNode} from 'react';
 import {Pressable, Text, View} from 'react-native';
 
 import BoutonPrincipal from '@/components/BoutonPrincipal';
-import type {CorrectionReponse} from '@/services/partieService';
-import type {ReactNode} from 'react';
+import PanneauSpatial from '@/components/PanneauSpatial';
 
-import {styles} from './PartieView.styles';
+import type {CorrectionReponse} from '@/services/partieService';
+
+import {couleurs} from '@/theme/couleurs';
+
+import {styles} from './ReponsesQuestionView.styles';
 
 type ReponsesQuestionViewProps = {
     propositions: readonly string[];
@@ -29,104 +33,185 @@ export default function ReponsesQuestionView({
                                                  children,
                                                  activationJoker,
                                              }: ReponsesQuestionViewProps) {
-
-    const verrouillee = envoi || activationJoker || correction !== null;
+    const verrouillee =
+        envoi || activationJoker || correction !== null;
 
     return (
-        <>
-            {propositions.map((proposition, index) => {
-                const selectionnee = choix === proposition;
-                const bonne = correction !== null && proposition === correction.reponse_correcte;
-                const mauvaise = correction !== null && selectionnee && !correction.est_correcte;
+        <View style={styles.conteneur}>
+            <View
+                style={styles.listeReponses}
+                accessibilityRole="radiogroup"
+                accessibilityLabel="Réponses proposées"
+            >
+                {propositions.map((proposition, index) => {
+                    const lettre = String.fromCharCode(65 + index);
 
-                return (
-                    <Pressable
-                        key={index}
-                        accessibilityRole="button"
-                        accessibilityState={{ selected: selectionnee, disabled: verrouillee }}
-                        disabled={verrouillee}
-                        onPress={() => onChoisir(proposition)}
-                        style={[
-                            styles.proposition,
-                            selectionnee && !correction && styles.propositionSelectionnee,
-                            bonne && styles.propositionCorrecte,
-                            mauvaise && styles.propositionIncorrecte,
-                        ]}
-                    >
-                        <Text style={styles.lettre}>
-                            {String.fromCharCode(65 + index)}
-                        </Text>
-                        <Text style={styles.texteProposition}>{proposition}</Text>
+                    const selectionnee = choix === proposition;
 
-                        {mauvaise ? (
-                            <Text
-                                accessibilityLabel="Réponse incorrecte"
-                                style={styles.texteProposition}
+                    const bonne =
+                        correction !== null &&
+                        proposition === correction.reponse_correcte;
+
+                    const mauvaise =
+                        correction !== null &&
+                        selectionnee &&
+                        !correction.est_correcte;
+
+                    let couleurAccent: string =
+                        couleurs.bordurePanneau;
+
+                    if (bonne) {
+                        couleurAccent = couleurs.vert;
+                    } else if (mauvaise) {
+                        couleurAccent = couleurs.rouge;
+                    } else if (selectionnee) {
+                        couleurAccent = couleurs.bleu;
+                    }
+
+                    return (
+                        <Pressable
+                            key={index}
+                            accessibilityRole="radio"
+                            accessibilityLabel={
+                                `${lettre}. ${proposition}` +
+                                (bonne ? '. Bonne réponse' : '') +
+                                (mauvaise ? '. Réponse incorrecte' : '')
+                            }
+                            accessibilityState={{
+                                checked: selectionnee,
+                                disabled: verrouillee,
+                            }}
+                            disabled={verrouillee}
+                            onPress={() => onChoisir(proposition)}
+                            style={({pressed}) => [
+                                pressed && styles.appuye,
+                            ]}
+                        >
+                            <PanneauSpatial
+                                couleurAccent={couleurAccent}
+                                principal={
+                                    selectionnee || bonne || mauvaise
+                                }
+                                style={styles.proposition}
                             >
-                                ✕
-                            </Text>
-                        ) : bonne ? (
-                            <Text
-                                accessibilityLabel="Bonne réponse"
-                                style={styles.texteProposition}
-                            >
-                                ✓
-                            </Text>
-                        ) : null}
-                    </Pressable>
-                );
-            })}
+                                <View style={styles.ligneReponse}>
+                                    <View
+                                        style={[
+                                            styles.touche,
+                                            {
+                                                borderColor: couleurAccent,
+                                            },
+                                        ]}
+                                    >
+                                        <Text
+                                            style={[
+                                                styles.lettre,
+                                                (selectionnee || bonne) && {
+                                                    color: couleurAccent,
+                                                },
+                                            ]}
+                                        >
+                                            {lettre}
+                                        </Text>
+                                    </View>
+
+                                    <Text style={styles.texteProposition}>
+                                        {proposition}
+                                    </Text>
+
+                                    {bonne && (
+                                        <Text style={styles.symboleCorrect}>
+                                            ✓
+                                        </Text>
+                                    )}
+
+                                    {mauvaise && (
+                                        <Text style={styles.symboleIncorrect}>
+                                            ✕
+                                        </Text>
+                                    )}
+                                </View>
+                            </PanneauSpatial>
+                        </Pressable>
+                    );
+                })}
+            </View>
 
             {!correction && children}
 
             {!correction && (
                 <BoutonPrincipal
-                    libelle={envoi ? 'Validation…' : 'Valider la réponse'}
-                    desactive={choix === null || envoi || activationJoker}
+                    libelle={
+                        envoi
+                            ? 'Validation…'
+                            : 'Valider la réponse'
+                    }
+                    desactive={
+                        choix === null || envoi || activationJoker
+                    }
+                    chargement={envoi}
                     onPress={onValider}
                 />
             )}
 
             {erreur !== '' && (
-                <Text accessibilityLiveRegion="polite" style={styles.infoPartie}>
+                <Text
+                    accessibilityRole="alert"
+                    accessibilityLiveRegion="polite"
+                    style={styles.erreur}
+                >
                     {erreur}
                 </Text>
             )}
 
             {correction && (
-                <View
-                    style={[
-                        styles.proposition,
-                        styles.resumeCorrection,
+                <PanneauSpatial
+                    couleurAccent={
                         correction.est_correcte
-                            ? styles.propositionCorrecte
-                            : styles.encadreCorrection,
-                    ]}
+                            ? couleurs.vert
+                            : couleurs.rouge
+                    }
+                    style={styles.correction}
                 >
                     <Text
                         accessibilityLiveRegion="polite"
                         style={[
                             styles.titreCorrection,
-                            correction.est_correcte && styles.titreCorrectionReussie,
+                            {
+                                color: correction.est_correcte
+                                    ? couleurs.vert
+                                    : couleurs.rouge,
+                            },
                         ]}
                     >
-                        {`La bonne réponse était : ${correction.reponse_correcte}`}
+                        {correction.est_correcte
+                            ? 'BONNE RÉPONSE'
+                            : 'MAUVAISE RÉPONSE'}
                     </Text>
 
-                    {correction.est_correcte ? (
-                        <Text style={styles.infoPartie}>
-                            {`+ ${correction.points_gagnes.toLocaleString('fr-FR')} points`}
-                        </Text>
-                    ) : (
-                        <Text
-                            style={[styles.infoPartie, styles.viePerdue]}
-                            accessibilityLabel="Une vie perdue"
-                        >
-                            −1 vie ♥
+                    {!correction.est_correcte && (
+                        <Text style={styles.texteCorrection}>
+                            La bonne réponse était :{' '}
+                            {correction.reponse_correcte}
                         </Text>
                     )}
-                </View>
+
+                    <Text
+                        style={[
+                            styles.resultatCorrection,
+                            {
+                                color: correction.est_correcte
+                                    ? couleurs.or
+                                    : couleurs.rouge,
+                            },
+                        ]}
+                    >
+                        {correction.est_correcte
+                            ? `+ ${correction.points_gagnes.toLocaleString('fr-FR')} points`
+                            : '−1 vie'}
+                    </Text>
+                </PanneauSpatial>
             )}
-        </>
+        </View>
     );
 }

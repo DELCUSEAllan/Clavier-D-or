@@ -12,6 +12,10 @@ import {styles} from './PartieView.styles';
 
 import type {RequeteAuthentifiee} from '@/services/apiService';
 
+import PanneauSpatial from '@/components/PanneauSpatial';
+
+import {couleurs} from '@/theme/couleurs';
+
 type Props = {
     partieId: number;
     requete: RequeteAuthentifiee | null;
@@ -110,17 +114,24 @@ export default function PartieView({ partieId, requete }: Props) {
                 </Text>
             ) : (
                 <View style={styles.contenu}>
-                    <View style={styles.carteQuestion}>
+                    <PanneauSpatial
+                        couleurAccent={couleurs.or}
+                        style={styles.carteQuestion}
+                    >
                         <Text style={styles.badge}>
                             {resultat.question.type_question === 'VF'
-                                ? 'Vrai / Faux'
-                                : resultat.question.type_question || 'Question'}
+                                ? 'VRAI / FAUX'
+                                : resultat.question.type_question || 'QUESTION'}
                         </Text>
 
-                        <Text style={styles.enonce}>
-                            {resultat.question.intitule?.trim() || 'Énoncé indisponible.'}
+                        <Text
+                            accessibilityRole="header"
+                            style={styles.enonce}
+                        >
+                            {resultat.question.intitule?.trim()
+                                || 'Énoncé indisponible.'}
                         </Text>
-                    </View>
+                    </PanneauSpatial>
 
                     <ReponsesQuestionView
                         propositions={resultat.question.propositions}
