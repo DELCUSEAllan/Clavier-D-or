@@ -1,170 +1,79 @@
-import {useRef, useState} from 'react';
-import {Pressable, ScrollView, Text, View} from 'react-native';
+import {Image, type ImageSourcePropType, Pressable, ScrollView, Text, View,} from 'react-native';
+
 import {SafeAreaView} from 'react-native-safe-area-context';
-import {router, useLocalSearchParams} from 'expo-router';
 
 import BoutonPrincipal from '@/components/BoutonPrincipal';
-import {useSession} from '@/context/SessionContext';
-
 import ConfirmationRejeu from '@/components/ConfirmationRejeu';
-import {demarrerPartie, type PartieActuelle, recupererPartieActuelle, type RoleJoueur} from '@/services/partieService';
+import PanneauSpatial from '@/components/PanneauSpatial';
 
-import { couleurs } from '@/theme/couleurs';
-import { styles } from './ChoixRoleView.styles';
+import {useChoixRoleController} from '@/controller/useChoixRoleController';
+
+import type {RoleJoueur} from '@/services/partieService';
+
+import {couleurs} from '@/theme/couleurs';
+
+import {styles} from './ChoixRoleView.styles';
 
 type Role = {
     id: RoleJoueur;
     nom: string;
     description: string;
     joker: string;
-    icone: string;
+    image: ImageSourcePropType;
     couleur: string;
-    fond: string;
 };
 
 const roles: Role[] = [
     {
         id: 'front',
         nom: 'Front-end',
-        description: 'Interface, HTML, CSS et JavaScript.',
+        description: 'Interfaces, HTML, CSS et JavaScript.',
         joker: 'Changer de question',
-        icone: '</>',
+        image: require('../../assets/images/roles/front.png'),
         couleur: couleurs.bleu,
-        fond: '#172A49',
     },
     {
         id: 'back',
         nom: 'Back-end',
         description: 'API, bases de données et logique métier.',
-        joker: 'Seconde tentative',
-        icone: 'DB',
+        joker: 'Obtenir une seconde tentative',
+        image: require('../../assets/images/roles/back.png'),
         couleur: couleurs.vert,
-        fond: '#12352D',
     },
     {
         id: 'mobile',
         nom: 'Mobile',
         description: 'Applications Android, iOS et ergonomie.',
-        joker: 'Obtenir un indice',
-        icone: 'APP',
+        joker: 'Révéler la première lettre de la réponse',
+        image: require('../../assets/images/roles/mobile.png'),
         couleur: couleurs.or,
-        fond: '#352D19',
     },
 ];
 
 export default function ChoixRoleView() {
-    const {requeteAuthentifiee} = useSession();
+    const {
+        roleChoisi,
+        enCours,
+        erreur,
+        estRejeu,
+        numeroNiveau,
+        partieAConfirmer,
+        demarrageAutorise,
+        selectionnerRole,
+        retourner,
+        commencerPartie,
+        annulerRejeu,
+        confirmerRejeu,
+    } = useChoixRoleController();
 
-    const {niveau, mode} = useLocalSearchParams<{
-        niveau?: string;
-        mode?: string;
-    }>();
-
-    const [roleChoisi, setRoleChoisi] = useState<Role>(roles[0]);
-    const [enCours, setEnCours] = useState(false);
-    const [erreur, setErreur] = useState('');
-
-    const [partieAConfirmer, setPartieAConfirmer] = useState<PartieActuelle | null>(null);
-    const lancementEnCours = useRef(false);
-    const estRejeu = mode === 'rejeu';
-
-    function retourner() {
-        if (enCours) return;
-
-        if (router.canGoBack()) {
-            router.back();
-        } else {
-            router.replace('/');
-        }
-    }
-
-    async function commencerPartie(confirmation?: PartieActuelle) {
-        if (!requeteAuthentifiee || lancementEnCours.current) return;
-        if (estRejeu && !niveau) {
-            setErreur('Ce niveau est invalide.');
-            return;
-        }
-
-        const numeroNiveau =
-            niveau === undefined ? undefined : Number(niveau);
-
-        if (
-            numeroNiveau !== undefined &&
-            (
-                !Number.isSafeInteger(numeroNiveau) ||
-                numeroNiveau < 1 ||
-                numeroNiveau > 6
-            )
-        ) {
-            setErreur('Ce niveau est invalide.');
-            return;
-        }
-
-        lancementEnCours.current = true;
-        setPartieAConfirmer(null);
-        setEnCours(true);
-        setErreur('');
-
-        try {
-            if (estRejeu && !confirmation) {
-                const partieActuelle = await recupererPartieActuelle(
-                    requeteAuthentifiee
-                );
-
-                if (partieActuelle?.action_attendue === 'reprendre') {
-                    const estNiveauActuel =
-                        partieActuelle.partie.niveau_actuel === numeroNiveau;
-
-                    if (estNiveauActuel) {
-                        router.replace({
-                            pathname: '/partie/[id]',
-                            params: {
-                                id: String(partieActuelle.partie.id),
-                            },
-                        });
-
-                        return;
-                    }
-
-                    setPartieAConfirmer(partieActuelle);
-                    return;
-                }
-            }
-
-            const resultat = await demarrerPartie(
-                requeteAuthentifiee,
-                roleChoisi.id,
-                numeroNiveau,
-                estRejeu ? {partieConfirmee: confirmation ?? null} : undefined,
-            );
-
-            if (resultat.type === 'existante') {
-                router.replace('/');
-                return;
-            }
-
-            router.replace({
-                pathname: '/partie/[id]',
-                params: {
-                    id: String(resultat.partieId),
-                },
-            });
-        } catch (erreur) {
-            setErreur(
-                erreur instanceof Error
-                    ? erreur.message
-                    : 'Impossible de démarrer la partie.',
-            );
-        } finally {
-            lancementEnCours.current = false;
-            setEnCours(false);
-        }
-    }
+    const roleSelectionne = roles.find(
+        (role) => role.id === roleChoisi,
+    );
 
     return (
         <SafeAreaView
             style={styles.ecran}
-            edges={['top', 'left', 'right']}
+            edges={['top', 'left', 'right', 'bottom']}
         >
             <ScrollView
                 contentContainerStyle={styles.contenu}
@@ -173,80 +82,149 @@ export default function ChoixRoleView() {
                 <Pressable
                     accessibilityRole="button"
                     accessibilityLabel="Retour"
-                    style={styles.retour}
-                    onPress={retourner}
                     disabled={enCours}
+                    onPress={retourner}
+                    style={({pressed}) => [
+                        styles.retour,
+                        pressed && styles.appuye,
+                    ]}
                 >
                     <Text style={styles.fleche}>‹</Text>
+
+                    <Text style={styles.texteRetour}>
+                        Retour
+                    </Text>
                 </Pressable>
 
-                <Text accessibilityRole="header" style={styles.titre}>
-                    {estRejeu ? `Rejouer le niveau ${niveau}` : 'Choisis ton rôle'}
+                <Text style={styles.surtitre}>
+                    {estRejeu
+                        ? `REJEU · NIVEAU ${numeroNiveau}`
+                        : 'PRÉPARATION DE LA MISSION'}
+                </Text>
+
+                <Text
+                    accessibilityRole="header"
+                    style={styles.titre}
+                >
+                    Choisis ton rôle
                 </Text>
 
                 <Text style={styles.sousTitre}>
-                    Ton rôle détermine le joker disponible pendant la partie.
+                    Ton rôle détermine le joker disponible
+                    pendant la partie.
                 </Text>
 
-                <View style={styles.listeRoles}>
+                <View
+                    accessibilityRole="radiogroup"
+                    accessibilityLabel="Choix du rôle"
+                    style={styles.listeRoles}
+                >
                     {roles.map((role) => {
-                        const selectionne = roleChoisi.id === role.id;
+                        const selectionne =
+                            roleChoisi === role.id;
 
                         return (
                             <Pressable
                                 key={role.id}
                                 accessibilityRole="radio"
+                                accessibilityLabel={
+                                    `${role.nom}. ${role.description} ` +
+                                    `Joker : ${role.joker}.`
+                                }
                                 accessibilityState={{
                                     checked: selectionne,
                                     disabled: enCours,
                                 }}
                                 disabled={enCours}
-                                onPress={() => setRoleChoisi(role)}
-                                style={[
-                                    styles.carteRole,
-                                    selectionne && styles.carteSelectionnee,
+                                onPress={() =>
+                                    selectionnerRole(role.id)
+                                }
+                                style={({pressed}) => [
+                                    pressed && styles.appuye,
                                 ]}
                             >
-                                <View
-                                    style={[
-                                        styles.iconeRole,
-                                        {backgroundColor: role.fond},
-                                    ]}
+                                <PanneauSpatial
+                                    couleurAccent={
+                                        selectionne
+                                            ? role.couleur
+                                            : couleurs.bordurePanneau
+                                    }
+                                    principal={selectionne}
+                                    style={styles.carteRole}
                                 >
-                                    <Text
-                                        style={[
-                                            styles.texteIcone,
-                                            {color: role.couleur},
-                                        ]}
-                                    >
-                                        {role.icone}
-                                    </Text>
-                                </View>
+                                    <View style={styles.ligneRole}>
+                                        <Image
+                                            source={role.image}
+                                            resizeMode="contain"
+                                            accessible={false}
+                                            style={styles.imageRole}
+                                        />
 
-                                <View style={styles.informations}>
-                                    <Text style={styles.nomRole}>
-                                        {role.nom}
-                                    </Text>
+                                        <View
+                                            style={styles.informations}
+                                        >
+                                            <View
+                                                style={styles.enteteRole}
+                                            >
+                                                <Text
+                                                    style={[
+                                                        styles.nomRole,
+                                                        selectionne && {
+                                                            color: role.couleur,
+                                                        },
+                                                    ]}
+                                                >
+                                                    {role.nom}
+                                                </Text>
 
-                                    <Text style={styles.description}>
-                                        {role.description}
-                                    </Text>
+                                                <View
+                                                    style={[
+                                                        styles.indicateur,
+                                                        selectionne && {
+                                                            borderColor:
+                                                            role.couleur,
+                                                        },
+                                                    ]}
+                                                >
+                                                    {selectionne && (
+                                                        <View
+                                                            style={[
+                                                                styles.point,
+                                                                {
+                                                                    backgroundColor:
+                                                                    role.couleur,
+                                                                },
+                                                            ]}
+                                                        />
+                                                    )}
+                                                </View>
+                                            </View>
 
-                                    <Text
-                                        style={[
-                                            styles.joker,
-                                            {color: role.couleur},
-                                        ]}
-                                    >
-                                        Joker : {role.joker}
-                                    </Text>
-                                </View>
+                                            <Text
+                                                style={styles.description}
+                                            >
+                                                {role.description}
+                                            </Text>
+                                        </View>
+                                    </View>
 
-                                {selectionne && (
-                                    <Text style={styles.validation}>
-                                        ✓
-                                    </Text>
-                                )}
+                                    <View style={styles.zoneJoker}>
+                                        <Text
+                                            style={[
+                                                styles.libelleJoker,
+                                                {color: role.couleur},
+                                            ]}
+                                        >
+                                            JOKER
+                                        </Text>
+
+                                        <Text
+                                            style={styles.texteJoker}
+                                        >
+                                            {role.joker}
+                                        </Text>
+                                    </View>
+                                </PanneauSpatial>
                             </Pressable>
                         );
                     })}
@@ -256,18 +234,21 @@ export default function ChoixRoleView() {
                     libelle={
                         enCours
                             ? 'Démarrage…'
-                            : `Commencer avec ${roleChoisi.nom}`
+                            : `Commencer avec ${roleSelectionne?.nom ?? ''}`
                     }
-                    desactive={enCours || !requeteAuthentifiee}
+                    desactive={!demarrageAutorise}
+                    chargement={enCours}
                     onPress={() => void commencerPartie()}
                 />
 
                 <Text style={styles.avertissement}>
-                    Tu ne pourras plus changer de rôle après le démarrage.
+                    Tu ne pourras plus changer de rôle
+                    après le démarrage.
                 </Text>
 
                 {erreur !== '' && (
                     <Text
+                        accessibilityRole="alert"
                         accessibilityLiveRegion="polite"
                         style={styles.erreur}
                     >
@@ -275,12 +256,13 @@ export default function ChoixRoleView() {
                     </Text>
                 )}
             </ScrollView>
-            {partieAConfirmer && (
+
+            {partieAConfirmer && numeroNiveau !== undefined && (
                 <ConfirmationRejeu
                     active={partieAConfirmer}
-                    niveauCible={Number(niveau)}
-                    onAnnuler={() => setPartieAConfirmer(null)}
-                    onConfirmer={() => void commencerPartie(partieAConfirmer)}
+                    niveauCible={numeroNiveau}
+                    onAnnuler={annulerRejeu}
+                    onConfirmer={confirmerRejeu}
                 />
             )}
         </SafeAreaView>

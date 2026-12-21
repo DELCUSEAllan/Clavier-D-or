@@ -1,109 +1,172 @@
 import {StyleSheet} from 'react-native';
+
 import {couleurs} from '@/theme/couleurs';
+import {polices} from '@/theme/polices';
 import {tailles} from '@/theme/tailles';
 
 export const styles = StyleSheet.create({
     ecran: {
         flex: 1,
-        backgroundColor: 'transparent',
     },
+
     contenu: {
+        width: '100%',
+        maxWidth: 640,
+        alignSelf: 'center',
         paddingHorizontal: 24,
         paddingTop: 16,
-        paddingBottom: 32,
+        paddingBottom: 40,
     },
+
     retour: {
-        width: 44,
-        height: 44,
-        borderRadius: 12,
-        backgroundColor: couleurs.carte,
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginBottom: 24,
-    },
-    fleche: {
-        color: couleurs.texte,
-        fontSize: tailles.titre,
-        lineHeight: 32,
-    },
-    titre: {
-        color: couleurs.texte,
-        fontSize: tailles.titre,
-        fontWeight: '700',
-    },
-    sousTitre: {
-        color: couleurs.secondaire,
-        fontSize: tailles.texte,
-        lineHeight: 22,
-        marginTop: 8,
-        marginBottom: 24,
-    },
-    listeRoles: {
-        gap: 12,
-        marginBottom: 24,
-    },
-    carteRole: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: couleurs.carte,
-        borderWidth: 1.5,
-        borderColor: couleurs.bordure,
-        borderRadius: 16,
-        padding: 16,
-        minHeight: 108,
+        alignSelf: 'flex-start',
+        minHeight: 44,
+        gap: 8,
+        marginBottom: 16,
+    },
+
+    fleche: {
+        color: couleurs.or,
+        fontSize: 32,
+    },
+
+    texteRetour: {
+        color: couleurs.secondaire,
+        fontFamily: polices.sousTitre,
+        fontSize: tailles.texte,
+    },
+
+    surtitre: {
+        color: couleurs.or,
+        fontFamily: polices.information,
+        fontSize: tailles.petit,
+        letterSpacing: 1.5,
+        marginBottom: 8,
+    },
+
+    titre: {
+        color: couleurs.texte,
+        fontFamily: polices.titre,
+        fontSize: tailles.titrePrincipal,
+        marginBottom: 12,
+    },
+
+    sousTitre: {
+        color: couleurs.secondaire,
+        fontFamily: polices.texte,
+        fontSize: tailles.texte,
+        lineHeight: 22,
+        marginBottom: 24,
+    },
+
+    listeRoles: {
+        gap: 16,
+        marginBottom: 24,
+    },
+
+    carteRole: {
+        paddingHorizontal: 16,
+        paddingVertical: 18,
+    },
+
+    ligneRole: {
+        flexDirection: 'row',
+        alignItems: 'center',
         gap: 14,
     },
-    carteSelectionnee: {
-        borderColor: '#397BFF',
-        backgroundColor: '#151E30',
+
+    imageRole: {
+        width: '24%',
+        maxWidth: 84,
+        aspectRatio: 1,
     },
-    iconeRole: {
-        width: 48,
-        height: 48,
-        borderRadius: 24,
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
-    texteIcone: {
-        fontSize: tailles.saisie,
-        fontWeight: '700',
-    },
+
     informations: {
         flex: 1,
-        gap: 5,
+        gap: 8,
     },
+
+    enteteRole: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 8,
+    },
+
     nomRole: {
+        flexShrink: 1,
         color: couleurs.texte,
+        fontFamily: polices.titre,
         fontSize: 17,
-        fontWeight: '700',
     },
+
     description: {
         color: couleurs.secondaire,
+        fontFamily: polices.texte,
         fontSize: tailles.petit,
-        lineHeight: 18,
+        lineHeight: 20,
     },
-    joker: {
+
+    indicateur: {
+        width: 20,
+        height: 20,
+        borderRadius: 10,
+        borderWidth: 1.5,
+        borderColor: couleurs.inactif,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+
+    point: {
+        width: 10,
+        height: 10,
+        borderRadius: 5,
+    },
+
+    zoneJoker: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12,
+        marginTop: 14,
+        paddingTop: 12,
+        borderTopWidth: 1,
+        borderTopColor: couleurs.bordurePanneau,
+    },
+
+    libelleJoker: {
+        fontFamily: polices.sousTitre,
+        fontSize: 13,
+        letterSpacing: 1.2,
+    },
+
+    texteJoker: {
+        flex: 1,
+        color: couleurs.texte,
+        fontFamily: polices.texteAccentue,
         fontSize: tailles.petit,
-        fontWeight: '600',
-        marginTop: 4,
+        lineHeight: 20,
     },
-    validation: {
-        color: couleurs.bleu,
-        fontSize: 19,
-        fontWeight: '700',
-        alignSelf: 'flex-start',
-    },
+
     avertissement: {
         color: couleurs.secondaire,
+        fontFamily: polices.texte,
         fontSize: tailles.petit,
-        lineHeight: 19,
+        lineHeight: 20,
         textAlign: 'center',
         marginTop: 16,
     },
+
     erreur: {
         color: couleurs.rouge,
-        fontSize: tailles.saisie,
+        fontFamily: polices.texteAccentue,
+        fontSize: tailles.texte,
         textAlign: 'center',
         marginTop: 16,
+    },
+
+    appuye: {
+        opacity: 0.75,
     },
 });
