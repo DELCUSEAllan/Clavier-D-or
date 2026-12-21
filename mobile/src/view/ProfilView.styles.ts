@@ -1,6 +1,7 @@
 import {StyleSheet} from 'react-native';
 
 import {couleurs} from '@/theme/couleurs';
+import {polices} from '@/theme/polices';
 import {tailles} from '@/theme/tailles';
 
 export const styles = StyleSheet.create({
@@ -13,56 +14,50 @@ export const styles = StyleSheet.create({
         width: '100%',
         maxWidth: 640,
         alignSelf: 'center',
-        paddingHorizontal: 24,
+        paddingHorizontal: 20,
         paddingTop: 24,
         paddingBottom: 40,
     },
 
     titre: {
         color: couleurs.texte,
-        fontSize: tailles.titre,
-        fontWeight: '700',
+        fontFamily: polices.titre,
+        fontSize: tailles.titrePrincipal,
         marginTop: 24,
         marginBottom: 20,
     },
 
     titreSection: {
         color: couleurs.texte,
-        fontSize: 20,
-        fontWeight: '700',
+        fontFamily: polices.titre,
+        fontSize: tailles.titreSection,
         marginTop: 28,
         marginBottom: 16,
-    },
-
-    carte: {
-        backgroundColor: couleurs.carte,
-        borderColor: couleurs.bordure,
-        borderWidth: 1,
-        borderRadius: 16,
-        padding: 20,
     },
 
     identite: {
         flexDirection: 'row',
         alignItems: 'center',
         gap: 16,
+        paddingVertical: 22,
     },
 
     avatar: {
-        width: 58,
-        height: 58,
-        borderRadius: 29,
+        width: 56,
+        height: 56,
         backgroundColor: couleurs.fondBoutonNiveau,
         borderWidth: 1,
         borderColor: couleurs.bordureBoutonNiveau,
         alignItems: 'center',
         justifyContent: 'center',
+        borderTopLeftRadius: 14,
+        borderBottomRightRadius: 14,
     },
 
     initiale: {
         color: couleurs.or,
-        fontSize: 26,
-        fontWeight: '800',
+        fontFamily: polices.score,
+        fontSize: 24,
     },
 
     informationsUtilisateur: {
@@ -71,70 +66,69 @@ export const styles = StyleSheet.create({
         gap: 5,
     },
 
+    libellePilote: {
+        color: couleurs.bleu,
+        fontFamily: polices.sousTitre,
+        fontSize: 12,
+        letterSpacing: 1.8,
+    },
+
     pseudo: {
         color: couleurs.texte,
-        fontSize: 21,
-        fontWeight: '700',
+        fontFamily: polices.titre,
+        fontSize: 18,
     },
 
     email: {
         color: couleurs.secondaire,
+        fontFamily: polices.texte,
         fontSize: tailles.petit,
         lineHeight: 20,
         flexShrink: 1,
     },
 
     carteScore: {
-        backgroundColor: couleurs.fondBoutonNiveau,
-        borderColor: couleurs.bordureBoutonNiveau,
-        borderWidth: 1,
-        borderRadius: 16,
-        padding: 20,
-        marginBottom: 12,
+        paddingVertical: 24,
+        paddingHorizontal: 18,
+        marginBottom: 14,
         alignItems: 'center',
     },
 
     libelleScore: {
         color: couleurs.or,
+        fontFamily: polices.sousTitre,
         fontSize: tailles.petit,
-        fontWeight: '700',
-        letterSpacing: 1.5,
+        letterSpacing: 2.5,
+        textAlign: 'center',
     },
 
     valeurScore: {
         color: couleurs.texte,
-        fontSize: 30,
-        fontWeight: '800',
+        fontFamily: polices.score,
+        fontSize: tailles.scorePrincipal,
         textAlign: 'center',
-        marginTop: 10,
+        marginTop: 12,
     },
 
     scoreMaximal: {
         color: couleurs.secondaire,
-        fontSize: 18,
-        fontWeight: '500',
+        fontFamily: polices.information,
+        fontSize: 17,
+        marginTop: 4,
+        textAlign: 'center',
     },
 
-    barreProgression: {
+    trajectoire: {
         width: '100%',
-        height: 10,
-        borderRadius: 5,
-        backgroundColor: couleurs.bordure,
-        overflow: 'hidden',
-        marginTop: 18,
-    },
-
-    progressionScore: {
-        height: '100%',
-        borderRadius: 5,
-        backgroundColor: couleurs.or,
+        marginTop: 8,
     },
 
     pourcentageScore: {
         color: couleurs.or,
+        fontFamily: polices.texteAccentue,
         fontSize: tailles.petit,
-        fontWeight: '600',
-        marginTop: 10,
+        textAlign: 'center',
+        marginTop: 2,
     },
 
     grilleStatistiques: {
@@ -148,80 +142,18 @@ export const styles = StyleSheet.create({
         alignItems: 'center',
     },
 
-    boutonDeconnexion: {
-        marginTop: 28,
-        minHeight: 52,
-        paddingHorizontal: 16,
-        paddingVertical: 14,
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: couleurs.fondDeconnexion,
-        borderWidth: 1,
-        borderColor: couleurs.rouge,
-        borderRadius: 14,
-    },
-
-    texteDeconnexion: {
-        color: couleurs.rouge,
-        fontSize: tailles.saisie,
-        fontWeight: '700',
-        textAlign: 'center',
-    },
-
-    boutonPresse: {
-        opacity: 0.65,
-    },
-
     erreur: {
         color: couleurs.rouge,
+        fontFamily: polices.texte,
         fontSize: tailles.texte,
         lineHeight: 22,
         marginTop: 12,
         textAlign: 'center',
     },
 
-    boutonHistorique: {
-        marginTop: 24,
-        minHeight: 52,
-        paddingHorizontal: 16,
-        paddingVertical: 14,
-        backgroundColor: couleurs.fondBoutonNiveau,
-        borderColor: couleurs.bordureBoutonNiveau,
-        borderWidth: 1,
-        borderRadius: 14,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-
-    texteHistorique: {
-        color: couleurs.or,
-        fontSize: tailles.saisie,
-        fontWeight: '700',
-        textAlign: 'center',
-    },
-
-    boutonRapport: {
-        minHeight: 54,
-        paddingHorizontal: 16,
-        paddingVertical: 14,
-        marginTop: 12,
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: '#28251D',
-        borderWidth: 1,
-        borderColor: couleurs.or,
-        borderRadius: 12,
-    },
-
-    texteRapport: {
-        color: couleurs.or,
-        fontSize: 15,
-        fontWeight: '700',
-        textAlign: 'center',
-    },
     actionsProfil: {
         width: '100%',
-        marginTop: 24,
+        marginTop: 26,
         gap: 14,
     },
 });

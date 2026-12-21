@@ -1,16 +1,22 @@
-import {ActivityIndicator, ScrollView, Text, View,} from 'react-native';
+import {
+    ActivityIndicator,
+    ScrollView,
+    Text,
+    View,
+} from 'react-native';
 
 import {SafeAreaView} from 'react-native-safe-area-context';
 
-import LogoClavierOr from '@/components/LogoClavierOr';
+import BoutonPrincipal from '@/components/BoutonPrincipal';
 import CarteStatistique from '@/components/CarteStatistique';
+import LogoClavierOr from '@/components/LogoClavierOr';
+import PanneauSpatial from '@/components/PanneauSpatial';
+import TrajectoireVaisseau from '@/components/TrajectoireVaisseau';
 
 import {useProfilController} from '@/controller/useProfilController';
 
 import {couleurs} from '@/theme/couleurs';
 import {styles} from './ProfilView.styles';
-
-import BoutonPrincipal from '@/components/BoutonPrincipal';
 
 export default function ProfilView() {
     const {
@@ -45,11 +51,17 @@ export default function ProfilView() {
             >
                 <LogoClavierOr/>
 
-                <Text accessibilityRole="header" style={styles.titre}>
+                <Text
+                    accessibilityRole="header"
+                    style={styles.titre}
+                >
                     Mon profil
                 </Text>
 
-                <View style={[styles.carte, styles.identite]}>
+                <PanneauSpatial
+                    style={styles.identite}
+                    couleurAccent={couleurs.bleu}
+                >
                     <View style={styles.avatar}>
                         <Text style={styles.initiale}>
                             {initialeUtilisateur}
@@ -57,6 +69,10 @@ export default function ProfilView() {
                     </View>
 
                     <View style={styles.informationsUtilisateur}>
+                        <Text style={styles.libellePilote}>
+                            IDENTITÉ DU PILOTE
+                        </Text>
+
                         <Text style={styles.pseudo}>
                             {utilisateur.pseudo}
                         </Text>
@@ -65,7 +81,7 @@ export default function ProfilView() {
                             {utilisateur.email}
                         </Text>
                     </View>
-                </View>
+                </PanneauSpatial>
 
                 <Text
                     accessibilityRole="header"
@@ -95,37 +111,31 @@ export default function ProfilView() {
 
                 {statistiques && (
                     <>
-                        <View style={styles.carteScore}>
+                        <PanneauSpatial
+                            principal
+                            couleurAccent={couleurs.or}
+                            style={styles.carteScore}
+                        >
                             <Text style={styles.libelleScore}>
                                 SCORE GLOBAL
                             </Text>
 
                             <Text style={styles.valeurScore}>
-                                {statistiques.score_global.toLocaleString('fr-FR')}
-
-                                <Text style={styles.scoreMaximal}>
-                                    {' / '}
-                                    {scoreMaximalGlobal.toLocaleString('fr-FR')}
-                                </Text>
+                                {statistiques.score_global.toLocaleString(
+                                    'fr-FR',
+                                )}
                             </Text>
 
-                            <View
-                                accessibilityRole="progressbar"
-                                accessibilityLabel="Progression du score global"
-                                accessibilityValue={{
-                                    min: 0,
-                                    max: 100,
-                                    now: Math.round(pourcentageScoreGlobal),
-                                }}
-                                style={styles.barreProgression}
-                            >
-                                <View
-                                    style={[
-                                        styles.progressionScore,
-                                        {
-                                            width: `${pourcentageScoreGlobal}%`,
-                                        },
-                                    ]}
+                            <Text style={styles.scoreMaximal}>
+                                sur {scoreMaximalGlobal.toLocaleString(
+                                'fr-FR',
+                            )} points
+                            </Text>
+
+                            <View style={styles.trajectoire}>
+                                <TrajectoireVaisseau
+                                    progression={pourcentageScoreGlobal}
+                                    couleur={couleurs.or}
                                 />
                             </View>
 
@@ -135,7 +145,7 @@ export default function ProfilView() {
                                     {maximumFractionDigits: 1},
                                 )} % du score maximal
                             </Text>
-                        </View>
+                        </PanneauSpatial>
 
                         <View style={styles.grilleStatistiques}>
                             <CarteStatistique
@@ -146,7 +156,8 @@ export default function ProfilView() {
                             <CarteStatistique
                                 libelle="Niveau maximal"
                                 valeur={
-                                    statistiques.niveau_maximal_atteint || '—'
+                                    statistiques.niveau_maximal_atteint
+                                    || '—'
                                 }
                                 couleur={couleurs.or}
                             />
@@ -171,10 +182,7 @@ export default function ProfilView() {
 
                             <CarteStatistique
                                 libelle="Record en partie"
-                                valeur={
-                                    statistiques.meilleur_score_partie
-                                        .toLocaleString('fr-FR')
-                                }
+                                valeur={statistiques.meilleur_score_partie}
                                 couleur={couleurs.bleu}
                             />
                         </View>

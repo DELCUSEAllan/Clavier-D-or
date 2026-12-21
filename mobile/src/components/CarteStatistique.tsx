@@ -1,9 +1,12 @@
-import {StyleSheet, Text, View} from 'react-native';
+import {StyleSheet, Text} from 'react-native';
+
+import PanneauSpatial from '@/components/PanneauSpatial';
 
 import {couleurs} from '@/theme/couleurs';
+import {polices} from '@/theme/polices';
 import {tailles} from '@/theme/tailles';
 
-type ProprieteCarteStatistique = {
+type CarteStatistiqueProps = {
     libelle: string;
     valeur: number | string;
     couleur?: string;
@@ -13,21 +16,37 @@ export default function CarteStatistique({
                                              libelle,
                                              valeur,
                                              couleur = couleurs.texte,
-                                         }: ProprieteCarteStatistique) {
+                                         }: CarteStatistiqueProps) {
+    const valeurAffichee = typeof valeur === 'number'
+        ? valeur.toLocaleString('fr-FR')
+        : valeur;
+
     return (
-        <View
-            accessible
-            accessibilityLabel={`${libelle} : ${valeur}`}
+        <PanneauSpatial
             style={styles.carte}
+            couleurAccent={
+                couleur === couleurs.texte
+                    ? couleurs.bleu
+                    : couleur
+            }
+            libelleAccessibilite={`${libelle} : ${valeurAffichee}`}
         >
-            <Text style={[styles.valeur, {color: couleur}]}>
-                {valeur}
+            <Text
+                style={[
+                    styles.valeur,
+                    {color: couleur},
+                ]}
+                adjustsFontSizeToFit
+                minimumFontScale={0.7}
+                numberOfLines={1}
+            >
+                {valeurAffichee}
             </Text>
 
             <Text style={styles.libelle}>
                 {libelle}
             </Text>
-        </View>
+        </PanneauSpatial>
     );
 }
 
@@ -36,27 +55,25 @@ const styles = StyleSheet.create({
         flexGrow: 1,
         flexBasis: '46%',
         minWidth: 120,
-        minHeight: 100,
-        backgroundColor: couleurs.carte,
-        borderColor: couleurs.bordure,
-        borderWidth: 1,
-        borderRadius: 16,
-        padding: 14,
+        minHeight: 112,
+        paddingHorizontal: 12,
+        paddingVertical: 20,
         alignItems: 'center',
         justifyContent: 'center',
-        gap: 6,
+        gap: 8,
     },
 
     valeur: {
-        fontSize: 26,
-        fontWeight: '800',
+        width: '100%',
+        fontFamily: polices.score,
+        fontSize: tailles.scoreSecondaire,
         textAlign: 'center',
     },
 
     libelle: {
         color: couleurs.secondaire,
+        fontFamily: polices.information,
         fontSize: tailles.petit,
-        fontWeight: '500',
         textAlign: 'center',
     },
 });
