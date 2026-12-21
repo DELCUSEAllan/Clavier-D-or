@@ -1,13 +1,16 @@
-import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import {ActivityIndicator, ScrollView, Text, View,} from 'react-native';
+
+import {SafeAreaView} from 'react-native-safe-area-context';
 
 import BoutonPrincipal from '@/components/BoutonPrincipal';
 import CarteNiveau from '@/components/CarteNiveau';
 import LogoClavierOr from '@/components/LogoClavierOr';
+import PanneauSpatial from '@/components/PanneauSpatial';
 
-import { useProgression } from '@/hooks/useProgression';
-import { couleurs } from '@/theme/couleurs';
-import { styles } from './ProgressionView.styles';
+import {useProgression} from '@/hooks/useProgression';
+
+import {couleurs} from '@/theme/couleurs';
+import {styles} from './ProgressionView.styles';
 
 export default function ProgressionView() {
     const {
@@ -21,14 +24,20 @@ export default function ProgressionView() {
     } = useProgression();
 
     return (
-        <SafeAreaView style={styles.ecran} edges={['top', 'left', 'right']}>
+        <SafeAreaView
+            style={styles.ecran}
+            edges={['top', 'left', 'right']}
+        >
             <ScrollView
                 contentContainerStyle={styles.contenu}
                 showsVerticalScrollIndicator={false}
             >
-                <LogoClavierOr />
+                <LogoClavierOr/>
 
-                <Text accessibilityRole="header" style={styles.titre}>
+                <Text
+                    accessibilityRole="header"
+                    style={styles.titre}
+                >
                     Progression
                 </Text>
 
@@ -36,7 +45,8 @@ export default function ProgressionView() {
                     <ActivityIndicator
                         size="large"
                         color={couleurs.or}
-                        style={{ marginTop: 32 }}
+                        style={styles.chargement}
+                        accessibilityLabel="Chargement de la progression"
                     />
                 )}
 
@@ -60,19 +70,42 @@ export default function ProgressionView() {
 
                 {donnees && (
                     <>
-                        <Text style={styles.scoreGlobal}>
-                            Score global :{' '}
-                            {donnees.score_global.toLocaleString('fr-FR')}
-                            {' / '}
-                            {donnees.score_maximal.toLocaleString('fr-FR')}
-                        </Text>
+                        <PanneauSpatial
+                            principal
+                            couleurAccent={couleurs.or}
+                            style={styles.panneauScoreGlobal}
+                        >
+                            <Text style={styles.libelleScoreGlobal}>
+                                SCORE GLOBAL
+                            </Text>
+
+                            <Text style={styles.scoreGlobal}>
+                                {donnees.score_global.toLocaleString(
+                                    'fr-FR',
+                                )}
+                            </Text>
+
+                            <Text style={styles.scoreMaximal}>
+                                sur {donnees.score_maximal.toLocaleString(
+                                'fr-FR',
+                            )} points
+                            </Text>
+
+                            {donnees.trophee_platine && (
+                                <Text style={styles.platine}>
+                                    ★ Trophée Platine obtenu !
+                                </Text>
+                            )}
+                        </PanneauSpatial>
 
                         <View style={styles.listeNiveaux}>
                             {donnees.progression.map((niveau) => (
                                 <CarteNiveau
                                     key={niveau.theme_id}
                                     niveau={niveau}
-                                    actif={niveauActif === niveau.numero_niveau}
+                                    actif={
+                                        niveauActif === niveau.numero_niveau
+                                    }
                                     chargement={
                                         niveauEnCours === niveau.numero_niveau
                                     }
@@ -81,12 +114,6 @@ export default function ProgressionView() {
                                 />
                             ))}
                         </View>
-
-                        {donnees.trophee_platine && (
-                            <Text style={styles.platine}>
-                                ★ Trophée Platine obtenu !
-                            </Text>
-                        )}
                     </>
                 )}
             </ScrollView>

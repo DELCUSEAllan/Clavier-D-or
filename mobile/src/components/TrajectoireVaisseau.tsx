@@ -108,11 +108,10 @@ export default function TrajectoireVaisseau({
         progression,
     );
 
-    const debutTrajectoire = 29;
-    const finTrajectoire = Math.max(
-        debutTrajectoire,
-        largeur - 19,
-    );
+    const margeHorizontale = 29;
+
+    const debutTrajectoire = margeHorizontale;
+    const finTrajectoire = largeur - margeHorizontale;
 
     const positionVaisseau =
         debutTrajectoire +

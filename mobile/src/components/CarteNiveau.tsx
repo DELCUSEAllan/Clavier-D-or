@@ -1,6 +1,8 @@
 import {Text, View} from 'react-native';
 
 import BoutonPrincipal from '@/components/BoutonPrincipal';
+import PanneauSpatial from '@/components/PanneauSpatial';
+import TrajectoireVaisseau from '@/components/TrajectoireVaisseau';
 
 import type {Niveau} from '@/services/progressionService';
 
@@ -69,16 +71,6 @@ function determinerLibelleBoutonNiveau(
     return 'Jouer le niveau';
 }
 
-function calculerPourcentageProgression(
-    meilleurScore: number,
-    scoreMaximal: number,
-): number {
-    return Math.min(
-        100,
-        Math.max(0, (meilleurScore / scoreMaximal) * 100),
-    );
-}
-
 export default function CarteNiveau({
                                         niveau,
                                         actif,
@@ -86,14 +78,20 @@ export default function CarteNiveau({
                                         desactive,
                                         onJouer,
                                     }: CarteNiveauProps) {
-    const scoreMaximal = niveau.numero_niveau === 6
-        ? 20000
-        : 7000;
+    const estBoss = niveau.numero_niveau === 6;
 
-    const progression = calculerPourcentageProgression(
-        niveau.meilleur_score,
-        scoreMaximal,
-    );
+    const scoreMaximal = estBoss ? 20000 : 7000;
+
+    const niveauParfait =
+        niveau.meilleur_score >= scoreMaximal;
+
+    const niveauJouable =
+        niveau.est_deverrouille && !niveauParfait;
+
+    const estRejeu = niveau.est_reussi && !actif;
+
+    const progression =
+        (niveau.meilleur_score / scoreMaximal) * 100;
 
     const statut = determinerStatutDuNiveau(
         niveau,
@@ -101,15 +99,17 @@ export default function CarteNiveau({
         scoreMaximal,
     );
 
-    const niveauJouable =
+    const couleurPanneau =
+        estBoss &&
         niveau.est_deverrouille &&
-        niveau.meilleur_score < scoreMaximal;
+        !niveau.est_reussi &&
+        !niveauParfait
+            ? couleurs.rouge
+            : statut.couleur;
 
-    const estRejeu = niveau.est_reussi && !actif;
-
-    const score = niveau.meilleur_score.toLocaleString('fr-FR');
-
-    const maximum = scoreMaximal.toLocaleString('fr-FR');
+    const numeroNiveau = String(
+        niveau.numero_niveau,
+    ).padStart(2, '0');
 
     const libelleBouton = determinerLibelleBoutonNiveau(
         niveau,
@@ -117,85 +117,79 @@ export default function CarteNiveau({
     );
 
     return (
-        <View style={styles.carte}>
-            <View
-                accessible
-                accessibilityLabel={
-                    `Niveau ${niveau.numero_niveau}, ${niveau.nom}, ` +
-                    `${score} points sur ${maximum}, ${statut.libelle}`
-                }
-                style={styles.contenuCarte}
-            >
-                <View
+        <PanneauSpatial
+            style={styles.carte}
+            couleurAccent={couleurPanneau}
+            principal={estBoss || actif}
+        >
+            <View style={styles.enteteNiveau}>
+                <Text
                     style={[
-                        styles.cercle,
-                        {
-                            backgroundColor: `${statut.couleur}20`,
-                        },
+                        styles.numeroNiveau,
+                        {color: couleurPanneau},
                     ]}
                 >
-                    <Text
-                        style={[
-                            styles.numero,
-                            {color: statut.couleur},
-                        ]}
-                    >
-                        {niveau.numero_niveau}
-                    </Text>
-                </View>
+                    {estBoss
+                        ? 'BOSS FINAL'
+                        : `NIVEAU ${numeroNiveau}`}
+                </Text>
 
-                <View style={styles.informations}>
-                    <Text style={styles.nomNiveau}>
-                        {niveau.nom}
-                    </Text>
-
-                    <View style={styles.ligneScore}>
-                        <Text style={styles.scoreNiveau}>
-                            {score} / {maximum}
-                        </Text>
-
-                        <Text
-                            style={[
-                                styles.statut,
-                                {color: statut.couleur},
-                            ]}
-                        >
-                            {statut.libelle}
-                        </Text>
-                    </View>
-
-                    <View style={styles.barre}>
-                        <View
-                            style={[
-                                styles.remplissage,
-                                {
-                                    width: `${progression}%` as const,
-                                    backgroundColor: statut.couleur,
-                                },
-                            ]}
-                        />
-                    </View>
-                </View>
+                <Text
+                    style={[
+                        styles.statut,
+                        {color: statut.couleur},
+                    ]}
+                >
+                    {statut.libelle}
+                </Text>
             </View>
 
-            {niveauJouable && (
-                <View style={{marginTop: 16}}>
-                    <BoutonPrincipal
-                        libelle={libelleBouton}
+            <Text
+                accessibilityRole="header"
+                style={styles.nomNiveau}
+            >
+                {niveau.nom}
+            </Text>
+
+            {niveau.est_deverrouille ? (
+                <>
+                    <Text style={styles.scoreNiveau}>
+                        {niveau.meilleur_score.toLocaleString('fr-FR')}
+                        {' / '}
+                        {scoreMaximal.toLocaleString('fr-FR')}
+                        {' points'}
+                    </Text>
+
+                    <TrajectoireVaisseau
+                        progression={progression}
+                        couleur={statut.couleur}
                         libelleAccessibilite={
-                            `${libelleBouton} ${niveau.numero_niveau}, ${niveau.nom}`
+                            `Progression du niveau ${niveau.numero_niveau}`
                         }
-                        variante={
-                            estRejeu
-                                ? 'recompense'
-                                : 'principal'
-                        }
-                        desactive={desactive}
-                        chargement={chargement}
-                        onPress={onJouer}
                     />
-                </View>
+                </>
+            ) : (
+                <Text style={styles.niveauVerrouille}>
+                    Termine le niveau précédent pour débloquer cette mission.
+                </Text>
             )}
-        </View>
+
+            {niveauJouable && (
+                <BoutonPrincipal
+                    libelle={libelleBouton}
+                    libelleAccessibilite={
+                        `${libelleBouton} ${niveau.numero_niveau}, ${niveau.nom}`
+                    }
+                    variante={
+                        estRejeu
+                            ? 'recompense'
+                            : 'principal'
+                    }
+                    desactive={desactive}
+                    chargement={chargement}
+                    onPress={onJouer}
+                />
+            )}
+        </PanneauSpatial>
     );
 }

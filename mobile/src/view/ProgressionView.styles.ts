@@ -1,5 +1,7 @@
 import {StyleSheet} from 'react-native';
+
 import {couleurs} from '@/theme/couleurs';
+import {polices} from '@/theme/polices';
 import {tailles} from '@/theme/tailles';
 
 export const styles = StyleSheet.create({
@@ -9,142 +11,118 @@ export const styles = StyleSheet.create({
     },
 
     contenu: {
+        width: '100%',
+        maxWidth: 640,
+        alignSelf: 'center',
         paddingHorizontal: 24,
         paddingTop: 24,
-        paddingBottom: 32,
+        paddingBottom: 40,
     },
 
     titre: {
         color: couleurs.texte,
-        fontSize: tailles.titre,
-        fontWeight: '700',
+        fontFamily: polices.titre,
+        fontSize: tailles.titrePrincipal,
         marginTop: 24,
-    },
-
-    scoreGlobal: {
-        color: couleurs.or,
-        fontSize: tailles.texte,
-        fontWeight: '500',
-        marginTop: 6,
         marginBottom: 20,
     },
 
-    listeNiveaux: {
-        gap: 12,
+    panneauScoreGlobal: {
+        alignItems: 'center',
+        paddingVertical: 22,
+        gap: 8,
+        marginBottom: 24,
     },
 
-    carte: {
-        backgroundColor: couleurs.carte,
-        borderColor: couleurs.bordure,
-        borderWidth: 1,
-        borderRadius: 16,
-        padding: 16,
+    libelleScoreGlobal: {
+        color: couleurs.or,
+        fontFamily: polices.sousTitre,
+        fontSize: tailles.petit,
+        letterSpacing: 2,
+    },
+
+    scoreGlobal: {
+        color: couleurs.texte,
+        fontFamily: polices.score,
+        fontSize: tailles.scorePrincipal,
+        textAlign: 'center',
+    },
+
+    scoreMaximal: {
+        color: couleurs.secondaire,
+        fontFamily: polices.information,
+        fontSize: tailles.saisie,
+        textAlign: 'center',
+    },
+
+    listeNiveaux: {
         gap: 16,
     },
 
-    cartePressee: {
-        opacity: 0.75,
+    carte: {
+        paddingHorizontal: 18,
+        paddingVertical: 20,
+        gap: 10,
     },
 
-    contenuCarte: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 14,
-    },
-
-    cercle: {
-        width: 44,
-        height: 44,
-        borderRadius: 22,
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
-
-    numero: {
-        fontSize: 18,
-        fontWeight: '700',
-    },
-
-    informations: {
-        flex: 1,
-        gap: 8,
-    },
-
-    nomNiveau: {
-        color: couleurs.texte,
-        fontSize: 17,
-        fontWeight: '700',
-    },
-
-    ligneScore: {
+    enteteNiveau: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
         flexWrap: 'wrap',
-        gap: 6,
+        gap: 8,
+        paddingRight: 12,
+    },
+
+    numeroNiveau: {
+        fontFamily: polices.sousTitre,
+        fontSize: tailles.petit,
+        letterSpacing: 1.5,
+    },
+
+    statut: {
+        fontFamily: polices.sousTitre,
+        fontSize: tailles.information,
+        letterSpacing: 1,
+    },
+
+    nomNiveau: {
+        color: couleurs.texte,
+        fontFamily: polices.titre,
+        fontSize: 18,
+        lineHeight: 26,
     },
 
     scoreNiveau: {
         color: couleurs.secondaire,
-        fontSize: tailles.texte,
-        fontWeight: '500',
-    },
-
-    barre: {
-        height: 6,
-        backgroundColor: '#34353D',
-        borderRadius: 4,
-        overflow: 'hidden',
-    },
-
-    remplissage: {
-        height: '100%',
-        borderRadius: 4,
-    },
-
-    statut: {
-        fontSize: 12,
-        fontWeight: '700',
-        letterSpacing: 0.4,
-    },
-
-    boutonNiveau: {
-        width: '100%',
-        minHeight: 48,
-        backgroundColor: couleurs.fondBoutonNiveau,
-        borderColor: couleurs.bordureBoutonNiveau,
-        borderWidth: 1,
-        borderRadius: 12,
-        justifyContent: 'center',
-        alignItems: 'center',
-        paddingVertical: 12,
-        paddingHorizontal: 16,
-    },
-
-    texteBoutonNiveau: {
-        color: couleurs.or,
+        fontFamily: polices.information,
         fontSize: tailles.saisie,
-        fontWeight: '700',
-        textAlign: 'center',
     },
 
-    message: {
-        color: couleurs.secondaire,
+    niveauVerrouille: {
+        color: couleurs.verrouille,
+        fontFamily: polices.texte,
         fontSize: tailles.texte,
-        marginVertical: 16,
-    },
-
-    erreur: {
-        color: '#FF7588',
-        fontSize: tailles.saisie,
-        marginVertical: 16,
+        lineHeight: 22,
     },
 
     platine: {
         color: couleurs.or,
+        fontFamily: polices.sousTitre,
         fontSize: tailles.saisie,
-        fontWeight: '700',
         textAlign: 'center',
-        marginTop: 24,
+        marginTop: 10,
+    },
+
+    chargement: {
+        marginTop: 32,
+    },
+
+    erreur: {
+        color: couleurs.rouge,
+        fontFamily: polices.texte,
+        fontSize: tailles.texte,
+        textAlign: 'center',
+        marginBottom: 16,
     },
 });
