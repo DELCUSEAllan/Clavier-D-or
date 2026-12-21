@@ -1,20 +1,21 @@
-import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
-import { Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import {router, useFocusEffect} from 'expo-router';
+import {useCallback, useState} from 'react';
+import {ActivityIndicator, ScrollView, Text, View,} from 'react-native';
+
+import {SafeAreaView} from 'react-native-safe-area-context';
 
 import LogoClavierOr from '@/components/LogoClavierOr';
 import BoutonPrincipal from '@/components/BoutonPrincipal';
-import { useSession } from '@/context/SessionContext';
+import PanneauSpatial from '@/components/PanneauSpatial';
 
-import type { RequeteAuthentifiee } from '@/services/apiService';
-import {
-    continuerPartie,
-    type PartieActuelle,
-    recupererPartieActuelle,
-} from '@/services/partieService';
+import {useSession} from '@/context/SessionContext';
 
-import { styles } from './AccueilView.styles';
+import type {RequeteAuthentifiee} from '@/services/apiService';
+
+import {continuerPartie, type PartieActuelle, recupererPartieActuelle,} from '@/services/partieService';
+
+import {couleurs} from '@/theme/couleurs';
+import {styles} from './AccueilView.styles';
 
 type LecturePartie = {
     version: number;
@@ -24,13 +25,29 @@ type LecturePartie = {
     | { erreur: string }
     );
 
+function determinerLibelleJokersRestants(
+    nombreJokers: number,
+): string {
+    if (nombreJokers === 0) {
+        return 'Aucun joker restant';
+    }
+
+    if (nombreJokers === 1) {
+        return '1 joker restant';
+    }
+
+    return `${nombreJokers} jokers restants`;
+}
+
 export default function AccueilView() {
-    const { session, requeteAuthentifiee } = useSession();
+    const {session, requeteAuthentifiee} = useSession();
 
     const [enCours, setEnCours] = useState(false);
     const [message, setMessage] = useState('');
     const [version, setVersion] = useState(0);
-    const [lecture, setLecture] = useState<LecturePartie | null>(null);
+
+    const [lecture, setLecture] =
+        useState<LecturePartie | null>(null);
 
     const resultatLecture =
         lecture &&
@@ -44,6 +61,9 @@ export default function AccueilView() {
             ? resultatLecture.partie
             : null;
 
+    const niveauReussi =
+        partieActuelle?.action_attendue === 'continuer';
+
     useFocusEffect(
         useCallback(() => {
             if (!requeteAuthentifiee) return;
@@ -52,13 +72,13 @@ export default function AccueilView() {
 
             recupererPartieActuelle(requeteAuthentifiee)
                 .then((partie) => {
-                    if (actif) {
-                        setLecture({
-                            version,
-                            requete: requeteAuthentifiee,
-                            partie,
-                        });
-                    }
+                    if (!actif) return;
+
+                    setLecture({
+                        version,
+                        requete: requeteAuthentifiee,
+                        partie,
+                    });
                 })
                 .catch((erreur: unknown) => {
                     if (!actif) return;
@@ -82,14 +102,20 @@ export default function AccueilView() {
         setVersion((actuelle) => actuelle + 1);
     }
 
-    function jouer() {
+    function ouvrirChoixDuRole() {
         if (!requeteAuthentifiee || enCours) return;
 
         router.push('/choix-role');
     }
 
     async function ouvrirPartieActuelle() {
-        if (!requeteAuthentifiee || !partieActuelle || enCours) return;
+        if (
+            !requeteAuthentifiee ||
+            !partieActuelle ||
+            enCours
+        ) {
+            return;
+        }
 
         const partieId = partieActuelle.partie.id;
 
@@ -97,14 +123,20 @@ export default function AccueilView() {
         setMessage('');
 
         try {
-            if (partieActuelle.action_attendue === 'continuer') {
-                await continuerPartie(requeteAuthentifiee, partieId);
+            if (niveauReussi) {
+                await continuerPartie(
+                    requeteAuthentifiee,
+                    partieId,
+                );
+
                 actualiserPartie();
             }
 
             router.push({
                 pathname: '/partie/[id]',
-                params: { id: String(partieId) },
+                params: {
+                    id: String(partieId),
+                },
             });
         } catch (erreur) {
             setMessage(
@@ -118,73 +150,143 @@ export default function AccueilView() {
     }
 
     return (
-        <SafeAreaView style={styles.ecran}>
-            <LogoClavierOr />
+        <SafeAreaView
+            style={styles.ecran}
+            edges={['top', 'left', 'right']}
+        >
+            <ScrollView
+                contentContainerStyle={styles.contenu}
+                showsVerticalScrollIndicator={false}
+            >
+                <LogoClavierOr/>
 
-            <Text accessibilityRole="header" style={styles.titre}>
-                {session ? `Bienvenue, ${session.utilisateur.pseudo} !` : 'Bienvenue !'}
-            </Text>
+                <Text
+                    accessibilityRole="header"
+                    style={styles.titre}
+                >
+                    {session
+                        ? `Bienvenue, ${session.utilisateur.pseudo} !`
+                        : 'Bienvenue !'}
+                </Text>
 
-            {session && !resultatLecture && (
-                <Text style={styles.infoPartie}>Chargement…</Text>
-            )}
+                {session && !resultatLecture && (
+                    <View style={styles.chargement}>
+                        <ActivityIndicator
+                            size="large"
+                            color={couleurs.or}
+                            accessibilityLabel="Chargement de la partie"
+                        />
+                    </View>
+                )}
 
-            {session && resultatLecture && 'erreur' in resultatLecture && (
-                <View style={styles.cartePartie}>
-                    <Text style={styles.infoPartie}>{resultatLecture.erreur}</Text>
-                    <BoutonPrincipal
-                        libelle="Réessayer"
-                        onPress={actualiserPartie}
-                    />
-                </View>
-            )}
+                {session &&
+                    resultatLecture &&
+                    'erreur' in resultatLecture && (
+                        <PanneauSpatial
+                            couleurAccent={couleurs.rouge}
+                            style={styles.cartePartie}
+                        >
+                            <Text
+                                accessibilityRole="alert"
+                                style={styles.erreur}
+                            >
+                                {resultatLecture.erreur}
+                            </Text>
 
-            {session && partieActuelle && (
-                <View style={styles.cartePartie}>
-                    <Text style={styles.marque}>PARTIE EN COURS</Text>
-
-                    <Text style={styles.infoPartie}>
-                        {`Niveau ${partieActuelle.partie.niveau_actuel}${
-                            partieActuelle.theme ? ` · ${partieActuelle.theme}` : ''
-                        }`}
-                    </Text>
-
-                    <Text style={styles.infoPartie}>
-                        {partieActuelle.partie.jokers_restants}{' '}
-                        {partieActuelle.partie.jokers_restants === 1 ? 'joker' : 'jokers'}
-                    </Text>
-
-                    {partieActuelle.action_attendue === 'continuer' && (
-                        <Text style={styles.infoPartie}>Niveau réussi !</Text>
+                            <BoutonPrincipal
+                                libelle="Réessayer"
+                                onPress={actualiserPartie}
+                            />
+                        </PanneauSpatial>
                     )}
 
-                    <BoutonPrincipal
-                        libelle={
-                            enCours
-                                ? 'Chargement…'
-                                : partieActuelle.action_attendue === 'continuer'
-                                    ? `Continuer vers le niveau ${partieActuelle.partie.niveau_actuel + 1}`
+                {session && partieActuelle && (
+                    <PanneauSpatial
+                        principal
+                        couleurAccent={couleurs.or}
+                        style={styles.cartePartie}
+                    >
+                        <Text style={styles.marque}>
+                            PARTIE EN COURS
+                        </Text>
+
+                        <View style={styles.informationsNiveau}>
+                            <Text style={styles.titrePartie}>
+                                Niveau {partieActuelle.partie.niveau_actuel}
+                            </Text>
+
+                            {partieActuelle.theme && (
+                                <Text style={styles.theme}>
+                                    {partieActuelle.theme}
+                                </Text>
+                            )}
+                        </View>
+
+                        {niveauReussi ? (
+                            <Text style={styles.niveauReussi}>
+                                Niveau réussi !
+                            </Text>
+                        ) : (
+                            <Text style={styles.infoPartie}>
+                                {determinerLibelleJokersRestants(
+                                    partieActuelle.partie.jokers_restants,
+                                )}
+                            </Text>
+                        )}
+
+                        <BoutonPrincipal
+                            libelle={
+                                niveauReussi
+                                    ? `Passer au niveau ${partieActuelle.partie.niveau_actuel + 1}`
                                     : 'Reprendre la partie'
-                        }
-                        desactive={enCours}
-                        onPress={ouvrirPartieActuelle}
-                    />
-                </View>
-            )}
+                            }
+                            chargement={enCours}
+                            onPress={ouvrirPartieActuelle}
+                        />
+                    </PanneauSpatial>
+                )}
 
-            {session && resultatLecture && 'partie' in resultatLecture && !partieActuelle && (
-                <BoutonPrincipal
-                    libelle={enCours ? 'Démarrage…' : 'Nouvelle partie'}
-                    desactive={enCours}
-                    onPress={jouer}
-                />
-            )}
+                {session &&
+                    resultatLecture &&
+                    'partie' in resultatLecture &&
+                    !partieActuelle && (
+                        <PanneauSpatial
+                            couleurAccent={couleurs.bleu}
+                            style={styles.cartePartie}
+                        >
+                            <Text style={styles.marque}>
+                                NOUVELLE MISSION
+                            </Text>
 
-            {message !== '' && (
-                <Text accessibilityLiveRegion="polite" style={styles.infoPartie}>
-                    {message}
-                </Text>
-            )}
+                            <Text style={styles.titrePartie}>
+                                Prêt à décoller ?
+                            </Text>
+
+                            <Text style={styles.infoPartie}>
+                                Choisis ton rôle et relève les défis
+                                pour décrocher le Clavier d’Or.
+                            </Text>
+
+                            <BoutonPrincipal
+                                libelle="Nouvelle partie"
+                                desactive={enCours}
+                                onPress={ouvrirChoixDuRole}
+                            />
+                        </PanneauSpatial>
+                    )}
+
+                {message !== '' && (
+                    <Text
+                        accessibilityLiveRegion="polite"
+                        style={[
+                            styles.erreur,
+                            styles.messageErreur,
+                        ]}
+                    >
+                        {message}
+                    </Text>
+                )}
+            </ScrollView>
         </SafeAreaView>
     );
 }

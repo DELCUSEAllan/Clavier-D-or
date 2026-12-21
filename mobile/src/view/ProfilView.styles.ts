@@ -14,7 +14,7 @@ export const styles = StyleSheet.create({
         width: '100%',
         maxWidth: 640,
         alignSelf: 'center',
-        paddingHorizontal: 20,
+        paddingHorizontal: 24,
         paddingTop: 24,
         paddingBottom: 40,
     },

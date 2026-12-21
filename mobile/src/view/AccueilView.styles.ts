@@ -1,42 +1,86 @@
-import { StyleSheet } from 'react-native';
-import { couleurs } from '@/theme/couleurs';
-import { tailles } from '@/theme/tailles';
+import {StyleSheet} from 'react-native';
+
+import {couleurs} from '@/theme/couleurs';
+import {polices} from '@/theme/polices';
+import {tailles} from '@/theme/tailles';
 
 export const styles = StyleSheet.create({
     ecran: {
         flex: 1,
         backgroundColor: 'transparent',
+    },
+
+    contenu: {
+        width: '100%',
+        maxWidth: 640,
+        alignSelf: 'center',
         paddingHorizontal: 24,
         paddingTop: 24,
+        paddingBottom: 40,
     },
-    marque: {
-        color: couleurs.or,
-        fontSize: 13,
-        fontWeight: '700',
-        letterSpacing: 2,
-    },
+
     titre: {
         color: couleurs.texte,
-        fontSize: 28,
-        fontWeight: '700',
+        fontFamily: polices.titre,
+        fontSize: tailles.titrePrincipal,
         marginTop: 24,
+        marginBottom: 24,
     },
+
     cartePartie: {
-        marginTop: 24,
-        padding: 18,
-        gap: 10,
-        backgroundColor: couleurs.carte,
-        borderColor: '#303038',
-        borderWidth: 1,
-        borderRadius: 18,
+        gap: 14,
+        paddingVertical: 24,
     },
+
+    marque: {
+        color: couleurs.or,
+        fontFamily: polices.sousTitre,
+        fontSize: tailles.information,
+        letterSpacing: 2,
+    },
+
     titrePartie: {
         color: couleurs.texte,
-        fontSize: 18,
-        fontWeight: '700',
+        fontFamily: polices.titre,
+        fontSize: tailles.titreSection,
     },
+
+    theme: {
+        color: couleurs.secondaire,
+        fontFamily: polices.sousTitre,
+        fontSize: 18,
+    },
+
+    informationsNiveau: {
+        gap: 6,
+    },
+
     infoPartie: {
         color: couleurs.secondaire,
-        fontSize: tailles.petit,
+        fontFamily: polices.texte,
+        fontSize: tailles.saisie,
+    },
+
+    niveauReussi: {
+        color: couleurs.vert,
+        fontFamily: polices.texteAccentue,
+        fontSize: tailles.saisie,
+    },
+
+    erreur: {
+        color: couleurs.rouge,
+        fontFamily: polices.texte,
+        fontSize: tailles.texte,
+        lineHeight: 22,
+    },
+
+    messageErreur: {
+        marginTop: 16,
+        textAlign: 'center',
+    },
+
+    chargement: {
+        paddingVertical: 24,
+        alignItems: 'center',
     },
 });
