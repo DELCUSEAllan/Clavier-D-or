@@ -1,9 +1,15 @@
-import { Link } from 'expo-router';
-import { Text, View } from 'react-native';
+import {Link} from 'expo-router';
+import {Image, Text, View} from 'react-native';
 
-import { styles } from '@/view/PartieView.styles';
+import TrajectoireVaisseau from '@/components/TrajectoireVaisseau';
 
-type Props = {
+import type {RoleJoueur} from '@/services/partieService';
+
+import {couleurs} from '@/theme/couleurs';
+
+import {styles} from './EntetePartie.styles';
+
+type EntetePartieProps = {
     afficherStatistiques: boolean;
     numeroQuestion: number;
     totalQuestions: number;
@@ -12,6 +18,13 @@ type Props = {
     jokersRestants: number;
     niveauActuel: number;
     theme: string | null;
+    role: RoleJoueur | null;
+};
+
+const imagesRoles = {
+    front: require('../../assets/images/roles/front.png'),
+    back: require('../../assets/images/roles/back.png'),
+    mobile: require('../../assets/images/roles/mobile.png'),
 };
 
 export default function EntetePartie({
@@ -23,32 +36,19 @@ export default function EntetePartie({
                                          jokersRestants,
                                          niveauActuel,
                                          theme,
-                                     }: Props) {
+                                         role,
+                                     }: EntetePartieProps) {
     const progression = totalQuestions > 0
-        ? Math.max(0, Math.min(100, (numeroQuestion / totalQuestions) * 100))
+        ? (numeroQuestion / totalQuestions) * 100
         : 0;
 
     return (
-        <>
+        <View style={styles.conteneur}>
             <View style={styles.entete}>
-                <View style={styles.enteteTexte}>
-                    <Text accessibilityRole="header" style={styles.titre}>
-                        {afficherStatistiques
-                            ? `Niveau ${niveauActuel}${theme ? ` · ${theme}` : ''}`
-                            : 'Partie'}
-                    </Text>
-
-                    {afficherStatistiques && (
-                        <Text style={styles.infoPartie}>
-                            Question {numeroQuestion} / {totalQuestions}
-                        </Text>
-                    )}
-                </View>
-
                 <Link
                     href="/"
-                    style={styles.retour}
                     accessibilityLabel="Retour à l’accueil"
+                    style={styles.retour}
                     onPress={(event) => {
                         if (
                             typeof HTMLElement !== 'undefined' &&
@@ -60,34 +60,115 @@ export default function EntetePartie({
                 >
                     ‹
                 </Link>
+
+                <View style={styles.informations}>
+                    <Text style={styles.niveau}>
+                        {afficherStatistiques
+                            ? `NIVEAU ${String(niveauActuel).padStart(2, '0')}`
+                            : 'MISSION'}
+                    </Text>
+
+                    <Text
+                        accessibilityRole="header"
+                        style={styles.titre}
+                    >
+                        {theme ?? 'Partie en cours'}
+                    </Text>
+                </View>
             </View>
 
             {afficherStatistiques && (
                 <>
-                    <View style={styles.barreProgression}>
-                        <View
-                            style={[
-                                styles.barreProgressionRemplie,
-                                { width: `${progression}%` as const },
-                            ]}
+                    <View style={styles.progression}>
+                        <Text style={styles.numeroQuestion}>
+                            QUESTION {numeroQuestion} / {totalQuestions}
+                        </Text>
+
+                        <TrajectoireVaisseau
+                            progression={progression}
+                            couleur={couleurs.bleu}
+                            libelleAccessibilite={
+                                `Question ${numeroQuestion} sur ${totalQuestions}`
+                            }
                         />
                     </View>
 
                     <View style={styles.statistiques}>
-                        <Text style={[styles.infoPartie, styles.viePerdue]}>
-                            ♥ {viesRestantes} {viesRestantes === 1 ? 'vie' : 'vies'}
-                        </Text>
+                        <View
+                            accessible
+                            accessibilityLabel={
+                                `${viesRestantes} vies restantes`
+                            }
+                            style={styles.statistique}
+                        >
+                            <Image
+                                source={require('../../assets/images/partie/vie.png')}
+                                style={styles.icone}
+                                resizeMode="contain"
+                                accessible={false}
+                            />
 
-                        <Text style={[styles.infoPartie, { color: '#E8B84A' }]}>
-                            Score : {score.toLocaleString('fr-FR')}
-                        </Text>
+                            <Text style={styles.vies}>
+                                {viesRestantes}
+                            </Text>
+                        </View>
 
-                        <Text style={[styles.infoPartie, { color: '#E8B84A' }]}>
-                            ◆ {jokersRestants} {jokersRestants === 1 ? 'joker' : 'jokers'}
-                        </Text>
+                        <View style={styles.separateur}/>
+
+                        <View
+                            accessible
+                            accessibilityLabel={
+                                `Score : ${score} points`
+                            }
+                            style={styles.statistiqueScore}
+                        >
+                            <Image
+                                source={require('../../assets/images/partie/score.png')}
+                                style={styles.icone}
+                                resizeMode="contain"
+                                accessible={false}
+                            />
+
+                            <Text style={styles.score}>
+                                {score.toLocaleString('fr-FR')}
+                            </Text>
+                        </View>
+
+                        <View style={styles.separateur}/>
+
+                        <View
+                            accessible
+                            accessibilityLabel={
+                                `${jokersRestants} jokers restants`
+                            }
+                            style={styles.statistique}
+                        >
+                            {role && (
+                                <Image
+                                    source={imagesRoles[role]}
+                                    resizeMode="contain"
+                                    accessible={false}
+                                    style={[
+                                        styles.iconeRole,
+                                        jokersRestants === 0 &&
+                                        styles.iconeDesactivee,
+                                    ]}
+                                />
+                            )}
+
+                            <Text
+                                style={[
+                                    styles.jokers,
+                                    jokersRestants === 0 &&
+                                    styles.jokerEpuise,
+                                ]}
+                            >
+                                {jokersRestants}
+                            </Text>
+                        </View>
                     </View>
                 </>
             )}
-        </>
+        </View>
     );
 }

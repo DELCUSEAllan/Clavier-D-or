@@ -10,7 +10,7 @@ import BilanNiveauView from './BilanNiveauView';
 import ReponsesQuestionView from './ReponsesQuestionView';
 import {styles} from './PartieView.styles';
 
-import type { RequeteAuthentifiee } from '@/services/apiService';
+import type {RequeteAuthentifiee} from '@/services/apiService';
 
 type Props = {
     partieId: number;
@@ -85,6 +85,7 @@ export default function PartieView({ partieId, requete }: Props) {
                 viesRestantes={viesRestantes}
                 score={score}
                 jokersRestants={jokersRestants}
+                role={questionEnCours?.role ?? null}
             />
 
             {!idValide ? (
