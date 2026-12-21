@@ -1,4 +1,4 @@
-import {Image, type ImageSourcePropType, Pressable, ScrollView, Text, View,} from 'react-native';
+import {Image, type ImageSourcePropType, Pressable, ScrollView, Text, View, useWindowDimensions} from 'react-native';
 
 import {SafeAreaView} from 'react-native-safe-area-context';
 
@@ -51,6 +51,10 @@ const roles: Role[] = [
 ];
 
 export default function ChoixRoleView() {
+    const {width} = useWindowDimensions();
+
+    const tailleImage = Math.min(100, Math.max(56, width * 0.18));
+
     const {
         roleChoisi,
         enCours,
@@ -157,7 +161,13 @@ export default function ChoixRoleView() {
                                             source={role.image}
                                             resizeMode="contain"
                                             accessible={false}
-                                            style={styles.imageRole}
+                                            style={[
+                                                styles.imageRole,
+                                                {
+                                                    width: tailleImage,
+                                                    height: tailleImage,
+                                                },
+                                            ]}
                                         />
 
                                         <View

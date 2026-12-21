@@ -21,7 +21,6 @@ export const styles = StyleSheet.create({
     retour: {
         flexDirection: 'row',
         alignItems: 'center',
-        alignSelf: 'flex-start',
         minHeight: 44,
         gap: 8,
         marginBottom: 16,
@@ -29,7 +28,8 @@ export const styles = StyleSheet.create({
 
     fleche: {
         color: couleurs.or,
-        fontSize: 32,
+        fontFamily: polices.sousTitre,
+        fontSize: 26,
     },
 
     texteRetour: {
@@ -77,15 +77,14 @@ export const styles = StyleSheet.create({
         gap: 14,
     },
 
-    imageRole: {
-        width: '24%',
-        maxWidth: 84,
-        aspectRatio: 1,
-    },
-
     informations: {
         flex: 1,
+        minWidth: 0,
         gap: 8,
+    },
+
+    imageRole: {
+        flexShrink: 0,
     },
 
     enteteRole: {
