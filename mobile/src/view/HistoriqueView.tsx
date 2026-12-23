@@ -1,13 +1,13 @@
-import {useRef, type ComponentRef} from 'react';
+import {type ComponentRef, useRef} from 'react';
 
-import {ActivityIndicator, Pressable, ScrollView, Text, View,} from 'react-native';
+import {ActivityIndicator, Pressable, ScrollView, Text, View} from 'react-native';
 
 import {SafeAreaView} from 'react-native-safe-area-context';
 
 import BoutonPrincipal from '@/components/BoutonPrincipal';
 import CarteHistorique from '@/components/CarteHistorique';
 
-import {useHistoriqueController,} from '@/controller/useHistoriqueController';
+import {useHistoriqueController} from '@/controller/useHistoriqueController';
 
 import {couleurs} from '@/theme/couleurs';
 import {styles} from './HistoriqueView.styles';
@@ -73,6 +73,7 @@ export default function HistoriqueView() {
                     ]}
                 >
                     <Text style={styles.flecheRetour}>‹</Text>
+                    <Text style={styles.texteRetour}>Retour</Text>
                 </Pressable>
 
                 <Text
@@ -147,43 +148,21 @@ export default function HistoriqueView() {
                             </Text>
 
                             <View style={styles.boutonsPagination}>
-                                <Pressable
-                                    accessibilityRole="button"
-                                    accessibilityState={{
-                                        disabled: premierePage,
-                                    }}
-                                    disabled={premierePage}
-                                    onPress={passerPagePrecedente}
-                                    style={({pressed}) => [
-                                        styles.boutonPagination,
-                                        premierePage &&
-                                        styles.boutonDesactive,
-                                        pressed && styles.boutonPresse,
-                                    ]}
-                                >
-                                    <Text style={styles.textePagination}>
-                                        ‹ Précédent
-                                    </Text>
-                                </Pressable>
-
-                                <Pressable
-                                    accessibilityRole="button"
-                                    accessibilityState={{
-                                        disabled: dernierePage,
-                                    }}
-                                    disabled={dernierePage}
-                                    onPress={passerPageSuivante}
-                                    style={({pressed}) => [
-                                        styles.boutonPagination,
-                                        dernierePage &&
-                                        styles.boutonDesactive,
-                                        pressed && styles.boutonPresse,
-                                    ]}
-                                >
-                                    <Text style={styles.textePagination}>
-                                        Suivant ›
-                                    </Text>
-                                </Pressable>
+                                <View style={styles.boutonPagination}>
+                                    <BoutonPrincipal
+                                        libelle="Précédent"
+                                        variante="secondaire"
+                                        desactive={premierePage}
+                                        onPress={passerPagePrecedente}
+                                    />
+                                </View>
+                                <View style={styles.boutonPagination}>
+                                    <BoutonPrincipal
+                                        libelle="Suivant"
+                                        desactive={dernierePage}
+                                        onPress={passerPageSuivante}
+                                    />
+                                </View>
                             </View>
                         </View>
                     )}

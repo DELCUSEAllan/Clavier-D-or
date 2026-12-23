@@ -1,12 +1,11 @@
 import {StyleSheet} from 'react-native';
-
 import {couleurs} from '@/theme/couleurs';
+import {polices} from '@/theme/polices';
 import {tailles} from '@/theme/tailles';
 
 export const styles = StyleSheet.create({
     ecran: {
-        flex: 1,
-        backgroundColor: 'transparent',
+        flex: 1
     },
 
     contenu: {
@@ -19,88 +18,87 @@ export const styles = StyleSheet.create({
     },
 
     boutonRetour: {
-        minWidth: 48,
-        minHeight: 48,
         alignSelf: 'flex-start',
+        flexDirection: 'row',
         alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: couleurs.carte,
-        borderRadius: 12,
-        borderColor: couleurs.bordure,
-        borderWidth: 1,
-        marginBottom: 20,
+        minHeight: 44,
+        gap: 8,
+        marginBottom: 16,
+    },
+
+    boutonPresse: {
+        opacity: 0.75
     },
 
     flecheRetour: {
-        color: couleurs.texte,
-        fontSize: 28,
-        fontWeight: '600',
+        color: couleurs.or,
+        fontFamily: polices.sousTitre,
+        fontSize: 26,
+    },
+
+    texteRetour: {
+        color: couleurs.secondaire,
+        fontFamily: polices.sousTitre,
+        fontSize: tailles.texte,
     },
 
     titre: {
         color: couleurs.texte,
-        fontSize: tailles.titre,
-        fontWeight: '700',
+        fontFamily: polices.titre,
+        fontSize: tailles.titrePrincipal,
+        marginBottom: 10,
     },
 
     sousTitre: {
         color: couleurs.secondaire,
+        fontFamily: polices.texte,
         fontSize: tailles.texte,
         lineHeight: 22,
-        marginTop: 8,
         marginBottom: 24,
     },
 
-    liste: {
-        gap: 14,
-    },
-
     chargement: {
-        paddingVertical: 48,
-        alignItems: 'center',
-    },
-
-    carteVide: {
-        backgroundColor: couleurs.carte,
-        borderColor: couleurs.bordure,
-        borderWidth: 1,
-        borderRadius: 16,
-        padding: 24,
-        alignItems: 'center',
-        gap: 12,
-    },
-
-    titreVide: {
-        color: couleurs.texte,
-        fontSize: 18,
-        fontWeight: '700',
-        textAlign: 'center',
-    },
-
-    descriptionVide: {
-        color: couleurs.secondaire,
-        fontSize: tailles.texte,
-        lineHeight: 22,
-        textAlign: 'center',
+        paddingVertical: 40
     },
 
     erreur: {
         color: couleurs.rouge,
-        fontSize: tailles.texte,
-        lineHeight: 22,
+        fontFamily: polices.texteAccentue,
+        marginBottom: 16,
+    },
+
+    carteVide: {
+        paddingVertical: 28,
+        gap: 12
+    },
+
+    titreVide: {
+        color: couleurs.or,
+        fontFamily: polices.sousTitre,
         textAlign: 'center',
-        marginBottom: 20,
+        fontSize: 18,
+    },
+
+    descriptionVide: {
+        color: couleurs.secondaire,
+        fontFamily: polices.texte,
+        textAlign: 'center',
+        lineHeight: 22,
+    },
+
+    liste: {
+        gap: 16
     },
 
     pagination: {
         marginTop: 24,
-        gap: 12,
+        gap: 12
     },
 
     numeroPage: {
         color: couleurs.secondaire,
+        fontFamily: polices.information,
         fontSize: tailles.texte,
-        fontWeight: '600',
         textAlign: 'center',
     },
 
@@ -112,30 +110,6 @@ export const styles = StyleSheet.create({
 
     boutonPagination: {
         flexGrow: 1,
-        flexBasis: 130,
-        minHeight: 50,
-        paddingHorizontal: 12,
-        paddingVertical: 12,
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: couleurs.fondBoutonNiveau,
-        borderColor: couleurs.bordureBoutonNiveau,
-        borderWidth: 1,
-        borderRadius: 12,
-    },
-
-    textePagination: {
-        color: couleurs.or,
-        fontSize: tailles.texte,
-        fontWeight: '700',
-        textAlign: 'center',
-    },
-
-    boutonDesactive: {
-        opacity: 0.4,
-    },
-
-    boutonPresse: {
-        opacity: 0.7,
+        flexBasis: 154
     },
 });
