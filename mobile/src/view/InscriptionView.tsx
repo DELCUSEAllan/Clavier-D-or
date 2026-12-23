@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {Link, router} from 'expo-router';
+import {router} from 'expo-router';
 import LogoClavierOr from '@/components/LogoClavierOr';
 import {Platform, ScrollView, Text, TextInput, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
@@ -63,9 +63,13 @@ export default function InscriptionView() {
 
     return (
         <SafeAreaView style={styles.ecran}>
-            <ScrollView keyboardShouldPersistTaps="handled">
+            <ScrollView
+                contentContainerStyle={styles.contenu}
+                keyboardShouldPersistTaps="handled"
+                automaticallyAdjustKeyboardInsets
+            >
                 <LogoClavierOr />
-                <Text style={styles.titre}>Créer un compte</Text>
+                <Text style={styles.titre}>Créer un compte de pilote</Text>
 
                 {champs.map(({ cle, libelle }) => {
                     const estMotDePasse =
@@ -121,9 +125,12 @@ export default function InscriptionView() {
                         </Text>
                     )}
 
-                    <Link href="/connexion" replace style={styles.boutonRetour}>
-                        Retour à la connexion
-                    </Link>
+                    <BoutonPrincipal
+                        libelle="Retour à la connexion"
+                        variante="secondaire"
+                        desactive={enCours}
+                        onPress={() => router.replace('/connexion')}
+                    />
                 </View>
             </ScrollView>
         </SafeAreaView>

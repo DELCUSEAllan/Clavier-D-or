@@ -1,7 +1,8 @@
+import LogoClavierOr from '@/components/LogoClavierOr';
 import {useState} from 'react';
-import {Text, TextInput, View} from 'react-native';
+import {ScrollView, Text, TextInput, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
-import {Link} from 'expo-router';
+import {router} from 'expo-router';
 
 import BoutonPrincipal from '@/components/BoutonPrincipal';
 import {demanderReinitialisation} from '@/services/authentificationService';
@@ -34,41 +35,51 @@ export default function MotDePasseOublieView() {
 
     return (
         <SafeAreaView style={styles.ecran}>
-            <Text style={styles.titre}>Mot de passe oublié ?</Text>
-            <Text style={styles.sousTitre}>
-                Saisis ton adresse e-mail pour recevoir un lien de réinitialisation.
-            </Text>
+            <ScrollView
+                contentContainerStyle={styles.contenu}
+                keyboardShouldPersistTaps="handled"
+                automaticallyAdjustKeyboardInsets
+            >
+                <LogoClavierOr />
+                <Text style={styles.titre}>Mot de passe oublié ?</Text>
+                <Text style={styles.sousTitre}>
+                    Saisis ton adresse e-mail pour recevoir un lien de réinitialisation.
+                </Text>
 
-            <Text style={styles.libelle}>Adresse e-mail</Text>
-            <TextInput
-                style={styles.champ}
-                accessibilityLabel="Adresse e-mail"
-                placeholder="nom@exemple.fr"
-                placeholderTextColor={couleurs.secondaire}
-                keyboardType="email-address"
-                autoCapitalize="none"
-                autoCorrect={false}
-                value={email}
-                onChangeText={setEmail}
-            />
-
-            <View style={styles.actions}>
-                <BoutonPrincipal
-                    libelle={enCours ? 'Envoi en cours…' : 'Envoyer le lien'}
-                    desactive={!email.trim() || enCours}
-                    onPress={envoyerDemande}
+                <Text style={styles.libelle}>Adresse e-mail</Text>
+                <TextInput
+                    style={styles.champ}
+                    accessibilityLabel="Adresse e-mail"
+                    placeholder="nom@exemple.fr"
+                    placeholderTextColor={couleurs.secondaire}
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    value={email}
+                    onChangeText={setEmail}
                 />
 
-                {message !== '' && (
-                    <Text style={styles.sousTitre} accessibilityLiveRegion="polite">
-                        {message}
-                    </Text>
-                )}
+                <View style={styles.actions}>
+                    <BoutonPrincipal
+                        libelle={enCours ? 'Envoi en cours…' : 'Envoyer le lien'}
+                        desactive={!email.trim() || enCours}
+                        onPress={envoyerDemande}
+                    />
 
-                <Link href="/connexion" replace style={styles.boutonRetour}>
-                    Retour à la connexion
-                </Link>
-            </View>
+                    {message !== '' && (
+                        <Text style={styles.sousTitre} accessibilityLiveRegion="polite">
+                            {message}
+                        </Text>
+                    )}
+
+                    <BoutonPrincipal
+                        libelle="Retour à la connexion"
+                        variante="secondaire"
+                        desactive={enCours}
+                        onPress={() => router.replace('/connexion')}
+                    />
+                </View>
+            </ScrollView>
         </SafeAreaView>
     );
 }
