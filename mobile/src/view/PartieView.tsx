@@ -1,4 +1,4 @@
-import {Text, View} from 'react-native';
+import {ScrollView, Text} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 
 import BoutonPrincipal from '@/components/BoutonPrincipal';
@@ -50,20 +50,14 @@ export default function PartieView({ partieId, requete }: Props) {
 
     const idValide = Number.isSafeInteger(partieId) && partieId > 0;
 
-    if (
-        voirBilan &&
-        correction?.statut_partie === 'niveau_reussi' &&
-        questionEnCours
-    ) {
+    if (voirBilan && correction?.niveau_termine && questionEnCours) {
         const niveauSuivant = niveauActuel + 1;
 
         return (
             <BilanNiveauView
-                niveauSuivant={niveauSuivant}
+                niveau={niveauActuel}
+                correction={correction}
                 totalQuestions={totalQuestions}
-                bonnesReponses={correction.bonnes_reponses_niveau}
-                pointsGagnes={correction.bonnes_reponses_niveau * 1000}
-                viesRestantes={viesRestantes}
                 erreur={erreurEnvoi}
                 chargement={chargeQuestion}
                 libelleContinuer={
@@ -113,7 +107,11 @@ export default function PartieView({ partieId, requete }: Props) {
                     {resultat.message}
                 </Text>
             ) : (
-                <View style={styles.contenu}>
+                <ScrollView
+                    key={resultat.question.question_posee_id}
+                    contentContainerStyle={styles.contenu}
+                    keyboardShouldPersistTaps="handled"
+                >
                     <PanneauSpatial
                         couleurAccent={couleurs.or}
                         style={styles.carteQuestion}
@@ -161,19 +159,13 @@ export default function PartieView({ partieId, requete }: Props) {
                         />
                     )}
 
-                    {correction && !peutAvancer && (
-                        correction.statut_partie === 'niveau_reussi' ? (
-                            <BoutonPrincipal
-                                libelle="Voir le résultat"
-                                onPress={() => setVoirBilan(true)}
-                            />
-                        ) : (
-                            <Text style={styles.infoPartie}>
-                                Partie terminée.
-                            </Text>
-                        )
+                    {correction?.niveau_termine && (
+                        <BoutonPrincipal
+                            libelle="Voir le résultat"
+                            onPress={() => setVoirBilan(true)}
+                        />
                     )}
-                </View>
+                </ScrollView>
             )}
         </SafeAreaView>
     );

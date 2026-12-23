@@ -40,7 +40,12 @@ export const styles = StyleSheet.create({
         textAlign: 'center',
         fontSize: 26,
     },
-    contenu: { gap: 10 },
+
+    contenu: {
+        gap: 10,
+        paddingBottom: 40,
+    },
+
     carteQuestion: {
         gap: 12,
         padding: 18,

@@ -58,10 +58,25 @@ export type CorrectionReponse = {
     reponse_correcte: string;
     points_gagnes: number;
     niveau_termine: boolean;
+    niveau_reussi: boolean | null;
     bonnes_reponses_niveau: number;
-    statut_partie: string;
+    erreurs_niveau: number;
+    mention: string | null;
+    score_niveau: number;
+    meilleur_score_niveau: number | null;
+    score_global: number;
     score_total: number;
     vies_restantes: number;
+    est_rejeu: boolean;
+    trophee_platine_debloque: boolean;
+
+    statut_partie:
+        | 'en_cours'
+        | 'niveau_reussi'
+        | 'perdue'
+        | 'rejeu_reussi'
+        | 'gagnee';
+
     rattrapage_autorise?: false;
 };
 

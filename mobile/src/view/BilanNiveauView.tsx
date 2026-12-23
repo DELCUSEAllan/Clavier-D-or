@@ -1,117 +1,142 @@
-import {Link} from 'expo-router';
-import {ScrollView, Text, View} from 'react-native';
+import {router} from 'expo-router';
+import {Image, ScrollView, Text, useWindowDimensions, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
-
 import BoutonPrincipal from '@/components/BoutonPrincipal';
+import PanneauSpatial from '@/components/PanneauSpatial';
+import type {CorrectionReponse} from '@/services/partieService';
+import {couleurs} from '@/theme/couleurs';
+import {styles} from './BilanNiveauView.styles';
 
-import {styles} from './PartieView.styles';
-
-type BilanNiveauViewProps = {
-    niveauSuivant: number;
+type Props = {
+    niveau: number;
     totalQuestions: number;
-    bonnesReponses: number;
-    pointsGagnes: number;
-    viesRestantes: number;
+    correction: CorrectionReponse;
     erreur: string;
     chargement: boolean;
     libelleContinuer: string;
     onContinuer: () => void;
 };
 
+function presentation(resultat: CorrectionReponse, total: number) {
+    if (resultat.statut_partie === 'perdue') {
+        return {
+            titre: resultat.est_rejeu ? 'Rejeu échoué' : 'Mission échouée',
+            couleur: couleurs.rouge,
+            image: require('../../assets/images/bilans/defaite.png'),
+        };
+    }
+
+    if (resultat.statut_partie === 'gagnee') {
+        return {
+            titre: 'Boss vaincu !',
+            couleur: couleurs.bleu,
+            image: require('../../assets/images/bilans/victoire.png'),
+        };
+    }
+
+    if (resultat.bonnes_reponses_niveau === total) {
+        return {
+            titre: resultat.est_rejeu ? 'Rejeu parfait' : 'Niveau parfait',
+            couleur: couleurs.or,
+            image: require('../../assets/images/bilans/parfait.png'),
+        };
+    }
+
+    return {
+        titre: resultat.est_rejeu ? 'Rejeu réussi' : 'Niveau réussi',
+        couleur: couleurs.vert,
+        image: require('../../assets/images/bilans/reussite.png'),
+    };
+}
+
 export default function BilanNiveauView({
-                                            niveauSuivant,
+                                            niveau,
                                             totalQuestions,
-                                            bonnesReponses,
-                                            pointsGagnes,
-                                            viesRestantes,
+                                            correction,
                                             erreur,
                                             chargement,
                                             libelleContinuer,
                                             onContinuer,
-                                        }: BilanNiveauViewProps) {
+                                        }: Props) {
+    const {titre, couleur, image} = presentation(correction, totalQuestions);
+    const continuer = correction.statut_partie === 'niveau_reussi' && !correction.est_rejeu;
     const statistiques = [
-        {
-            valeur: `${bonnesReponses} / ${totalQuestions}`,
-            libelle: 'Bonnes réponses',
-            couleur: '#4ADE80',
-        },
-        {
-            valeur: pointsGagnes.toLocaleString('fr-FR'),
-            libelle: 'Points gagnés',
-            couleur: '#E8B84A',
-        },
-        {
-            valeur: String(viesRestantes),
-            libelle: viesRestantes === 1 ? 'Vie restante' : 'Vies restantes',
-            couleur: '#FB7185',
-        },
+        ['Bonnes réponses', `${correction.bonnes_reponses_niveau} / ${totalQuestions}`],
+        ['Vies restantes', String(correction.vies_restantes)],
+        ['Score global', correction.score_global.toLocaleString('fr-FR')],
     ];
 
-    const estBoss = niveauSuivant === 6;
+    const {width} = useWindowDimensions();
+
+    const tailleIllustration = Math.min(190, width * 0.45);
 
     return (
         <SafeAreaView style={styles.ecran}>
-            <ScrollView contentContainerStyle={styles.bilanContenu}>
-                <Link
-                    href="/"
-                    accessibilityLabel="Retour à l’accueil"
-                    style={[styles.retour, {alignSelf: 'flex-end'}]}
-                >
-                    ‹
-                </Link>
-
-                <View style={styles.bilanEntete}>
-                    <View style={styles.bilanMedaillon}>
-                        <Text aria-hidden style={styles.bilanEtoile}>★</Text>
-                    </View>
-
-                    <Text accessibilityRole="header" style={styles.bilanTitre}>
-                        Niveau réussi !
+            <ScrollView contentContainerStyle={styles.contenu}>
+                <View style={styles.entete}>
+                    <Text style={[styles.libelle, {color: couleur}]}>
+                        {correction.est_rejeu ? 'REJEU' : 'MISSION'} · NIVEAU {String(niveau).padStart(2, '0')}
                     </Text>
-
-                    <Text style={[styles.infoPartie, {textAlign: 'center'}]}>
-                        {`Le niveau ${niveauSuivant} est maintenant déverrouillé.`}
+                    <Image
+                        source={image}
+                        resizeMode="contain"
+                        accessible={false}
+                        style={[
+                            styles.image,
+                            {
+                                width: tailleIllustration,
+                                height: tailleIllustration,
+                            },
+                        ]}
+                    />
+                    <Text
+                        accessibilityRole="header"
+                        style={styles.titre}>
+                        {titre}
                     </Text>
+                    {correction.trophee_platine_debloque && (
+                        <Text style={styles.platine}>Trophée platine débloqué !</Text>
+                    )}
                 </View>
 
-                <View style={{flexDirection: 'row', gap: 10}}>
-                    {statistiques.map(({valeur, libelle, couleur}) => (
-                        <View key={libelle} style={styles.bilanStat}>
-                            <Text style={[styles.bilanValeur, {color: couleur}]}>
-                                {valeur}
-                            </Text>
-                            <Text style={styles.bilanLibelle}>{libelle}</Text>
+                <PanneauSpatial
+                    couleurAccent={couleur}
+                    style={styles.panneau}
+                >
+                    <Text
+                        style={styles.libelle}
+                    >SCORE DU NIVEAU
+                    </Text>
+                    <Text
+                        style={[styles.score, {color: couleur}]}
+                    >
+                        {correction.score_niveau.toLocaleString('fr-FR')}
+                    </Text>
+                    {statistiques.map(([nom, valeur]) => (
+                        <View key={nom} style={styles.ligne}>
+                            <Text style={styles.texte}>{nom}</Text>
+                            <Text style={styles.valeur}>{valeur}</Text>
                         </View>
                     ))}
-                </View>
+                </PanneauSpatial>
 
-                <View style={styles.bilanTheme}>
-                    <Text style={styles.infoPartie}>Prochain thème</Text>
-                    <Text style={styles.bilanNomTheme}>
-                        {estBoss ? 'Boss final' : `Niveau ${niveauSuivant}`}
-                    </Text>
-                    <Text style={styles.infoPartie}>
-                        {estBoss
-                            ? '20 nouvelles questions'
-                            : '7 nouvelles questions · difficulté progressive'}
-                    </Text>
-                </View>
-
-                {erreur !== '' && (
-                    <Text accessibilityLiveRegion="polite" style={styles.infoPartie}>
-                        {erreur}
+                {continuer && (
+                    <Text style={styles.suite}>
+                        {niveau === 5 ? 'Prochaine mission : boss final · 20 questions' : 'Niveau suivant débloqué'}
                     </Text>
                 )}
-
+                {!!erreur && <Text accessibilityRole="alert" style={styles.erreur}>{erreur}</Text>}
                 <BoutonPrincipal
-                    libelle={libelleContinuer}
+                    libelle={continuer ? libelleContinuer : 'Voir ma progression'}
                     desactive={chargement}
-                    onPress={onContinuer}
+                    onPress={continuer ? onContinuer : () => router.replace('/progression')}
                 />
-
-                <Link href="/" style={[styles.infoPartie, {textAlign: 'center'}]}>
-                    Retourner à l’accueil
-                </Link>
+                <BoutonPrincipal
+                    variante="secondaire"
+                    libelle="Retour à l’accueil"
+                    desactive={chargement}
+                    onPress={() => router.replace('/')}
+                />
             </ScrollView>
         </SafeAreaView>
     );
