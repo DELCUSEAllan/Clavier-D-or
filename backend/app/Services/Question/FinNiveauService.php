@@ -6,14 +6,16 @@ use App\Models\Partie;
 use App\Models\Theme;
 use App\Models\Utilisateur;
 use App\Regles\ReglesJeu;
-use App\Services\Progression\ScoreService;
 use App\Services\Partie\SuspensionPartieService;
+use App\Services\Progression\ProgressionService;
+use App\Services\Progression\ScoreService;
 
 class FinNiveauService
 {
     public function __construct(
         private readonly ScoreService $scoreService,
-        private readonly SuspensionPartieService $suspensionPartieService
+        private readonly SuspensionPartieService $suspensionPartieService,
+        private readonly ProgressionService      $progressionService
     ) {
     }
 
@@ -48,6 +50,7 @@ class FinNiveauService
                 'score_niveau' => $scoreNiveau,
                 'meilleur_score_niveau' => null,
                 'score_global' => $scoreGlobal,
+                'trophee_platine_debloque' => false,
             ];
         }
 
@@ -55,6 +58,11 @@ class FinNiveauService
             && $nombreBonnesReponses >= ReglesJeu::calculerNombreBonnesReponsesRequises(
                 $numeroNiveau
             );
+
+        // Vérifie si le joueur possédait déjà le trophée.
+        $avaitTropheePlatine = $this->possedeTropheePlatine(
+            $utilisateur
+        );
 
         $meilleurScoreNiveau = $this->mettreAJourProgressionDuNiveau(
             $utilisateur,
@@ -75,6 +83,11 @@ class FinNiveauService
             );
         }
 
+        // Détecte uniquement la première obtention du trophée.
+        $tropheePlatineDebloque = !$avaitTropheePlatine
+            && $this->possedeTropheePlatine($utilisateur);
+
+
         $this->mettreAJourStatutDeLaPartie(
             $partie,
             $niveauReussi
@@ -92,6 +105,7 @@ class FinNiveauService
             'score_niveau' => $scoreNiveau,
             'meilleur_score_niveau' => $meilleurScoreNiveau,
             'score_global' => $scoreGlobal,
+            'trophee_platine_debloque' => $tropheePlatineDebloque,
         ];
     }
 
@@ -243,5 +257,16 @@ class FinNiveauService
             default =>
             'Tu as eu chaud, tu as passé le niveau tout juste.',
         };
+    }
+
+    private function possedeTropheePlatine(
+        Utilisateur $utilisateur
+    ): bool
+    {
+        $progressions = $this->progressionService
+            ->recupererProgressionsTrieesParNiveau($utilisateur);
+
+        return $this->progressionService
+            ->aObtenuTropheePlatine($progressions);
     }
 }
