@@ -1,6 +1,7 @@
 import {router} from 'expo-router';
 import {Image, ScrollView, Text, useWindowDimensions, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
+import TropheePlatine from '@/components/platine/TropheePlatine';
 import BoutonPrincipal from '@/components/BoutonPrincipal';
 import PanneauSpatial from '@/components/PanneauSpatial';
 import type {CorrectionReponse} from '@/services/partieService';
@@ -77,18 +78,23 @@ export default function BilanNiveauView({
                     <Text style={[styles.libelle, {color: couleur}]}>
                         {correction.est_rejeu ? 'REJEU' : 'MISSION'} · NIVEAU {String(niveau).padStart(2, '0')}
                     </Text>
-                    <Image
-                        source={image}
-                        resizeMode="contain"
-                        accessible={false}
-                        style={[
-                            styles.image,
-                            {
-                                width: tailleIllustration,
-                                height: tailleIllustration,
-                            },
-                        ]}
-                    />
+                    {/* Le trophée remplace l'insigne uniquement lors du déblocage. */}
+                    {correction.trophee_platine_debloque ? (
+                        <TropheePlatine />
+                    ) : (
+                        <Image
+                            source={image}
+                            resizeMode="contain"
+                            accessible={false}
+                            style={[
+                                styles.image,
+                                {
+                                    width: tailleIllustration,
+                                    height: tailleIllustration,
+                                },
+                            ]}
+                        />
+                    )}
                     <Text
                         accessibilityRole="header"
                         style={styles.titre}>

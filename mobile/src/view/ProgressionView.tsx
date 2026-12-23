@@ -1,7 +1,9 @@
-import {ActivityIndicator, ScrollView, Text, View,} from 'react-native';
+import {useState} from 'react';
+import {ActivityIndicator, ScrollView, Text, View} from 'react-native';
 
 import {SafeAreaView} from 'react-native-safe-area-context';
 
+import TropheePlatine from '@/components/platine/TropheePlatine';
 import BoutonPrincipal from '@/components/BoutonPrincipal';
 import CarteNiveau from '@/components/CarteNiveau';
 import LogoClavierOr from '@/components/LogoClavierOr';
@@ -13,6 +15,8 @@ import {couleurs} from '@/theme/couleurs';
 import {styles} from './ProgressionView.styles';
 
 export default function ProgressionView() {
+    const [tropheeVisible, setTropheeVisible] = useState(false);
+
     const {
         donnees,
         niveauActif,
@@ -92,9 +96,18 @@ export default function ProgressionView() {
                             </Text>
 
                             {donnees.trophee_platine && (
-                                <Text style={styles.platine}>
-                                    ★ Trophée Platine obtenu !
-                                </Text>
+                                <View style={styles.recompense}>
+                                    <Text style={styles.platine}>
+                                        Trophée platine obtenu !
+                                    </Text>
+                                    <BoutonPrincipal
+                                        variante="secondaire"
+                                        libelle={tropheeVisible ? 'Masquer le trophée' : 'Voir mon trophée'}
+                                        onPress={() => setTropheeVisible(visible => !visible)}
+                                    />
+                                    {/* Fermer le panneau retire aussi la scène 3D. */}
+                                    {tropheeVisible && <TropheePlatine />}
+                                </View>
                             )}
                         </PanneauSpatial>
 

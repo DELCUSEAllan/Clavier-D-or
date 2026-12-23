@@ -106,6 +106,12 @@ export const styles = StyleSheet.create({
         lineHeight: 22,
     },
 
+    recompense: {
+        width: '100%',
+        paddingHorizontal: 16,
+        gap: 12,
+    },
+
     platine: {
         color: couleurs.or,
         fontFamily: polices.sousTitre,
