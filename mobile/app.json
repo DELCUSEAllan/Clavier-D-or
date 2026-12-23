@@ -37,7 +37,9 @@
       "expo-status-bar",
       "expo-web-browser",
       "expo-sharing",
-      "expo-asset"
+      "expo-asset",
+      "expo-video",
+      "expo-audio"
     ],
     "experiments": {
       "typedRoutes": true,

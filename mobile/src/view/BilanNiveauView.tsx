@@ -1,6 +1,7 @@
 import {router} from 'expo-router';
 import {Image, ScrollView, Text, useWindowDimensions, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
+import {useMusiquePlatine} from '@/components/Musique';
 import TropheePlatine from '@/components/platine/TropheePlatine';
 import BoutonPrincipal from '@/components/BoutonPrincipal';
 import PanneauSpatial from '@/components/PanneauSpatial';
@@ -59,6 +60,9 @@ export default function BilanNiveauView({
                                             libelleContinuer,
                                             onContinuer,
                                         }: Props) {
+    // La célébration est réservée au bilan qui débloque le trophée.
+    useMusiquePlatine(correction.trophee_platine_debloque);
+
     const {titre, couleur, image} = presentation(correction, totalQuestions);
     const continuer = correction.statut_partie === 'niveau_reussi' && !correction.est_rejeu;
     const statistiques = [

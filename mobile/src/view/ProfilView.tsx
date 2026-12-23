@@ -7,6 +7,7 @@ import {
 
 import {SafeAreaView} from 'react-native-safe-area-context';
 
+import {ReglagesMusique} from '@/components/Musique';
 import BoutonPrincipal from '@/components/BoutonPrincipal';
 import CarteStatistique from '@/components/CarteStatistique';
 import LogoClavierOr from '@/components/LogoClavierOr';
@@ -205,6 +206,8 @@ export default function ProfilView() {
                         chargement={telechargementEnCours}
                         onPress={gererTelechargementRapportMission}
                     />
+
+                    <ReglagesMusique/>
 
                     <BoutonPrincipal
                         libelle="Se déconnecter"

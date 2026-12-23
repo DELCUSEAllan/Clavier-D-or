@@ -5,7 +5,7 @@ import * as SplashScreen from 'expo-splash-screen';
 
 import {StyleSheet, View} from 'react-native';
 
-import AnimationDemarrage from '@/components/AnimationDemarrage';
+import {Musique} from '@/components/Musique';
 import HalosFond from '@/components/HalosFond';
 
 import {SessionProvider, useSession,} from '@/context/SessionContext';
@@ -84,8 +84,9 @@ export default function RootLayout() {
             >
                 <View style={styles.racine}>
                     <HalosFond/>
-                    <NavigationApplication/>
-                    <AnimationDemarrage/>
+                    <Musique>
+                        <NavigationApplication/>
+                    </Musique>
                 </View>
             </ThemeProvider>
         </SessionProvider>

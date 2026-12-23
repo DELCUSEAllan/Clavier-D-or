@@ -1,53 +1,81 @@
 import {useEffect, useState} from 'react';
-import {Pressable, StyleSheet, Text} from 'react-native';
 
-import * as SplashScreen from 'expo-splash-screen';
-import {useVideoPlayer, VideoView} from 'expo-video';
+import {Platform, Pressable, StyleSheet, Text,} from 'react-native';
+
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import * as SplashScreen from 'expo-splash-screen';
+
+import {useVideoPlayer, type VideoPlayer, VideoView,} from 'expo-video';
 
 import Animated, {FadeOut} from 'react-native-reanimated';
 
 import {couleurs} from '@/theme/couleurs';
 import {polices} from '@/theme/polices';
 
-const videoDemarrage = require('@/assets/videos/intro-clavier-or.mp4');
+const videoDemarrage = require('../../assets/videos/intro-clavier-or.mp4');
 
 const DUREE_SECURITE = 8500;
 
-export default function AnimationDemarrage() {
-    const [visible, setVisible] = useState(true);
+type AnimationDemarrageProps = {
+    volume: number;
+    terminer: () => void;
+};
 
+function activerSonLecteur(
+    lecteur: VideoPlayer,
+    volume: number,
+) {
+    lecteur.volume = volume;
+    lecteur.muted = false;
+}
+
+export default function AnimationDemarrage({
+                                               volume,
+                                               terminer,
+                                           }: AnimationDemarrageProps) {
     const margesSecurite = useSafeAreaInsets();
 
-    const lecteur = useVideoPlayer(videoDemarrage, (player) => {
-        player.loop = false;
-        player.muted = true;
-    });
+    const [attenteSon, setAttenteSon] = useState(
+        Platform.OS === 'web' && volume > 0,
+    );
+
+    // Configure le lecteur directement lors de sa création.
+    const lecteur = useVideoPlayer(
+        videoDemarrage,
+        (player) => {
+            player.loop = false;
+            player.volume = volume;
+            player.muted = Platform.OS === 'web' || volume === 0;
+        },
+    );
 
     useEffect(() => {
-        if (!visible) return;
+        void SplashScreen.hideAsync();
 
-        // Ferme l'animation lorsque la vidéo est terminée.
-        const finVideo = lecteur.addListener('playToEnd', () => {
-            setVisible(false);
-        });
+        const finVideo = lecteur.addListener(
+            'playToEnd',
+            terminer,
+        );
 
-        // Permet d'accéder au jeu même si la vidéo est illisible.
         const etatVideo = lecteur.addListener(
             'statusChange',
-            ({status}) => {
+            ({status, error}) => {
                 if (status === 'error') {
-                    setVisible(false);
+                    console.warn(
+                        'Erreur de lecture de la vidéo :',
+                        error,
+                    );
+
+                    terminer();
                 }
             },
         );
 
-        // Évite de bloquer l'application en cas de problème de lecture.
-        const minuterie = setTimeout(() => {
-            setVisible(false);
-        }, DUREE_SECURITE);
-
-        void SplashScreen.hideAsync();
+        // Évite de bloquer le joueur si la vidéo ne démarre pas.
+        const minuterie = setTimeout(
+            terminer,
+            DUREE_SECURITE,
+        );
 
         lecteur.play();
 
@@ -55,11 +83,13 @@ export default function AnimationDemarrage() {
             clearTimeout(minuterie);
             finVideo.remove();
             etatVideo.remove();
-            lecteur.pause();
         };
-    }, [lecteur, visible]);
+    }, [lecteur, terminer]);
 
-    if (!visible) return null;
+    function activerSon() {
+        activerSonLecteur(lecteur, volume);
+        setAttenteSon(false);
+    }
 
     return (
         <Animated.View
@@ -74,16 +104,28 @@ export default function AnimationDemarrage() {
                 playsInline
             />
 
+            {attenteSon && (
+                <Pressable
+                    accessibilityRole="button"
+                    onPress={activerSon}
+                    style={styles.boutonSon}
+                >
+                    <Text style={styles.texte}>
+                        Activer le son ›
+                    </Text>
+                </Pressable>
+            )}
+
             <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Passer l'introduction"
-                onPress={() => setVisible(false)}
+                onPress={terminer}
                 style={[
                     styles.boutonPasser,
                     {bottom: margesSecurite.bottom + 20},
                 ]}
             >
-                <Text style={styles.textePasser}>
+                <Text style={styles.texte}>
                     Passer ›
                 </Text>
             </Pressable>
@@ -103,21 +145,24 @@ const styles = StyleSheet.create({
         height: '100%',
     },
 
+    boutonSon: {
+        position: 'absolute',
+        bottom: '16%',
+        alignSelf: 'center',
+    },
+
     boutonPasser: {
         position: 'absolute',
         right: 24,
+    },
+
+    texte: {
+        fontFamily: polices.sousTitre,
+        fontSize: 16,
+        color: couleurs.or,
         paddingHorizontal: 16,
         paddingVertical: 12,
         backgroundColor: 'rgba(7, 15, 30, 0.75)',
-        borderWidth: 1,
-        borderColor: couleurs.bordurePanneau,
         borderRadius: 6,
-    },
-
-    textePasser: {
-        color: couleurs.or,
-        fontFamily: polices.sousTitre,
-        fontSize: 15,
-        letterSpacing: 0.5,
     },
 });
