@@ -5,7 +5,7 @@ import {useMusiquePlatine} from '@/components/multimedia/Musique';
 import TropheePlatine from '@/components/platine/TropheePlatine';
 import BoutonPrincipal from '@/components/commun/BoutonPrincipal';
 import PanneauSpatial from '@/components/commun/PanneauSpatial';
-import type {CorrectionReponse} from '@/services/partieService';
+import type {CorrectionReponse} from '@/models/partie';
 import {couleurs} from '@/theme/couleurs';
 import {styles} from './BilanNiveauView.styles';
 

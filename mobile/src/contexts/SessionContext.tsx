@@ -2,7 +2,7 @@ import type {PropsWithChildren} from 'react';
 import {createContext, useCallback, useContext, useRef, useState} from 'react';
 
 import type {ReponseConnexion} from '@/models/authentification';
-import type {RequeteAuthentifiee} from '@/services/apiService';
+import type {RequeteAuthentifiee} from '@/models/api';
 import {creerClientApi} from '@/services/apiService';
 
 type Session = Pick<ReponseConnexion, 'utilisateur' | 'authentification'>;

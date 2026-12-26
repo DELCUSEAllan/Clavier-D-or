@@ -3,7 +3,8 @@ import {router, useFocusEffect} from 'expo-router';
 
 import {useSession} from '@/contexts/SessionContext';
 
-import {type Niveau, type Progression, recupererProgression,} from '@/services/progressionService';
+import type {Niveau, Progression} from '@/models/progression';
+import {recupererProgression} from '@/services/progressionService';
 
 import {recupererPartieActuelle} from '@/services/partieService';
 

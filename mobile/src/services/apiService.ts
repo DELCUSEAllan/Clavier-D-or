@@ -1,11 +1,6 @@
 import type {JetonsAuthentification} from '@/models/authentification';
 import {obtenirAdresseApi} from '@/config/api';
 
-export type RequeteAuthentifiee = (
-    chemin: string,
-    options?: RequestInit,
-) => Promise<Response>;
-
 export function creerClientApi(
     jetonsInitiaux: JetonsAuthentification,
     actualiserJetons: (jetons: JetonsAuthentification) => void,

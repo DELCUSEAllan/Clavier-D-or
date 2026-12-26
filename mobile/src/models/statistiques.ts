@@ -1,3 +1,5 @@
+import type {RoleJoueur} from '@/models/partie';
+
 export type StatistiquesJoueur = {
     score_global: number;
     nombre_parties: number;
@@ -9,7 +11,7 @@ export type StatistiquesJoueur = {
 
 export type PartieHistorique = {
     partie_id: number;
-    role: 'front' | 'back' | 'mobile';
+    role: RoleJoueur;
     niveau_atteint: number;
     theme: string | null;
     score_total: number;

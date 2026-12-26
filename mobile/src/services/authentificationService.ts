@@ -1,5 +1,5 @@
-import type {DemandeConnexion, ReponseConnexion,} from '@/models/authentification';
-import type {RequeteAuthentifiee} from '@/services/apiService';
+import type {DemandeConnexion, DemandeInscription, ReponseConnexion} from '@/models/authentification';
+import type {RequeteAuthentifiee} from '@/models/api';
 import {obtenirAdresseApi} from '@/config/api';
 
 
@@ -77,13 +77,6 @@ export async function demanderReinitialisation(email: string): Promise<string> {
     const resultat: { message: string } = await reponse.json();
     return resultat.message;
 }
-
-export type DemandeInscription = {
-    pseudo: string;
-    email: string;
-    mot_de_passe: string;
-    mot_de_passe_confirmation: string;
-};
 
 export async function inscrire(demande: DemandeInscription): Promise<void> {
     const apiUrl = obtenirAdresseApi();

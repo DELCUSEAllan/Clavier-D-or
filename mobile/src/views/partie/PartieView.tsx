@@ -10,7 +10,7 @@ import BilanNiveauView from './BilanNiveauView';
 import ReponsesQuestionView from './ReponsesQuestionView';
 import {styles} from './PartieView.styles';
 
-import type {RequeteAuthentifiee} from '@/services/apiService';
+import type {RequeteAuthentifiee} from '@/models/api';
 
 import PanneauSpatial from '@/components/commun/PanneauSpatial';
 

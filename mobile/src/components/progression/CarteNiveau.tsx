@@ -4,7 +4,7 @@ import BoutonPrincipal from '@/components/commun/BoutonPrincipal';
 import PanneauSpatial from '@/components/commun/PanneauSpatial';
 import TrajectoireVaisseau from '@/components/commun/TrajectoireVaisseau';
 
-import type {Niveau} from '@/services/progressionService';
+import type {Niveau} from '@/models/progression';
 
 import {couleurs} from '@/theme/couleurs';
 import {styles} from './CarteNiveau.styles';

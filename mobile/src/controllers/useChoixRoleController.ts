@@ -3,7 +3,8 @@ import {router, useLocalSearchParams} from 'expo-router';
 
 import {useSession} from '@/contexts/SessionContext';
 
-import {demarrerPartie, type PartieActuelle, recupererPartieActuelle, type RoleJoueur,} from '@/services/partieService';
+import type {PartieActuelle, RoleJoueur} from '@/models/partie';
+import {demarrerPartie, recupererPartieActuelle} from '@/services/partieService';
 
 export function useChoixRoleController() {
     const {requeteAuthentifiee} = useSession();

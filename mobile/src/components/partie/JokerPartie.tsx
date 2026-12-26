@@ -3,7 +3,7 @@ import {StyleSheet, Text} from 'react-native';
 import BoutonPrincipal from '@/components/commun/BoutonPrincipal';
 import PanneauSpatial from '@/components/commun/PanneauSpatial';
 
-import type {EtatJoker, RoleJoueur,} from '@/services/partieService';
+import type {EtatJoker, RoleJoueur} from '@/models/partie';
 
 import {couleurs} from '@/theme/couleurs';
 import {polices} from '@/theme/polices';

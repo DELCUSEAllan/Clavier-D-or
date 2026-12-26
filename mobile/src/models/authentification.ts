@@ -27,3 +27,10 @@ export type ReponseConnexion = {
     utilisateur: Utilisateur;
     authentification: JetonsAuthentification;
 };
+
+export type DemandeInscription = {
+    pseudo: string;
+    email: string;
+    mot_de_passe: string;
+    mot_de_passe_confirmation: string;
+};

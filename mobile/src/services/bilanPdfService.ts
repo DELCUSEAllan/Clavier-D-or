@@ -1,6 +1,6 @@
 import {Platform} from 'react-native';
 
-import type {RequeteAuthentifiee} from '@/services/apiService';
+import type {RequeteAuthentifiee} from '@/models/api';
 
 const TYPE_FICHIER_PDF = 'application/pdf';
 

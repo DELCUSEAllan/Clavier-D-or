@@ -3,7 +3,7 @@ import {Image, Text, View} from 'react-native';
 
 import TrajectoireVaisseau from '@/components/commun/TrajectoireVaisseau';
 
-import type {RoleJoueur} from '@/services/partieService';
+import type {RoleJoueur} from '@/models/partie';
 
 import {couleurs} from '@/theme/couleurs';
 

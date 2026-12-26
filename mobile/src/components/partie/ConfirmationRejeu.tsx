@@ -1,5 +1,5 @@
 import {Modal, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
-import type {PartieActuelle} from '@/services/partieService';
+import type {PartieActuelle} from '@/models/partie';
 
 type Props = {
     active: PartieActuelle;

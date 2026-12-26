@@ -8,7 +8,7 @@ import PanneauSpatial from '@/components/commun/PanneauSpatial';
 
 import {useChoixRoleController} from '@/controllers/useChoixRoleController';
 
-import type {RoleJoueur} from '@/services/partieService';
+import type {RoleJoueur} from '@/models/partie';
 
 import {couleurs} from '@/theme/couleurs';
 

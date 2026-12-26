@@ -1,6 +1,6 @@
 import type {ReponseHistorique, StatistiquesJoueur,} from '@/models/statistiques';
 
-import type {RequeteAuthentifiee} from '@/services/apiService';
+import type {RequeteAuthentifiee} from '@/models/api';
 
 export async function recupererHistoriqueDuJoueur(
     requete: RequeteAuthentifiee,

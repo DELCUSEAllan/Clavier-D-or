@@ -1,8 +1,9 @@
 import {router, useFocusEffect} from 'expo-router';
 import {useCallback, useState} from 'react';
 import {useSession} from '@/contexts/SessionContext';
-import type {RequeteAuthentifiee} from '@/services/apiService';
-import {continuerPartie, type PartieActuelle, recupererPartieActuelle,} from '@/services/partieService';
+import type {RequeteAuthentifiee} from '@/models/api';
+import type {PartieActuelle} from '@/models/partie';
+import {continuerPartie, recupererPartieActuelle} from '@/services/partieService';
 
 type LecturePartie = {
     version: number;
