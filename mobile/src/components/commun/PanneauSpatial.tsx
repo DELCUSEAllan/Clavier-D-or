@@ -1,5 +1,11 @@
 import {type ReactNode, useState} from 'react';
-import {type LayoutChangeEvent, type StyleProp, StyleSheet, View, type ViewStyle,} from 'react-native';
+import {
+    type LayoutChangeEvent,
+    type StyleProp,
+    StyleSheet,
+    View,
+    type ViewStyle,
+} from 'react-native';
 
 import Svg, {Path} from 'react-native-svg';
 
@@ -31,12 +37,12 @@ function construireContourPanneau(
 }
 
 export default function PanneauSpatial({
-                                           children,
-                                           style,
-                                           couleurAccent = couleurs.bleu,
-                                           principal = false,
-                                           libelleAccessibilite,
-                                       }: PanneauSpatialProps) {
+    children,
+    style,
+    couleurAccent = couleurs.bleu,
+    principal = false,
+    libelleAccessibilite,
+}: PanneauSpatialProps) {
     const [dimensions, setDimensions] = useState({
         largeur: 0,
         hauteur: 0,

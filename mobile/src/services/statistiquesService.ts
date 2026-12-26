@@ -1,4 +1,4 @@
-import type {ReponseHistorique, StatistiquesJoueur,} from '@/models/statistiques';
+import type {ReponseHistorique, StatistiquesJoueur} from '@/models/statistiques';
 
 import type {RequeteAuthentifiee} from '@/models/api';
 

@@ -1,11 +1,11 @@
 import {useEffect, useState} from 'react';
 
-import {Platform, Pressable, StyleSheet, Text,} from 'react-native';
+import {Platform, Pressable, StyleSheet, Text} from 'react-native';
 
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import * as SplashScreen from 'expo-splash-screen';
 
-import {useVideoPlayer, type VideoPlayer, VideoView,} from 'expo-video';
+import {useVideoPlayer, type VideoPlayer, VideoView} from 'expo-video';
 
 import Animated, {FadeOut} from 'react-native-reanimated';
 
@@ -30,9 +30,9 @@ function activerSonLecteur(
 }
 
 export default function AnimationDemarrage({
-                                               volume,
-                                               terminer,
-                                           }: AnimationDemarrageProps) {
+    volume,
+    terminer,
+}: AnimationDemarrageProps) {
     const margesSecurite = useSafeAreaInsets();
 
     const [attenteSon, setAttenteSon] = useState(

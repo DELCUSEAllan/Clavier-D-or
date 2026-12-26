@@ -3,10 +3,10 @@ export type RoleJoueur = 'front' | 'back' | 'mobile';
 export type ResultatDemarrage =
     | { type: 'demarree'; partieId: number }
     | {
-    type: 'existante';
-    partieId: number;
-    action: 'reprendre' | 'continuer';
-};
+        type: 'existante';
+        partieId: number;
+        action: 'reprendre' | 'continuer';
+    };
 
 export type PartieActuelle = {
     partie: {
@@ -35,21 +35,21 @@ export type QuestionPartie = {
 
 export type ReponseQuestionSuivante =
     | {
-    terminee: true;
-    message: string;
-}
+        terminee: true;
+        message: string;
+    }
     | {
-    terminee: false;
-    theme: string | null;
-    role: RoleJoueur;
-    niveau_actuel: number;
-    numero_question: number;
-    score_total: number;
-    vies_restantes: number;
-    jokers_restants: number;
-    joker: EtatJoker;
-    question: QuestionPartie;
-};
+        terminee: false;
+        theme: string | null;
+        role: RoleJoueur;
+        niveau_actuel: number;
+        numero_question: number;
+        score_total: number;
+        vies_restantes: number;
+        jokers_restants: number;
+        joker: EtatJoker;
+        question: QuestionPartie;
+    };
 
 export type CorrectionReponse = {
     est_correcte: boolean;

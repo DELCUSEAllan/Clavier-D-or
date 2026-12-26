@@ -1,22 +1,15 @@
-import { useEffect, useState } from 'react';
-import { useColorScheme as useRNColorScheme } from 'react-native';
+import {useEffect, useState} from 'react';
+import {useColorScheme as useRNColorScheme} from 'react-native';
 
-/**
- * To support static rendering, this value needs to be re-calculated on the client side for web
- */
+// Le premier rendu du navigateur doit correspondre au HTML envoyé par le serveur.
 export function useColorScheme() {
-  const [hasHydrated, setHasHydrated] = useState(false);
+    const [estHydrate, setEstHydrate] = useState(false);
+    const themeSysteme = useRNColorScheme();
 
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- Attend le montage côté navigateur avant de lire le thème.
-    setHasHydrated(true);
-  }, []);
+    useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- Attend le montage côté navigateur.
+        setEstHydrate(true);
+    }, []);
 
-  const colorScheme = useRNColorScheme();
-
-  if (hasHydrated) {
-    return colorScheme;
-  }
-
-  return 'light';
+    return estHydrate ? themeSysteme : 'light';
 }

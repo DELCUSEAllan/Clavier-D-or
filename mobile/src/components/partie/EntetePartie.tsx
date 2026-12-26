@@ -24,16 +24,16 @@ type EntetePartieProps = {
 };
 
 export default function EntetePartie({
-                                         afficherStatistiques,
-                                         numeroQuestion,
-                                         totalQuestions,
-                                         viesRestantes,
-                                         score,
-                                         jokersRestants,
-                                         niveauActuel,
-                                         theme,
-                                         role,
-                                     }: EntetePartieProps) {
+    afficherStatistiques,
+    numeroQuestion,
+    totalQuestions,
+    viesRestantes,
+    score,
+    jokersRestants,
+    niveauActuel,
+    theme,
+    role,
+}: EntetePartieProps) {
     const progression = totalQuestions > 0
         ? (numeroQuestion / totalQuestions) * 100
         : 0;

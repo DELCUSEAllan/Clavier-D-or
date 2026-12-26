@@ -1,2 +1,2 @@
 // Version navigateur.
-export {Canvas} from "@react-three/fiber";
+export {Canvas} from '@react-three/fiber';

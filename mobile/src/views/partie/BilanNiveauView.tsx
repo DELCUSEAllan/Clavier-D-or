@@ -53,14 +53,14 @@ function presentation(resultat: CorrectionReponse, total: number) {
 }
 
 export default function BilanNiveauView({
-                                            niveau,
-                                            totalQuestions,
-                                            correction,
-                                            erreur,
-                                            chargement,
-                                            libelleContinuer,
-                                            onContinuer,
-                                        }: Props) {
+    niveau,
+    totalQuestions,
+    correction,
+    erreur,
+    chargement,
+    libelleContinuer,
+    onContinuer,
+}: Props) {
     // La célébration est réservée au bilan qui débloque le trophée.
     useMusiquePlatine(correction.trophee_platine_debloque);
 

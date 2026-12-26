@@ -73,12 +73,12 @@ function determinerLibelleBoutonNiveau(
 }
 
 export default function CarteNiveau({
-                                        niveau,
-                                        actif,
-                                        chargement,
-                                        desactive,
-                                        onJouer,
-                                    }: CarteNiveauProps) {
+    niveau,
+    actif,
+    chargement,
+    desactive,
+    onJouer,
+}: CarteNiveauProps) {
     const estBoss = niveau.numero_niveau === 6;
 
     const scoreMaximal = estBoss ? 20000 : 7000;

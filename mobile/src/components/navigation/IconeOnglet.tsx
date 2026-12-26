@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {Animated, type ColorValue, Image, Platform, StyleSheet, View,} from 'react-native';
+import {Animated, type ColorValue, Image, Platform, StyleSheet, View} from 'react-native';
 
 import {couleurs} from '@/theme/couleurs';
 
@@ -17,11 +17,11 @@ export type IconeOngletProps = {
 };
 
 export default function IconeOnglet({
-                                        nom,
-                                        taille,
-                                        couleur,
-                                        actif,
-                                    }: IconeOngletProps) {
+    nom,
+    taille,
+    couleur,
+    actif,
+}: IconeOngletProps) {
     const [animationSelection] = useState(
         () => new Animated.Value(actif ? 1 : 0),
     );

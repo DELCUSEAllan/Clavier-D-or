@@ -13,8 +13,8 @@ const TAILLE_ICONE_NAVIGATION = 28;
 const HAUTEUR_BARRE_NAVIGATION = 76;
 
 function ConteneurOngletWeb({
-                                children,
-                            }: PropsWithChildren) {
+    children,
+}: PropsWithChildren) {
     const estOngletActif = useIsFocused();
 
     return (

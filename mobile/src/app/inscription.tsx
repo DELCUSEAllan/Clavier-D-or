@@ -1,1 +1,1 @@
-export { default } from '@/views/authentification/InscriptionView';
+export {default} from '@/views/authentification/InscriptionView';

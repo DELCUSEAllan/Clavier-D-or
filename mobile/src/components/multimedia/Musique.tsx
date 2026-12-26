@@ -1,10 +1,17 @@
-import {createContext, type PropsWithChildren, useCallback, useContext, useEffect, useState,} from 'react';
+import {
+    createContext,
+    type PropsWithChildren,
+    useCallback,
+    useContext,
+    useEffect,
+    useState,
+} from 'react';
 
-import {AppState, Pressable, StyleSheet, Switch, Text, View,} from 'react-native';
+import {AppState, Pressable, StyleSheet, Switch, Text, View} from 'react-native';
 
-import {type AudioPlayer, useAudioPlayer,} from 'expo-audio';
+import {type AudioPlayer, useAudioPlayer} from 'expo-audio';
 
-import {useIsFocused, usePathname} from 'expo-router';
+import {useIsFocused} from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import AnimationDemarrage from '@/components/multimedia/AnimationDemarrage';
@@ -55,14 +62,10 @@ function configurerLecteur(
 
 // Gère les musiques après la cinématique.
 function LecteursMusique({
-                             volume,
-                             platineActif,
-                             terminerCelebration,
-                         }: LecteursMusiqueProps) {
-    const chemin = usePathname();
-
-    const enPartie = chemin.startsWith('/partie/');
-
+    volume,
+    platineActif,
+    terminerCelebration,
+}: LecteursMusiqueProps) {
     const ambiance = useAudioPlayer(musiqueAmbiance);
     const victoire = useAudioPlayer(musiquePlatine);
 
@@ -96,22 +99,11 @@ function LecteursMusique({
         return () => abonnement.remove();
     }, [victoire, terminerCelebration]);
 
-    // Réduit le volume lorsque le joueur répond aux questions.
+    // Même volume d’ambiance dans les menus et en partie.
     useEffect(() => {
-        const volumeAmbiance = volume / 2;
-
-        configurerLecteur(
-            ambiance,
-            volumeAmbiance,
-            true,
-        );
-
-        configurerLecteur(
-            victoire,
-            volume,
-            false,
-        );
-    }, [ambiance, victoire, volume, enPartie]);
+        configurerLecteur(ambiance, volume / 2, true);
+        configurerLecteur(victoire, volume, false);
+    }, [ambiance, victoire, volume]);
 
     // Sélectionne la musique à jouer.
     useEffect(() => {

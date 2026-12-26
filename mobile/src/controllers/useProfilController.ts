@@ -6,7 +6,7 @@ import {useSession} from '@/contexts/SessionContext';
 import type {StatistiquesJoueur} from '@/models/statistiques';
 
 import {deconnecter} from '@/services/authentificationService';
-import {recupererStatistiquesDuJoueur,} from '@/services/statistiquesService';
+import {recupererStatistiquesDuJoueur} from '@/services/statistiquesService';
 
 import {telechargerRapportMission} from '@/services/bilanPdfService';
 

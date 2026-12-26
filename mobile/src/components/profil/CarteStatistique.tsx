@@ -14,10 +14,10 @@ type CarteStatistiqueProps = {
 };
 
 export default function CarteStatistique({
-                                             libelle,
-                                             valeur,
-                                             couleur = couleurs.texte,
-                                         }: CarteStatistiqueProps) {
+    libelle,
+    valeur,
+    couleur = couleurs.texte,
+}: CarteStatistiqueProps) {
     const valeurAffichee = typeof valeur === 'number'
         ? formaterNombre(valeur)
         : valeur;

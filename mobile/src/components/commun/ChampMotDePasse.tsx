@@ -1,15 +1,15 @@
-import { useState } from 'react';
+import {useState} from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
-import type { TextInputProps } from 'react-native';
+import {Pressable, StyleSheet, TextInput, View} from 'react-native';
+import type {TextInputProps} from 'react-native';
 
 type Props = Omit<TextInputProps, 'secureTextEntry'>;
 
 export default function ChampMotDePasse({
-                                            style,
-                                            accessibilityLabel = 'Mot de passe',
-                                            ...props
-                                        }: Props) {
+    style,
+    accessibilityLabel = 'Mot de passe',
+    ...props
+}: Props) {
     const [visible, setVisible] = useState(false);
 
     return (

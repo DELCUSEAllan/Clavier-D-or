@@ -5,8 +5,8 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import {router} from 'expo-router';
 
 import BoutonPrincipal from '@/components/commun/BoutonPrincipal';
-import { couleurs } from '@/theme/couleurs';
-import { styles } from './Authentification.styles';
+import {couleurs} from '@/theme/couleurs';
+import {styles} from './Authentification.styles';
 
 export default function MotDePasseOublieView() {
     const {

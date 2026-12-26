@@ -1,5 +1,12 @@
 import {useState} from 'react';
-import {ActivityIndicator, type LayoutChangeEvent, Pressable, StyleSheet, Text, View,} from 'react-native';
+import {
+    ActivityIndicator,
+    type LayoutChangeEvent,
+    Pressable,
+    StyleSheet,
+    Text,
+    View,
+} from 'react-native';
 import Svg, {Path} from 'react-native-svg';
 
 import {couleurs} from '@/theme/couleurs';
@@ -88,13 +95,13 @@ function construireContourBouton(
 }
 
 export default function BoutonPrincipal({
-                                            libelle,
-                                            onPress,
-                                            desactive = false,
-                                            chargement = false,
-                                            variante = 'principal',
-                                            libelleAccessibilite,
-                                        }: BoutonPrincipalProps) {
+    libelle,
+    onPress,
+    desactive = false,
+    chargement = false,
+    variante = 'principal',
+    libelleAccessibilite,
+}: BoutonPrincipalProps) {
     const [dimensions, setDimensions] = useState({
         largeur: 0,
         hauteur: 0,

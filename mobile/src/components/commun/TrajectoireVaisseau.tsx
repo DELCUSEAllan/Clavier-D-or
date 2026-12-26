@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {type LayoutChangeEvent, StyleSheet, View,} from 'react-native';
+import {type LayoutChangeEvent, StyleSheet, View} from 'react-native';
 
 import Svg, {Circle, G, Line, Path,} from 'react-native-svg';
 
@@ -98,10 +98,10 @@ function IconeVaisseau() {
 }
 
 export default function TrajectoireVaisseau({
-                                                progression,
-                                                couleur = couleurs.or,
-                                                libelleAccessibilite = 'Progression du score global',
-                                            }: TrajectoireVaisseauProps) {
+    progression,
+    couleur = couleurs.or,
+    libelleAccessibilite = 'Progression du score global',
+}: TrajectoireVaisseauProps) {
     const [largeur, setLargeur] = useState(0);
 
     const pourcentage = limiterPourcentageProgression(

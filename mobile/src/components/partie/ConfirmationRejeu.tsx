@@ -9,8 +9,8 @@ type Props = {
 };
 
 export default function ConfirmationRejeu({
-                                              active, niveauCible, onAnnuler, onConfirmer,
-                                          }: Props) {
+    active, niveauCible, onAnnuler, onConfirmer,
+}: Props) {
     const niveau = active.partie.niveau_actuel;
     const avertissement = active.action_attendue === 'continuer'
         ? `Tu as terminé le niveau ${niveau}. Le rejeu mettra fin à cette partie, mais tes niveaux débloqués resteront accessibles.`

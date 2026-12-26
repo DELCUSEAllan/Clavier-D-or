@@ -1,1 +1,1 @@
-export { default } from '@/views/authentification/MotDePasseOublieView';
+export {default} from '@/views/authentification/MotDePasseOublieView';

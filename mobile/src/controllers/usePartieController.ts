@@ -2,7 +2,12 @@ import {useEffect, useState} from 'react';
 
 import type {RequeteAuthentifiee} from '@/models/api';
 import type {CorrectionReponse, ReponseQuestionSuivante} from '@/models/partie';
-import {continuerPartie, recupererQuestionSuivante, repondreQuestion, utiliserJoker,} from '@/services/partieService';
+import {
+    continuerPartie,
+    recupererQuestionSuivante,
+    repondreQuestion,
+    utiliserJoker,
+} from '@/services/partieService';
 
 type LectureQuestion = ReponseQuestionSuivante | { erreur: string };
 

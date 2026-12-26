@@ -3,9 +3,9 @@ import {router, useFocusEffect} from 'expo-router';
 
 import {useSession} from '@/contexts/SessionContext';
 
-import type {PaginationHistorique, PartieHistorique,} from '@/models/statistiques';
+import type {PaginationHistorique, PartieHistorique} from '@/models/statistiques';
 
-import {recupererHistoriqueDuJoueur,} from '@/services/statistiquesService';
+import {recupererHistoriqueDuJoueur} from '@/services/statistiquesService';
 
 export function useHistoriqueController() {
     const {requeteAuthentifiee} = useSession();

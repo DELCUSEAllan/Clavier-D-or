@@ -20,13 +20,13 @@ type JokerPartieProps = {
 };
 
 export default function JokerPartie({
-                                        role,
-                                        joker,
-                                        jokersRestants,
-                                        chargement,
-                                        desactive,
-                                        onUtiliser,
-                                    }: JokerPartieProps) {
+    role,
+    joker,
+    jokersRestants,
+    chargement,
+    desactive,
+    onUtiliser,
+}: JokerPartieProps) {
     let messageJoker = '';
 
     if (joker.premiere_lettre !== null) {

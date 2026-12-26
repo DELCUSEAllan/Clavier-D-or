@@ -1,5 +1,5 @@
-import { ScrollViewStyleReset, useServerDocumentContext } from 'expo-router/html';
-import type { PropsWithChildren } from 'react';
+import {ScrollViewStyleReset, useServerDocumentContext} from 'expo-router/html';
+import type {PropsWithChildren} from 'react';
 
 export default function DocumentHtml({ children }: PropsWithChildren) {
     const { htmlAttributes, bodyAttributes, headNodes, bodyNodes } =
@@ -7,16 +7,16 @@ export default function DocumentHtml({ children }: PropsWithChildren) {
 
     return (
         <html {...htmlAttributes} lang="fr">
-        <head>
-            <meta charSet="utf-8" />
-            <meta name="viewport" content="width=device-width, initial-scale=1" />
-            <ScrollViewStyleReset />
-            {headNodes}
-        </head>
-        <body {...bodyAttributes}>
-        {children}
-        {bodyNodes}
-        </body>
+            <head>
+                <meta charSet="utf-8" />
+                <meta name="viewport" content="width=device-width, initial-scale=1" />
+                <ScrollViewStyleReset />
+                {headNodes}
+            </head>
+            <body {...bodyAttributes}>
+                {children}
+                {bodyNodes}
+            </body>
         </html>
     );
 }

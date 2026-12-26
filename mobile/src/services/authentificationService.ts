@@ -1,4 +1,8 @@
-import type {DemandeConnexion, DemandeInscription, ReponseConnexion} from '@/models/authentification';
+import type {
+    DemandeConnexion,
+    DemandeInscription,
+    ReponseConnexion,
+} from '@/models/authentification';
 import type {RequeteAuthentifiee} from '@/models/api';
 import {obtenirAdresseApi} from '@/config/api';
 

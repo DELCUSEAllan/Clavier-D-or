@@ -1,4 +1,4 @@
-import {DarkTheme, DefaultTheme, Stack, ThemeProvider,} from 'expo-router';
+import {DarkTheme, DefaultTheme, Stack, ThemeProvider} from 'expo-router';
 
 import {useFonts} from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
@@ -8,7 +8,7 @@ import {StyleSheet, View} from 'react-native';
 import {Musique} from '@/components/multimedia/Musique';
 import HalosFond from '@/components/commun/HalosFond';
 
-import {SessionProvider, useSession,} from '@/contexts/SessionContext';
+import {SessionProvider, useSession} from '@/contexts/SessionContext';
 
 import {useColorScheme} from '@/hooks/use-color-scheme';
 

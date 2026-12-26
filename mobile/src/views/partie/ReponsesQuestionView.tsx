@@ -24,16 +24,16 @@ type ReponsesQuestionViewProps = {
 };
 
 export default function ReponsesQuestionView({
-                                                 propositions,
-                                                 choix,
-                                                 correction,
-                                                 envoi,
-                                                 erreur,
-                                                 onChoisir,
-                                                 onValider,
-                                                 children,
-                                                 activationJoker,
-                                             }: ReponsesQuestionViewProps) {
+    propositions,
+    choix,
+    correction,
+    envoi,
+    erreur,
+    onChoisir,
+    onValider,
+    children,
+    activationJoker,
+}: ReponsesQuestionViewProps) {
     const verrouillee =
         envoi || activationJoker || correction !== null;
 

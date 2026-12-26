@@ -1,5 +1,5 @@
 import {useAccueilController} from '@/controllers/useAccueilController';
-import {ActivityIndicator, ScrollView, Text, View,} from 'react-native';
+import {ActivityIndicator, ScrollView, Text, View} from 'react-native';
 
 import {SafeAreaView} from 'react-native-safe-area-context';
 
