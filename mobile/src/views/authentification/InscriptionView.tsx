@@ -1,3 +1,4 @@
+import {useInscriptionController} from '@/controllers/useInscriptionController';
 import {useState} from 'react';
 import {router} from 'expo-router';
 import LogoClavierOr from '@/components/commun/LogoClavierOr';
@@ -5,7 +6,6 @@ import {Platform, ScrollView, Text, TextInput, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 
 import BoutonPrincipal from '@/components/commun/BoutonPrincipal';
-import {inscrire} from '@/services/authentificationService';
 import {couleurs} from '@/theme/couleurs';
 import {styles} from './Authentification.styles';
 import ChampMotDePasse from "@/components/commun/ChampMotDePasse";
@@ -18,48 +18,15 @@ const champs = [
 ] as const;
 
 export default function InscriptionView() {
-    const [formulaire, setFormulaire] = useState({
-        pseudo: '',
-        email: '',
-        mot_de_passe: '',
-        mot_de_passe_confirmation: '',
-    });
-    const [enCours, setEnCours] = useState(false);
-    const [message, setMessage] = useState('');
+    const {
+        formulaire,
+        setFormulaire,
+        enCours,
+        message,
+        formulaireComplet,
+        envoyerInscription,
+    } = useInscriptionController();
     const [champActif, setChampActif] = useState<(typeof champs)[number]['cle'] | null>(null);
-
-    const formulaireComplet =
-        formulaire.pseudo.trim() !== '' &&
-        formulaire.email.trim() !== '' &&
-        formulaire.mot_de_passe !== '' &&
-        formulaire.mot_de_passe_confirmation !== '';
-
-    async function envoyerInscription() {
-        if (!formulaireComplet || enCours) return;
-
-        if (formulaire.mot_de_passe !== formulaire.mot_de_passe_confirmation) {
-            setMessage('Les deux mots de passe doivent être identiques.');
-            return;
-        }
-
-        setEnCours(true);
-        setMessage('');
-
-        try {
-            await inscrire({
-                ...formulaire,
-                pseudo: formulaire.pseudo.trim(),
-                email: formulaire.email.trim(),
-            });
-            router.replace('/connexion');
-        } catch (erreur) {
-            setMessage(
-                erreur instanceof Error ? erreur.message : 'L’inscription a échoué.',
-            );
-        } finally {
-            setEnCours(false);
-        }
-    }
 
     return (
         <SafeAreaView style={styles.ecran}>

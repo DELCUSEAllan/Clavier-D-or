@@ -1,37 +1,21 @@
+import {useMotDePasseOublieController} from '@/controllers/useMotDePasseOublieController';
 import LogoClavierOr from '@/components/commun/LogoClavierOr';
-import {useState} from 'react';
 import {ScrollView, Text, TextInput, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {router} from 'expo-router';
 
 import BoutonPrincipal from '@/components/commun/BoutonPrincipal';
-import {demanderReinitialisation} from '@/services/authentificationService';
 import { couleurs } from '@/theme/couleurs';
 import { styles } from './Authentification.styles';
 
 export default function MotDePasseOublieView() {
-    const [email, setEmail] = useState('');
-    const [message, setMessage] = useState('');
-    const [enCours, setEnCours] = useState(false);
-
-    async function envoyerDemande() {
-        if (!email.trim() || enCours) return;
-
-        setEnCours(true);
-        setMessage('');
-
-        try {
-            setMessage(await demanderReinitialisation(email));
-        } catch (erreur) {
-            setMessage(
-                erreur instanceof Error
-                    ? erreur.message
-                    : 'Impossible d’envoyer la demande.',
-            );
-        } finally {
-            setEnCours(false);
-        }
-    }
+    const {
+        email,
+        setEmail,
+        message,
+        enCours,
+        envoyerDemande,
+    } = useMotDePasseOublieController();
 
     return (
         <SafeAreaView style={styles.ecran}>
