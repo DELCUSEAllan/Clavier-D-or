@@ -1,7 +1,7 @@
 import {useState} from 'react';
 
 import {connecter} from '@/services/authentificationService';
-import {useSession} from '@/context/SessionContext';
+import {useSession} from '@/contexts/SessionContext';
 
 export function useConnexionController() {
     const [email, setEmail] = useState('');

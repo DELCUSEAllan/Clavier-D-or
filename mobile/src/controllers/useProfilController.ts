@@ -1,7 +1,7 @@
 import {useCallback, useState} from 'react';
 import {router, useFocusEffect} from 'expo-router';
 
-import {useSession} from '@/context/SessionContext';
+import {useSession} from '@/contexts/SessionContext';
 
 import type {StatistiquesJoueur} from '@/models/statistiques';
 

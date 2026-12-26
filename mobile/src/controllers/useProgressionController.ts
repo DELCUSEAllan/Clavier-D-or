@@ -1,13 +1,13 @@
 import {useCallback, useRef, useState} from 'react';
 import {router, useFocusEffect} from 'expo-router';
 
-import {useSession} from '@/context/SessionContext';
+import {useSession} from '@/contexts/SessionContext';
 
 import {type Niveau, type Progression, recupererProgression,} from '@/services/progressionService';
 
 import {recupererPartieActuelle} from '@/services/partieService';
 
-export function useProgression() {
+export function useProgressionController() {
     const { requeteAuthentifiee } = useSession();
 
     const [donnees, setDonnees] = useState<Progression | null>(null);

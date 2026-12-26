@@ -3,7 +3,7 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 
 import BoutonPrincipal from '@/components/commun/BoutonPrincipal';
 import EntetePartie from '@/components/partie/EntetePartie';
-import {usePartie} from '@/hooks/usePartie';
+import {usePartieController} from '@/controllers/usePartieController';
 import JokerPartie from '@/components/partie/JokerPartie';
 
 import BilanNiveauView from './BilanNiveauView';
@@ -46,7 +46,7 @@ export default function PartieView({ partieId, requete }: Props) {
         lancerNiveauSuivant,
         activationJoker,
         activerJoker,
-    } = usePartie(partieId, requete);
+    } = usePartieController(partieId, requete);
 
     const idValide = Number.isSafeInteger(partieId) && partieId > 0;
 

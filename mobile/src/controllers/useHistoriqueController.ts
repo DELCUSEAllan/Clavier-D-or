@@ -1,7 +1,7 @@
 import {useCallback, useState} from 'react';
 import {router, useFocusEffect} from 'expo-router';
 
-import {useSession} from '@/context/SessionContext';
+import {useSession} from '@/contexts/SessionContext';
 
 import type {PaginationHistorique, PartieHistorique,} from '@/models/statistiques';
 

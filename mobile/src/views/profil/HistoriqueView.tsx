@@ -7,7 +7,7 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import BoutonPrincipal from '@/components/commun/BoutonPrincipal';
 import CarteHistorique from '@/components/profil/CarteHistorique';
 
-import {useHistoriqueController} from '@/controller/useHistoriqueController';
+import {useHistoriqueController} from '@/controllers/useHistoriqueController';
 
 import {couleurs} from '@/theme/couleurs';
 import {styles} from './HistoriqueView.styles';

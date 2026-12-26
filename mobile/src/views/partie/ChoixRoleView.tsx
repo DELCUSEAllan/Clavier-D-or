@@ -6,7 +6,7 @@ import BoutonPrincipal from '@/components/commun/BoutonPrincipal';
 import ConfirmationRejeu from '@/components/partie/ConfirmationRejeu';
 import PanneauSpatial from '@/components/commun/PanneauSpatial';
 
-import {useChoixRoleController} from '@/controller/useChoixRoleController';
+import {useChoixRoleController} from '@/controllers/useChoixRoleController';
 
 import type {RoleJoueur} from '@/services/partieService';
 

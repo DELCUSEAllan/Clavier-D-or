@@ -1,7 +1,7 @@
 import {useRef, useState} from 'react';
 import {router, useLocalSearchParams} from 'expo-router';
 
-import {useSession} from '@/context/SessionContext';
+import {useSession} from '@/contexts/SessionContext';
 
 import {demarrerPartie, type PartieActuelle, recupererPartieActuelle, type RoleJoueur,} from '@/services/partieService';
 

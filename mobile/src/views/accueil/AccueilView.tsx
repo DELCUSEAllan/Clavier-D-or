@@ -8,7 +8,7 @@ import LogoClavierOr from '@/components/commun/LogoClavierOr';
 import BoutonPrincipal from '@/components/commun/BoutonPrincipal';
 import PanneauSpatial from '@/components/commun/PanneauSpatial';
 
-import {useSession} from '@/context/SessionContext';
+import {useSession} from '@/contexts/SessionContext';
 
 import type {RequeteAuthentifiee} from '@/services/apiService';
 

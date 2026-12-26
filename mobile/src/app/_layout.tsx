@@ -8,7 +8,7 @@ import {StyleSheet, View} from 'react-native';
 import {Musique} from '@/components/multimedia/Musique';
 import HalosFond from '@/components/commun/HalosFond';
 
-import {SessionProvider, useSession,} from '@/context/SessionContext';
+import {SessionProvider, useSession,} from '@/contexts/SessionContext';
 
 import {useColorScheme} from '@/hooks/use-color-scheme';
 

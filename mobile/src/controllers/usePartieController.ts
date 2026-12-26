@@ -6,7 +6,7 @@ import {continuerPartie, recupererQuestionSuivante, repondreQuestion, utiliserJo
 
 type LectureQuestion = ReponseQuestionSuivante | { erreur: string };
 
-export function usePartie(
+export function usePartieController(
     partieId: number,
     requete: RequeteAuthentifiee | null,
 ) {

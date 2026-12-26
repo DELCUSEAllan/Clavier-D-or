@@ -9,7 +9,7 @@ import CarteNiveau from '@/components/progression/CarteNiveau';
 import LogoClavierOr from '@/components/commun/LogoClavierOr';
 import PanneauSpatial from '@/components/commun/PanneauSpatial';
 
-import {useProgression} from '@/hooks/useProgression';
+import {useProgressionController} from '@/controllers/useProgressionController';
 
 import {couleurs} from '@/theme/couleurs';
 import {styles} from './ProgressionView.styles';
@@ -25,7 +25,7 @@ export default function ProgressionView() {
         erreur,
         jouerNiveau,
         reessayer,
-    } = useProgression();
+    } = useProgressionController();
 
     return (
         <SafeAreaView

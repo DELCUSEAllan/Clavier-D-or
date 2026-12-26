@@ -4,7 +4,7 @@ import {Link} from 'expo-router';
 
 import BoutonPrincipal from '@/components/commun/BoutonPrincipal';
 import LogoClavierOr from '@/components/commun/LogoClavierOr';
-import {useConnexionController} from '@/controller/useConnexionController';
+import {useConnexionController} from '@/controllers/useConnexionController';
 
 
 import {couleurs} from '@/theme/couleurs';

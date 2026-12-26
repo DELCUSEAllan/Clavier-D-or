@@ -14,7 +14,7 @@ import LogoClavierOr from '@/components/commun/LogoClavierOr';
 import PanneauSpatial from '@/components/commun/PanneauSpatial';
 import TrajectoireVaisseau from '@/components/commun/TrajectoireVaisseau';
 
-import {useProfilController} from '@/controller/useProfilController';
+import {useProfilController} from '@/controllers/useProfilController';
 
 import {couleurs} from '@/theme/couleurs';
 import {styles} from './ProfilView.styles';
