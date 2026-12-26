@@ -1,3 +1,4 @@
+import {roles} from '@/config/roles';
 import {StyleSheet, Text} from 'react-native';
 
 import BoutonPrincipal from '@/components/commun/BoutonPrincipal';
@@ -16,12 +17,6 @@ type JokerPartieProps = {
     chargement: boolean;
     desactive: boolean;
     onUtiliser: () => void;
-};
-
-const libelles: Record<RoleJoueur, string> = {
-    front: 'Changer de question',
-    back: 'Obtenir une seconde tentative',
-    mobile: 'Obtenir un indice',
 };
 
 export default function JokerPartie({
@@ -71,7 +66,7 @@ export default function JokerPartie({
         jokersRestants <= 0 ||
         joker.utilise;
 
-    let libelle = `Joker : ${libelles[role]}`;
+    let libelle = `Joker : ${roles[role].actionJoker ?? roles[role].joker}`;
 
     if (chargement) {
         libelle = 'Activation…';

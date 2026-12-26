@@ -1,3 +1,4 @@
+import {formaterNombre} from '@/utils/formatage';
 import type {ReactNode} from 'react';
 import {Pressable, Text, View} from 'react-native';
 
@@ -207,7 +208,7 @@ export default function ReponsesQuestionView({
                         ]}
                     >
                         {correction.est_correcte
-                            ? `+ ${correction.points_gagnes.toLocaleString('fr-FR')} points`
+                            ? `+ ${formaterNombre(correction.points_gagnes)} points`
                             : '−1 vie'}
                     </Text>
                 </PanneauSpatial>

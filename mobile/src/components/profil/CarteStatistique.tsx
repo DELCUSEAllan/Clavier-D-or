@@ -1,3 +1,4 @@
+import {formaterNombre} from '@/utils/formatage';
 import {StyleSheet, Text} from 'react-native';
 
 import PanneauSpatial from '@/components/commun/PanneauSpatial';
@@ -18,7 +19,7 @@ export default function CarteStatistique({
                                              couleur = couleurs.texte,
                                          }: CarteStatistiqueProps) {
     const valeurAffichee = typeof valeur === 'number'
-        ? valeur.toLocaleString('fr-FR')
+        ? formaterNombre(valeur)
         : valeur;
 
     return (

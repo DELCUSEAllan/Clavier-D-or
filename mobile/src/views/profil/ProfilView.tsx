@@ -1,3 +1,4 @@
+import {formaterNombre} from '@/utils/formatage';
 import {
     ActivityIndicator,
     ScrollView,
@@ -122,15 +123,11 @@ export default function ProfilView() {
                             </Text>
 
                             <Text style={styles.valeurScore}>
-                                {statistiques.score_global.toLocaleString(
-                                    'fr-FR',
-                                )}
+                                {formaterNombre(statistiques.score_global)}
                             </Text>
 
                             <Text style={styles.scoreMaximal}>
-                                sur {scoreMaximalGlobal.toLocaleString(
-                                'fr-FR',
-                            )} points
+                                sur {formaterNombre(scoreMaximalGlobal)} points
                             </Text>
 
                             <View style={styles.trajectoire}>

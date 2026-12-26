@@ -1,3 +1,5 @@
+import {roles} from '@/config/roles';
+import {formaterNombre, formaterNiveau} from '@/utils/formatage';
 import {Image, StyleSheet, Text, View} from 'react-native';
 
 import PanneauSpatial from '@/components/commun/PanneauSpatial';
@@ -11,21 +13,6 @@ const statuts = {
     perdue: {libelle: 'Défaite', couleur: couleurs.rouge},
     abandonnee: {libelle: 'Abandon', couleur: couleurs.secondaire},
     rejeu_reussi: {libelle: 'Rejeu réussi', couleur: couleurs.or},
-};
-
-const roles = {
-    front: {
-        nom: 'Front-end',
-        image: require('@/assets/images/roles/front.png'),
-    },
-    back: {
-        nom: 'Back-end',
-        image: require('@/assets/images/roles/back.png'),
-    },
-    mobile: {
-        nom: 'Mobile',
-        image: require('@/assets/images/roles/mobile.png'),
-    },
 };
 
 function formaterDatePartie(date: string) {
@@ -58,7 +45,7 @@ export default function CarteHistorique({partie}: CarteHistoriqueProps) {
             </View>
 
             <Text style={styles.niveau}>
-                Niveau {String(partie.niveau_atteint).padStart(2, '0')}
+                Niveau {formaterNiveau(partie.niveau_atteint)}
                 {partie.theme ? ' · ' + partie.theme : ''}
             </Text>
 
@@ -82,7 +69,7 @@ export default function CarteHistorique({partie}: CarteHistoriqueProps) {
                     {formaterDatePartie(partie.date_fin ?? partie.date_debut)}
                 </Text>
                 <Text style={styles.score}>
-                    {partie.score_total.toLocaleString('fr-FR')} pts
+                    {formaterNombre(partie.score_total)} pts
                 </Text>
             </View>
         </PanneauSpatial>

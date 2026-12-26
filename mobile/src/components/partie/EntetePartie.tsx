@@ -1,3 +1,5 @@
+import {roles} from '@/config/roles';
+import {formaterNombre, formaterNiveau} from '@/utils/formatage';
 import {Link} from 'expo-router';
 import {Image, Text, View} from 'react-native';
 
@@ -19,12 +21,6 @@ type EntetePartieProps = {
     niveauActuel: number;
     theme: string | null;
     role: RoleJoueur | null;
-};
-
-const imagesRoles = {
-    front: require('@/assets/images/roles/front.png'),
-    back: require('@/assets/images/roles/back.png'),
-    mobile: require('@/assets/images/roles/mobile.png'),
 };
 
 export default function EntetePartie({
@@ -64,7 +60,7 @@ export default function EntetePartie({
                 <View style={styles.informations}>
                     <Text style={styles.niveau}>
                         {afficherStatistiques
-                            ? `NIVEAU ${String(niveauActuel).padStart(2, '0')}`
+                            ? `NIVEAU ${formaterNiveau(niveauActuel)}`
                             : 'MISSION'}
                     </Text>
 
@@ -130,7 +126,7 @@ export default function EntetePartie({
                             />
 
                             <Text style={styles.score}>
-                                {score.toLocaleString('fr-FR')}
+                                {formaterNombre(score)}
                             </Text>
                         </View>
 
@@ -145,7 +141,7 @@ export default function EntetePartie({
                         >
                             {role && (
                                 <Image
-                                    source={imagesRoles[role]}
+                                    source={roles[role].image}
                                     resizeMode="contain"
                                     accessible={false}
                                     style={[

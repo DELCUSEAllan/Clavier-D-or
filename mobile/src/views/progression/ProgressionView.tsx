@@ -1,3 +1,4 @@
+import {formaterNombre} from '@/utils/formatage';
 import {useState} from 'react';
 import {ActivityIndicator, ScrollView, Text, View} from 'react-native';
 
@@ -84,15 +85,11 @@ export default function ProgressionView() {
                             </Text>
 
                             <Text style={styles.scoreGlobal}>
-                                {donnees.score_global.toLocaleString(
-                                    'fr-FR',
-                                )}
+                                {formaterNombre(donnees.score_global)}
                             </Text>
 
                             <Text style={styles.scoreMaximal}>
-                                sur {donnees.score_maximal.toLocaleString(
-                                'fr-FR',
-                            )} points
+                                sur {formaterNombre(donnees.score_maximal)} points
                             </Text>
 
                             {donnees.trophee_platine && (

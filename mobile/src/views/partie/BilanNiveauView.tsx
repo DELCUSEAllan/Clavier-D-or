@@ -1,3 +1,4 @@
+import {formaterNombre, formaterNiveau} from '@/utils/formatage';
 import {router} from 'expo-router';
 import {Image, ScrollView, Text, useWindowDimensions, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
@@ -68,7 +69,7 @@ export default function BilanNiveauView({
     const statistiques = [
         ['Bonnes réponses', `${correction.bonnes_reponses_niveau} / ${totalQuestions}`],
         ['Vies restantes', String(correction.vies_restantes)],
-        ['Score global', correction.score_global.toLocaleString('fr-FR')],
+        ['Score global', formaterNombre(correction.score_global)],
     ];
 
     const {width} = useWindowDimensions();
@@ -80,7 +81,7 @@ export default function BilanNiveauView({
             <ScrollView contentContainerStyle={styles.contenu}>
                 <View style={styles.entete}>
                     <Text style={[styles.libelle, {color: couleur}]}>
-                        {correction.est_rejeu ? 'REJEU' : 'MISSION'} · NIVEAU {String(niveau).padStart(2, '0')}
+                        {correction.est_rejeu ? 'REJEU' : 'MISSION'} · NIVEAU {formaterNiveau(niveau)}
                     </Text>
                     {/* Le trophée remplace l'insigne uniquement lors du déblocage. */}
                     {correction.trophee_platine_debloque ? (
@@ -120,7 +121,7 @@ export default function BilanNiveauView({
                     <Text
                         style={[styles.score, {color: couleur}]}
                     >
-                        {correction.score_niveau.toLocaleString('fr-FR')}
+                        {formaterNombre(correction.score_niveau)}
                     </Text>
                     {statistiques.map(([nom, valeur]) => (
                         <View key={nom} style={styles.ligne}>

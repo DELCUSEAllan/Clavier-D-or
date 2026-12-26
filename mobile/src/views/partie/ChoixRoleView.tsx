@@ -1,4 +1,4 @@
-import {Image, type ImageSourcePropType, Pressable, ScrollView, Text, View, useWindowDimensions} from 'react-native';
+import {Image, Pressable, ScrollView, Text, View, useWindowDimensions} from 'react-native';
 
 import {SafeAreaView} from 'react-native-safe-area-context';
 
@@ -8,47 +8,11 @@ import PanneauSpatial from '@/components/commun/PanneauSpatial';
 
 import {useChoixRoleController} from '@/controllers/useChoixRoleController';
 
-import type {RoleJoueur} from '@/models/partie';
+import {roles} from '@/config/roles';
 
 import {couleurs} from '@/theme/couleurs';
 
 import {styles} from './ChoixRoleView.styles';
-
-type Role = {
-    id: RoleJoueur;
-    nom: string;
-    description: string;
-    joker: string;
-    image: ImageSourcePropType;
-    couleur: string;
-};
-
-const roles: Role[] = [
-    {
-        id: 'front',
-        nom: 'Front-end',
-        description: 'Interfaces, HTML, CSS et JavaScript.',
-        joker: 'Changer de question',
-        image: require('@/assets/images/roles/front.png'),
-        couleur: couleurs.bleu,
-    },
-    {
-        id: 'back',
-        nom: 'Back-end',
-        description: 'API, bases de données et logique métier.',
-        joker: 'Obtenir une seconde tentative',
-        image: require('@/assets/images/roles/back.png'),
-        couleur: couleurs.vert,
-    },
-    {
-        id: 'mobile',
-        nom: 'Mobile',
-        description: 'Applications Android, iOS et ergonomie.',
-        joker: 'Révéler la première lettre de la réponse',
-        image: require('@/assets/images/roles/mobile.png'),
-        couleur: couleurs.or,
-    },
-];
 
 export default function ChoixRoleView() {
     const {width} = useWindowDimensions();
@@ -70,9 +34,7 @@ export default function ChoixRoleView() {
         confirmerRejeu,
     } = useChoixRoleController();
 
-    const roleSelectionne = roles.find(
-        (role) => role.id === roleChoisi,
-    );
+    const roleSelectionne = roles[roleChoisi];
 
     return (
         <SafeAreaView
@@ -123,7 +85,7 @@ export default function ChoixRoleView() {
                     accessibilityLabel="Choix du rôle"
                     style={styles.listeRoles}
                 >
-                    {roles.map((role) => {
+                    {Object.values(roles).map((role) => {
                         const selectionne =
                             roleChoisi === role.id;
 
@@ -244,7 +206,7 @@ export default function ChoixRoleView() {
                     libelle={
                         enCours
                             ? 'Démarrage…'
-                            : `Commencer avec ${roleSelectionne?.nom ?? ''}`
+                            : `Commencer avec ${roleSelectionne.nom}`
                     }
                     desactive={!demarrageAutorise}
                     chargement={enCours}

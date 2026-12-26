@@ -1,3 +1,4 @@
+import {formaterNombre, formaterNiveau} from '@/utils/formatage';
 import {Text, View} from 'react-native';
 
 import BoutonPrincipal from '@/components/commun/BoutonPrincipal';
@@ -107,9 +108,7 @@ export default function CarteNiveau({
             ? couleurs.rouge
             : statut.couleur;
 
-    const numeroNiveau = String(
-        niveau.numero_niveau,
-    ).padStart(2, '0');
+    const numeroNiveau = formaterNiveau(niveau.numero_niveau);
 
     const libelleBouton = determinerLibelleBoutonNiveau(
         niveau,
@@ -154,9 +153,9 @@ export default function CarteNiveau({
             {niveau.est_deverrouille ? (
                 <>
                     <Text style={styles.scoreNiveau}>
-                        {niveau.meilleur_score.toLocaleString('fr-FR')}
+                        {formaterNombre(niveau.meilleur_score)}
                         {' / '}
-                        {scoreMaximal.toLocaleString('fr-FR')}
+                        {formaterNombre(scoreMaximal)}
                         {' points'}
                     </Text>
 
