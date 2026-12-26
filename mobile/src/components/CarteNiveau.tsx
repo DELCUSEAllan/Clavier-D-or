@@ -7,7 +7,7 @@ import TrajectoireVaisseau from '@/components/TrajectoireVaisseau';
 import type {Niveau} from '@/services/progressionService';
 
 import {couleurs} from '@/theme/couleurs';
-import {styles} from '@/view/ProgressionView.styles';
+import {styles} from '@/views/progression/ProgressionView.styles';
 
 type CarteNiveauProps = {
     niveau: Niveau;

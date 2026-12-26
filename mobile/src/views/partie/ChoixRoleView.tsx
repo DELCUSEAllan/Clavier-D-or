@@ -29,7 +29,7 @@ const roles: Role[] = [
         nom: 'Front-end',
         description: 'Interfaces, HTML, CSS et JavaScript.',
         joker: 'Changer de question',
-        image: require('../../assets/images/roles/front.png'),
+        image: require('@/assets/images/roles/front.png'),
         couleur: couleurs.bleu,
     },
     {
@@ -37,7 +37,7 @@ const roles: Role[] = [
         nom: 'Back-end',
         description: 'API, bases de données et logique métier.',
         joker: 'Obtenir une seconde tentative',
-        image: require('../../assets/images/roles/back.png'),
+        image: require('@/assets/images/roles/back.png'),
         couleur: couleurs.vert,
     },
     {
@@ -45,7 +45,7 @@ const roles: Role[] = [
         nom: 'Mobile',
         description: 'Applications Android, iOS et ergonomie.',
         joker: 'Révéler la première lettre de la réponse',
-        image: require('../../assets/images/roles/mobile.png'),
+        image: require('@/assets/images/roles/mobile.png'),
         couleur: couleurs.or,
     },
 ];

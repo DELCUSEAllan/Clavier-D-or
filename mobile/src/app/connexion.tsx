@@ -1,1 +1,1 @@
-export { default } from '@/view/ConnexionView';
+export { default } from '@/views/authentification/ConnexionView';

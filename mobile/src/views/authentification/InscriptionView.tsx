@@ -7,7 +7,7 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import BoutonPrincipal from '@/components/BoutonPrincipal';
 import {inscrire} from '@/services/authentificationService';
 import {couleurs} from '@/theme/couleurs';
-import {styles} from './ConnexionView.styles';
+import {styles} from './Authentification.styles';
 import ChampMotDePasse from "@/components/ChampMotDePasse";
 
 const champs = [

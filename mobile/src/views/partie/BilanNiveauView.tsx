@@ -24,7 +24,7 @@ function presentation(resultat: CorrectionReponse, total: number) {
         return {
             titre: resultat.est_rejeu ? 'Rejeu échoué' : 'Mission échouée',
             couleur: couleurs.rouge,
-            image: require('../../assets/images/bilans/defaite.png'),
+            image: require('@/assets/images/bilans/defaite.png'),
         };
     }
 
@@ -32,7 +32,7 @@ function presentation(resultat: CorrectionReponse, total: number) {
         return {
             titre: 'Boss vaincu !',
             couleur: couleurs.bleu,
-            image: require('../../assets/images/bilans/victoire.png'),
+            image: require('@/assets/images/bilans/victoire.png'),
         };
     }
 
@@ -40,14 +40,14 @@ function presentation(resultat: CorrectionReponse, total: number) {
         return {
             titre: resultat.est_rejeu ? 'Rejeu parfait' : 'Niveau parfait',
             couleur: couleurs.or,
-            image: require('../../assets/images/bilans/parfait.png'),
+            image: require('@/assets/images/bilans/parfait.png'),
         };
     }
 
     return {
         titre: resultat.est_rejeu ? 'Rejeu réussi' : 'Niveau réussi',
         couleur: couleurs.vert,
-        image: require('../../assets/images/bilans/reussite.png'),
+        image: require('@/assets/images/bilans/reussite.png'),
     };
 }
 

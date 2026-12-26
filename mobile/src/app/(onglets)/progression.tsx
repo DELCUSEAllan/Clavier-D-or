@@ -1,1 +1,1 @@
-export { default } from '@/view/ProgressionView';
+export { default } from '@/views/progression/ProgressionView';

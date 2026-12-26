@@ -8,7 +8,7 @@ import {useConnexionController} from '@/controller/useConnexionController';
 
 
 import {couleurs} from '@/theme/couleurs';
-import {styles} from './ConnexionView.styles';
+import {styles} from './Authentification.styles';
 
 export default function ConnexionView() {
     const {

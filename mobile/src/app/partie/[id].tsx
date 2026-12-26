@@ -1,7 +1,7 @@
 import {useLocalSearchParams} from 'expo-router';
 
 import {useSession} from '@/context/SessionContext';
-import PartieView from '@/view/PartieView';
+import PartieView from '@/views/partie/PartieView';
 
 export default function EcranPartie() {
     const { id } = useLocalSearchParams<{ id: string }>();

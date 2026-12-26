@@ -1,1 +1,1 @@
-export {default} from '@/view/ProfilView';
+export {default} from '@/views/profil/ProfilView';
