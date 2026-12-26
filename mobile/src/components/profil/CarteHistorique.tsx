@@ -1,6 +1,6 @@
 import {Image, StyleSheet, Text, View} from 'react-native';
 
-import PanneauSpatial from '@/components/PanneauSpatial';
+import PanneauSpatial from '@/components/commun/PanneauSpatial';
 import type {PartieHistorique} from '@/models/statistiques';
 import {couleurs} from '@/theme/couleurs';
 import {polices} from '@/theme/polices';
@@ -16,15 +16,15 @@ const statuts = {
 const roles = {
     front: {
         nom: 'Front-end',
-        image: require('../../assets/images/roles/front.png'),
+        image: require('@/assets/images/roles/front.png'),
     },
     back: {
         nom: 'Back-end',
-        image: require('../../assets/images/roles/back.png'),
+        image: require('@/assets/images/roles/back.png'),
     },
     mobile: {
         nom: 'Mobile',
-        image: require('../../assets/images/roles/mobile.png'),
+        image: require('@/assets/images/roles/mobile.png'),
     },
 };
 

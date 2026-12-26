@@ -1,13 +1,13 @@
 import {Text, View} from 'react-native';
 
-import BoutonPrincipal from '@/components/BoutonPrincipal';
-import PanneauSpatial from '@/components/PanneauSpatial';
-import TrajectoireVaisseau from '@/components/TrajectoireVaisseau';
+import BoutonPrincipal from '@/components/commun/BoutonPrincipal';
+import PanneauSpatial from '@/components/commun/PanneauSpatial';
+import TrajectoireVaisseau from '@/components/commun/TrajectoireVaisseau';
 
 import type {Niveau} from '@/services/progressionService';
 
 import {couleurs} from '@/theme/couleurs';
-import {styles} from '@/views/progression/ProgressionView.styles';
+import {styles} from './CarteNiveau.styles';
 
 type CarteNiveauProps = {
     niveau: Niveau;

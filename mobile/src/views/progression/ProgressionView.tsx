@@ -4,10 +4,10 @@ import {ActivityIndicator, ScrollView, Text, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 
 import TropheePlatine from '@/components/platine/TropheePlatine';
-import BoutonPrincipal from '@/components/BoutonPrincipal';
-import CarteNiveau from '@/components/CarteNiveau';
-import LogoClavierOr from '@/components/LogoClavierOr';
-import PanneauSpatial from '@/components/PanneauSpatial';
+import BoutonPrincipal from '@/components/commun/BoutonPrincipal';
+import CarteNiveau from '@/components/progression/CarteNiveau';
+import LogoClavierOr from '@/components/commun/LogoClavierOr';
+import PanneauSpatial from '@/components/commun/PanneauSpatial';
 
 import {useProgression} from '@/hooks/useProgression';
 

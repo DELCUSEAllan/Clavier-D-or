@@ -7,7 +7,7 @@ import {couleurs} from '@/theme/couleurs';
 function Illustration() {
     return (
         <Image
-            source={require('../../../assets/trophees/platine.png')}
+            source={require('@/assets/trophees/platine.png')}
             resizeMode="contain"
             style={{
                 width: '100%',

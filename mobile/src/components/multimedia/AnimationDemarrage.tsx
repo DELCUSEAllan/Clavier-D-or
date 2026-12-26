@@ -12,7 +12,7 @@ import Animated, {FadeOut} from 'react-native-reanimated';
 import {couleurs} from '@/theme/couleurs';
 import {polices} from '@/theme/polices';
 
-const videoDemarrage = require('../../assets/videos/intro-clavier-or.mp4');
+const videoDemarrage = require('@/assets/videos/intro-clavier-or.mp4');
 
 const DUREE_SECURITE = 8500;
 

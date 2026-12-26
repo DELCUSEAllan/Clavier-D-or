@@ -1,6 +1,6 @@
 import {StyleSheet, Text} from 'react-native';
 
-import PanneauSpatial from '@/components/PanneauSpatial';
+import PanneauSpatial from '@/components/commun/PanneauSpatial';
 
 import {couleurs} from '@/theme/couleurs';
 import {polices} from '@/theme/polices';

@@ -2,8 +2,8 @@ import {ScrollView, Text, TextInput, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {Link} from 'expo-router';
 
-import BoutonPrincipal from '@/components/BoutonPrincipal';
-import LogoClavierOr from '@/components/LogoClavierOr';
+import BoutonPrincipal from '@/components/commun/BoutonPrincipal';
+import LogoClavierOr from '@/components/commun/LogoClavierOr';
 import {useConnexionController} from '@/controller/useConnexionController';
 
 

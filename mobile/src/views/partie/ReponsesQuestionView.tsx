@@ -1,8 +1,8 @@
 import type {ReactNode} from 'react';
 import {Pressable, Text, View} from 'react-native';
 
-import BoutonPrincipal from '@/components/BoutonPrincipal';
-import PanneauSpatial from '@/components/PanneauSpatial';
+import BoutonPrincipal from '@/components/commun/BoutonPrincipal';
+import PanneauSpatial from '@/components/commun/PanneauSpatial';
 
 import type {CorrectionReponse} from '@/services/partieService';
 

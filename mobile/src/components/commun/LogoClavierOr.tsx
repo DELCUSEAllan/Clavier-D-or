@@ -4,7 +4,7 @@ import { StyleSheet } from 'react-native';
 export default function LogoClavierOr() {
     return (
         <Image
-            source={require('../../assets/images/logo-clavier-or.webp')}
+            source={require('@/assets/images/logo-clavier-or.webp')}
             style={styles.logo}
             contentFit="contain"
             contentPosition="left"

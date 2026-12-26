@@ -1,7 +1,7 @@
 import {StyleSheet, Text} from 'react-native';
 
-import BoutonPrincipal from '@/components/BoutonPrincipal';
-import PanneauSpatial from '@/components/PanneauSpatial';
+import BoutonPrincipal from '@/components/commun/BoutonPrincipal';
+import PanneauSpatial from '@/components/commun/PanneauSpatial';
 
 import type {EtatJoker, RoleJoueur,} from '@/services/partieService';
 

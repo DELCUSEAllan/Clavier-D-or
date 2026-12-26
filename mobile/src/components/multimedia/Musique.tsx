@@ -7,13 +7,13 @@ import {type AudioPlayer, useAudioPlayer,} from 'expo-audio';
 import {useIsFocused, usePathname} from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import AnimationDemarrage from '@/components/AnimationDemarrage';
+import AnimationDemarrage from '@/components/multimedia/AnimationDemarrage';
 
 import {couleurs} from '@/theme/couleurs';
 import {polices} from '@/theme/polices';
 
-const musiqueAmbiance = require('../../assets/audio/ambiance.mp3');
-const musiquePlatine = require('../../assets/audio/platine.mp3');
+const musiqueAmbiance = require('@/assets/audio/ambiance.mp3');
+const musiquePlatine = require('@/assets/audio/platine.mp3');
 
 const CLE_MUSIQUE = 'clavier-or:musique';
 

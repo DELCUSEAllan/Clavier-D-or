@@ -1,14 +1,14 @@
 import {useState} from 'react';
 import {router} from 'expo-router';
-import LogoClavierOr from '@/components/LogoClavierOr';
+import LogoClavierOr from '@/components/commun/LogoClavierOr';
 import {Platform, ScrollView, Text, TextInput, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 
-import BoutonPrincipal from '@/components/BoutonPrincipal';
+import BoutonPrincipal from '@/components/commun/BoutonPrincipal';
 import {inscrire} from '@/services/authentificationService';
 import {couleurs} from '@/theme/couleurs';
 import {styles} from './Authentification.styles';
-import ChampMotDePasse from "@/components/ChampMotDePasse";
+import ChampMotDePasse from "@/components/commun/ChampMotDePasse";
 
 const champs = [
     {cle: 'pseudo', libelle: 'Pseudo'},

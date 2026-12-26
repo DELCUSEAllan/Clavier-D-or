@@ -2,9 +2,9 @@ import {Image, type ImageSourcePropType, Pressable, ScrollView, Text, View, useW
 
 import {SafeAreaView} from 'react-native-safe-area-context';
 
-import BoutonPrincipal from '@/components/BoutonPrincipal';
-import ConfirmationRejeu from '@/components/ConfirmationRejeu';
-import PanneauSpatial from '@/components/PanneauSpatial';
+import BoutonPrincipal from '@/components/commun/BoutonPrincipal';
+import ConfirmationRejeu from '@/components/partie/ConfirmationRejeu';
+import PanneauSpatial from '@/components/commun/PanneauSpatial';
 
 import {useChoixRoleController} from '@/controller/useChoixRoleController';
 

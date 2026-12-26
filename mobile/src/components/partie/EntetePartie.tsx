@@ -1,7 +1,7 @@
 import {Link} from 'expo-router';
 import {Image, Text, View} from 'react-native';
 
-import TrajectoireVaisseau from '@/components/TrajectoireVaisseau';
+import TrajectoireVaisseau from '@/components/commun/TrajectoireVaisseau';
 
 import type {RoleJoueur} from '@/services/partieService';
 
@@ -22,9 +22,9 @@ type EntetePartieProps = {
 };
 
 const imagesRoles = {
-    front: require('../../assets/images/roles/front.png'),
-    back: require('../../assets/images/roles/back.png'),
-    mobile: require('../../assets/images/roles/mobile.png'),
+    front: require('@/assets/images/roles/front.png'),
+    back: require('@/assets/images/roles/back.png'),
+    mobile: require('@/assets/images/roles/mobile.png'),
 };
 
 export default function EntetePartie({
@@ -102,7 +102,7 @@ export default function EntetePartie({
                             style={styles.statistique}
                         >
                             <Image
-                                source={require('../../assets/images/partie/vie.png')}
+                                source={require('@/assets/images/partie/vie.png')}
                                 style={styles.icone}
                                 resizeMode="contain"
                                 accessible={false}
@@ -123,7 +123,7 @@ export default function EntetePartie({
                             style={styles.statistiqueScore}
                         >
                             <Image
-                                source={require('../../assets/images/partie/score.png')}
+                                source={require('@/assets/images/partie/score.png')}
                                 style={styles.icone}
                                 resizeMode="contain"
                                 accessible={false}

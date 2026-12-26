@@ -7,12 +7,12 @@ import {
 
 import {SafeAreaView} from 'react-native-safe-area-context';
 
-import {ReglagesMusique} from '@/components/Musique';
-import BoutonPrincipal from '@/components/BoutonPrincipal';
-import CarteStatistique from '@/components/CarteStatistique';
-import LogoClavierOr from '@/components/LogoClavierOr';
-import PanneauSpatial from '@/components/PanneauSpatial';
-import TrajectoireVaisseau from '@/components/TrajectoireVaisseau';
+import {ReglagesMusique} from '@/components/multimedia/Musique';
+import BoutonPrincipal from '@/components/commun/BoutonPrincipal';
+import CarteStatistique from '@/components/profil/CarteStatistique';
+import LogoClavierOr from '@/components/commun/LogoClavierOr';
+import PanneauSpatial from '@/components/commun/PanneauSpatial';
+import TrajectoireVaisseau from '@/components/commun/TrajectoireVaisseau';
 
 import {useProfilController} from '@/controller/useProfilController';
 

@@ -1,10 +1,10 @@
 import {ScrollView, Text} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 
-import BoutonPrincipal from '@/components/BoutonPrincipal';
-import EntetePartie from '@/components/EntetePartie';
+import BoutonPrincipal from '@/components/commun/BoutonPrincipal';
+import EntetePartie from '@/components/partie/EntetePartie';
 import {usePartie} from '@/hooks/usePartie';
-import JokerPartie from '@/components/JokerPartie';
+import JokerPartie from '@/components/partie/JokerPartie';
 
 import BilanNiveauView from './BilanNiveauView';
 import ReponsesQuestionView from './ReponsesQuestionView';
@@ -12,7 +12,7 @@ import {styles} from './PartieView.styles';
 
 import type {RequeteAuthentifiee} from '@/services/apiService';
 
-import PanneauSpatial from '@/components/PanneauSpatial';
+import PanneauSpatial from '@/components/commun/PanneauSpatial';
 
 import {couleurs} from '@/theme/couleurs';
 

@@ -4,9 +4,9 @@ import {Animated, type ColorValue, Image, Platform, StyleSheet, View,} from 'rea
 import {couleurs} from '@/theme/couleurs';
 
 const iconesNavigation = {
-    accueil: require('../../assets/images/navigation/accueil.png'),
-    progression: require('../../assets/images/navigation/progression.png'),
-    profil: require('../../assets/images/navigation/profil.png'),
+    accueil: require('@/assets/images/navigation/accueil.png'),
+    progression: require('@/assets/images/navigation/progression.png'),
+    profil: require('@/assets/images/navigation/profil.png'),
 } as const;
 
 export type IconeOngletProps = {

@@ -1,10 +1,10 @@
-import LogoClavierOr from '@/components/LogoClavierOr';
+import LogoClavierOr from '@/components/commun/LogoClavierOr';
 import {useState} from 'react';
 import {ScrollView, Text, TextInput, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {router} from 'expo-router';
 
-import BoutonPrincipal from '@/components/BoutonPrincipal';
+import BoutonPrincipal from '@/components/commun/BoutonPrincipal';
 import {demanderReinitialisation} from '@/services/authentificationService';
 import { couleurs } from '@/theme/couleurs';
 import { styles } from './Authentification.styles';

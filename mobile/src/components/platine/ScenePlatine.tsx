@@ -13,7 +13,7 @@ type Piece = {
 
 // Le JSON provient du modèle Blender. Les cinq matériaux sont regroupés
 // pour éviter de redessiner chaque touche et chaque lettre séparément.
-const pieces: Piece[] = require('../../../assets/trophees/platine.json');
+const pieces: Piece[] = require('@/assets/trophees/platine.json');
 
 const couleurs: Record<string, string> = {
     'Platine satiné': '#b8bcc5',

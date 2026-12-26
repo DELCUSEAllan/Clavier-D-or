@@ -4,8 +4,8 @@ import {ActivityIndicator, Pressable, ScrollView, Text, View} from 'react-native
 
 import {SafeAreaView} from 'react-native-safe-area-context';
 
-import BoutonPrincipal from '@/components/BoutonPrincipal';
-import CarteHistorique from '@/components/CarteHistorique';
+import BoutonPrincipal from '@/components/commun/BoutonPrincipal';
+import CarteHistorique from '@/components/profil/CarteHistorique';
 
 import {useHistoriqueController} from '@/controller/useHistoriqueController';
 

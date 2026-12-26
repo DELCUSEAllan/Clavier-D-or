@@ -1,10 +1,10 @@
 import {router} from 'expo-router';
 import {Image, ScrollView, Text, useWindowDimensions, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
-import {useMusiquePlatine} from '@/components/Musique';
+import {useMusiquePlatine} from '@/components/multimedia/Musique';
 import TropheePlatine from '@/components/platine/TropheePlatine';
-import BoutonPrincipal from '@/components/BoutonPrincipal';
-import PanneauSpatial from '@/components/PanneauSpatial';
+import BoutonPrincipal from '@/components/commun/BoutonPrincipal';
+import PanneauSpatial from '@/components/commun/PanneauSpatial';
 import type {CorrectionReponse} from '@/services/partieService';
 import {couleurs} from '@/theme/couleurs';
 import {styles} from './BilanNiveauView.styles';

@@ -4,7 +4,7 @@ import {Platform, StyleSheet, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {LinearGradient} from 'expo-linear-gradient';
 
-import IconeOnglet from '@/components/IconeOnglet';
+import IconeOnglet from '@/components/navigation/IconeOnglet';
 
 import {couleurs} from '@/theme/couleurs';
 import {polices} from '@/theme/polices';

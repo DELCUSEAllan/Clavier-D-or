@@ -5,8 +5,8 @@ import * as SplashScreen from 'expo-splash-screen';
 
 import {StyleSheet, View} from 'react-native';
 
-import {Musique} from '@/components/Musique';
-import HalosFond from '@/components/HalosFond';
+import {Musique} from '@/components/multimedia/Musique';
+import HalosFond from '@/components/commun/HalosFond';
 
 import {SessionProvider, useSession,} from '@/context/SessionContext';
 

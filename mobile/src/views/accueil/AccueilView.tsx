@@ -4,9 +4,9 @@ import {ActivityIndicator, ScrollView, Text, View,} from 'react-native';
 
 import {SafeAreaView} from 'react-native-safe-area-context';
 
-import LogoClavierOr from '@/components/LogoClavierOr';
-import BoutonPrincipal from '@/components/BoutonPrincipal';
-import PanneauSpatial from '@/components/PanneauSpatial';
+import LogoClavierOr from '@/components/commun/LogoClavierOr';
+import BoutonPrincipal from '@/components/commun/BoutonPrincipal';
+import PanneauSpatial from '@/components/commun/PanneauSpatial';
 
 import {useSession} from '@/context/SessionContext';
 
